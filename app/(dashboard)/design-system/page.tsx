@@ -179,8 +179,8 @@ export default function DesignSystemPage() {
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm"><PackagePlus className="size-3.5" /> Receive stock</Button>
-                <span className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-border bg-surface px-3 text-xs font-semibold text-text-primary">
-                  <span className="size-1.5 rounded-full bg-retail" aria-hidden /> Retail selected
+                <span className="inline-flex h-8 items-center rounded-sm border border-retail-border bg-retail-soft px-3 text-xs font-semibold text-text-primary">
+                  Retail selected
                 </span>
               </div>
             </div>
@@ -202,7 +202,7 @@ export default function DesignSystemPage() {
       </Section>
 
       {/* Status + channels */}
-      <Section title="Status & channels" hint="Colour + icon/dot + text — never colour alone">
+      <Section title="Status & channels" hint="Colour fills the whole label, text stays ink — never colour alone, never a dot">
         <Card className="space-y-5 p-5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="success">9 left</Badge>

@@ -629,6 +629,67 @@ summary:focus-visible,
 }
 
 /* ------------------------------------------------------------------
+   Tablet / desktop tables (≥768px): one rhythm for every data-table.
+   Short tokens (IDs, money, dates, chips, buttons) never break across
+   lines; free text wraps. A table wider than its card scrolls, with soft
+   edge shadows so it reads as "more this way", not "cut off".
+   See docs/ui-redesign/TABLES.md.
+------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  table.data-table > thead > tr > th:not(.sr-only),
+  table.data-table > tbody > tr > td:not([colspan]),
+  table.data-table > tfoot > tr > td:not(.sr-only) {
+    padding: 0.75rem 1rem;
+    vertical-align: middle;
+  }
+  table.data-table > thead > tr > th:not(.sr-only) {
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+  }
+  table.data-table > thead > tr > th:first-child:not(.sr-only),
+  table.data-table > tbody > tr > td:first-child:not([colspan]) {
+    padding-left: 1.25rem;
+  }
+  table.data-table > thead > tr > th:last-child:not(.sr-only),
+  table.data-table > tbody > tr > td:last-child:not([colspan]) {
+    padding-right: 1.25rem;
+  }
+  table.data-table td.font-mono,
+  table.data-table td .font-mono,
+  table.data-table td.tabular-nums,
+  table.data-table td .tabular-nums,
+  table.data-table td.text-right,
+  table.data-table td.text-center,
+  table.data-table td .inline-flex,
+  table.data-table td button,
+  table.data-table td a[class*='inline-flex'] {
+    white-space: nowrap;
+  }
+  /* Action buttons: shrink the column to its buttons and keep them on one row. */
+  table.data-table td[data-cell='actions'] {
+    width: 1%;
+    white-space: nowrap;
+  }
+  table.data-table td[data-cell='actions'] > div {
+    flex-wrap: nowrap;
+  }
+  div:has(> table.data-table) {
+    background:
+      linear-gradient(to right, var(--color-surface) 40%, transparent) left center / 2.5rem 100% no-repeat local,
+      linear-gradient(to left, var(--color-surface) 40%, transparent) right center / 2.5rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgb(22 23 26 / 0.14), transparent) left center / 0.875rem 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgb(22 23 26 / 0.14), transparent) right center / 0.875rem 100% no-repeat scroll;
+  }
+}
+
+/* ------------------------------------------------------------------
    Card stagger (Phase 5): children of .stagger-rise fade/rise in on first
    paint. Pure CSS, so it works on server-rendered pages with no JS.
    Off for reduced motion and for "lite" devices (html[data-lite]).

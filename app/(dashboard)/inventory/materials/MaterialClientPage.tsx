@@ -12,7 +12,6 @@ import {
   X,
   CheckCircle,
   PackageCheck,
-  TrendingUp,
   Tag,
   FolderPlus,
 } from 'lucide-react';

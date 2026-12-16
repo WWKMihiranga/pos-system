@@ -310,40 +310,35 @@ export default function SalesHistoryPage() {
             <table className="data-table w-full text-sm text-left">
               <thead className="bg-canvas text-text-secondary text-xs border-b border-border">
                 <tr>
-                  <th className="py-2.5 px-4 font-medium">Invoice #</th>
-                  <th className="py-2.5 px-4 font-medium">Date / time</th>
-                  <th className="py-2.5 px-4 font-medium">Sale type</th>
-                  {!isRetailOnly && (
-                    <th className="py-2.5 px-4 font-medium">Customer</th>
-                  )}
-                  <th className="py-2.5 px-4 font-medium text-center">Payment</th>
-                  <th className="py-2.5 px-4 font-medium text-center">Status</th>
+                  <th className="py-2.5 px-4 font-medium">Invoice / date</th>
+                  <th className="py-2.5 px-4 font-medium">{isRetailOnly ? 'Sale type' : 'Sale type / customer'}</th>
+                  <th className="py-2.5 px-4 font-medium text-center">Status / payment</th>
                   <th className="py-2.5 px-4 font-medium text-right">Grand total</th>
                   <th className="py-2.5 px-4 font-medium text-right">Paid</th>
                   <th className="py-2.5 px-4 font-medium text-right">Balance due</th>
-                  <th className="py-2.5 px-4 font-medium text-center">Actions</th>
+                  <th className="py-2.5 px-4 font-medium text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {paginatedSales.map((s) => (
                   <tr key={s.id} className="hover:bg-surface-hover transition-colors">
-                    <td data-label="Invoice #" className="py-2.5 px-4 font-mono text-xs text-text-primary">{s.invoiceNumber}</td>
-                    <td data-label="Date / time" className="py-2.5 px-4 text-text-secondary whitespace-nowrap">
-                      {formatDateTime(s.createdAt)}
+                    <td data-label="Invoice" className="py-2.5 px-4">
+                      <div className="font-mono text-xs font-medium text-text-primary">{s.invoiceNumber}</div>
+                      <div className="mt-0.5 whitespace-nowrap text-xs text-text-tertiary">{formatDateTime(s.createdAt)}</div>
                     </td>
-                    <td data-label="Sale type" className="py-2.5 px-4">
+                    <td data-label={isRetailOnly ? 'Sale type' : 'Sale type / customer'} className="py-2.5 px-4">
                       <ChannelTag channel={s.saleType === 'WHOLESALE' ? 'WHOLESALE' : 'RETAIL'} />
+                      {!isRetailOnly && s.saleType === 'WHOLESALE' && s.customerName && (
+                        <div className="mt-1 text-xs text-text-secondary md:line-clamp-2 md:max-w-40" title={s.customerName}>
+                          {s.customerName}
+                        </div>
+                      )}
                     </td>
-                    {!isRetailOnly && (
-                      <td data-label="Customer" className="py-2.5 px-4 text-text-secondary text-xs max-w-[160px] truncate">
-                        {s.saleType === 'WHOLESALE' ? s.customerName || '—' : '—'}
-                      </td>
-                    )}
-                    <td data-label="Payment" className="py-2.5 px-4 text-center text-text-secondary text-xs">
-                      {s.paymentMethod.replace(/_/g, ' ')}
-                    </td>
-                    <td data-label="Status" className="py-2.5 px-4 text-center">
+                    <td data-label="Status / payment" className="py-2.5 px-4 text-center">
                       <Badge variant={s.status === 'COMPLETED' ? 'success' : 'warning'}>{s.status}</Badge>
+                      <div className="mt-1 text-2xs uppercase tracking-wide text-text-tertiary">
+                        {s.paymentMethod.replace(/_/g, ' ')}
+                      </div>
                     </td>
                     <td data-label="Grand total" className="py-2.5 px-4 text-right tabular-nums font-medium text-text-primary">
                       {formatCurrency(s.grandTotal)}
@@ -354,8 +349,8 @@ export default function SalesHistoryPage() {
                     <td data-label="Balance due" className="py-2.5 px-4 text-right tabular-nums text-danger">
                       {s.balanceDue > 0 ? formatCurrency(s.balanceDue) : '-'}
                     </td>
-                    <td data-label="" data-cell="actions" className="py-2.5 px-4 text-center">
-                      <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                    <td data-label="" data-cell="actions" className="py-2.5 px-4 text-right">
+                      <div className="flex items-center justify-end gap-1.5 flex-wrap">
                         <Button
                           size="sm"
                           variant="secondary"
@@ -375,9 +370,11 @@ export default function SalesHistoryPage() {
                               ? 'Print wholesale invoice'
                               : 'Print retail receipt'
                           }
+                          aria-label={s.saleType === 'WHOLESALE' ? 'Print wholesale invoice' : 'Print retail receipt'}
+                          className="max-md:px-3 md:w-9 md:px-0"
                         >
                           <Printer className="w-3.5 h-3.5" />
-                          {printLoadingId === s.id ? 'Loading…' : 'Print'}
+                          <span className="md:sr-only">{printLoadingId === s.id ? 'Loading…' : 'Print'}</span>
                         </Button>
                       </div>
                     </td>

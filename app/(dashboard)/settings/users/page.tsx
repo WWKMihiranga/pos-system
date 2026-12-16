@@ -88,7 +88,7 @@ export default function UsersPage() {
                     </div>
                   </td>
                   <td data-label="Email" className="py-2.5 px-4 text-text-secondary">{u.email}</td>
-                  <td data-label="Phone" className="py-2.5 px-4 text-text-secondary">{u.phone}</td>
+                  <td data-label="Phone" className="py-2.5 px-4 text-text-secondary md:whitespace-nowrap">{u.phone}</td>
                   <td data-label="Role" className="py-2.5 px-4 text-center">
                     <Badge
                       variant={

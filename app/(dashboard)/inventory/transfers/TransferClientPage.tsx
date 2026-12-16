@@ -318,8 +318,7 @@ export function TransferClientPage({
           <table className="data-table w-full text-left text-xs">
             <thead className="bg-surface-hover border-b border-border text-text-tertiary font-medium uppercase tracking-wider text-3xs">
               <tr>
-                <th className="p-3">Transfer #</th>
-                <th className="p-3">Date & Time</th>
+                <th className="p-3">Transfer / date</th>
                 <th className="p-3">Product Variant</th>
                 <th className="p-3">Route</th>
                 <th className="p-3 text-center">Quantity</th>
@@ -330,7 +329,7 @@ export function TransferClientPage({
             <tbody className="divide-y divide-border">
               {transfers.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-text-tertiary">
+                  <td colSpan={6} className="p-8 text-center text-text-tertiary">
                     {searchQuery.trim()
                       ? 'No stock transfers match your search query.'
                       : 'No stock transfers recorded yet.'}
@@ -339,11 +338,9 @@ export function TransferClientPage({
               ) : (
                 paginatedTransfers.map((t) => (
                   <tr key={t.id} className="hover:bg-surface-hover/50 transition-colors">
-                    <td data-label="Transfer #" className="p-3 font-mono font-semibold text-text-primary">
-                      {t.transferNumber}
-                    </td>
-                    <td data-label="Date & Time" className="p-3 text-text-secondary whitespace-nowrap">
-                      {new Date(t.createdAt).toLocaleDateString()} {new Date(t.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    <td data-label="Transfer / date" className="p-3">
+                      <div className="font-mono font-semibold text-text-primary">{t.transferNumber}</div>
+                      <div className="mt-0.5 whitespace-nowrap text-xs font-normal text-text-tertiary">{new Date(t.createdAt).toLocaleDateString()} {new Date(t.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                     </td>
                     <td data-label="Product Variant" className="p-3">
                       <div className="font-medium text-text-primary">{t.variant.product.name}</div>
@@ -362,8 +359,8 @@ export function TransferClientPage({
                       {t.quantity} units
                     </td>
                     <td data-label="Transferred By" className="p-3 text-text-secondary">{t.transferredBy || 'Admin'}</td>
-                    <td data-label="Notes" className="p-3 text-text-tertiary max-w-xs truncate">
-                      {t.notes || '—'}
+                    <td data-label="Notes" className="p-3 text-text-tertiary">
+                      <div className="md:line-clamp-2 md:min-w-44 md:max-w-64" title={t.notes || undefined}>{t.notes || '—'}</div>
                     </td>
                   </tr>
                 ))

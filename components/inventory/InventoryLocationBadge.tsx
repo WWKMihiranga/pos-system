@@ -21,13 +21,12 @@ export function InventoryLocationBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-2xs font-semibold',
-        config.bgClass,
-        config.colorClass,
+        // Whole label on the layer's soft colour, ink text (no dot, no same-colour text).
+        'inline-flex items-center rounded-sm border px-2 py-0.5 text-2xs font-semibold text-text-primary',
+        config.softClass,
         className
       )}
     >
-      <span className={cn('w-1.5 h-1.5 rounded-full shrink-0', config.dotClass)} />
       {short ? config.shortLabel : config.label}
     </span>
   );

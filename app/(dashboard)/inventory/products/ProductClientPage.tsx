@@ -964,7 +964,7 @@ export function ProductClientPage({
                                 <th className="py-2 px-3 font-medium text-right">Wholesale price</th>
                               )}
                               <th className="py-2 px-3 font-medium text-center w-16">Default</th>
-                              <th className="py-2 px-3 font-medium w-10" />
+                              <th className="py-2 px-3 font-medium w-10 text-right" />
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-border">
@@ -989,7 +989,7 @@ export function ProductClientPage({
                                     )}
                                   </td>
                                   <td data-label="Barcode" className="py-2 px-3 font-mono text-text-secondary">{v.barcode}</td>
-                                  <td data-label="Color / size" className="py-2 px-3 text-text-primary">
+                                  <td data-label="Color / size" className="py-2 px-3 text-text-primary md:whitespace-nowrap">
                                     {v.color} / {v.size}
                                   </td>
                                   <td data-label={prod.sourceType !== 'PURCHASED' ? 'Retail price' : 'Price'} className="py-2 px-3 text-right tabular-nums font-medium text-text-primary">

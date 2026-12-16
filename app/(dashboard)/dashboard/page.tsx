@@ -15,7 +15,7 @@ import { channelSummary, loadSalesAnalytics } from '@/lib/sales-analytics';
 import {
   ShoppingCart,
   Building2,
-  TrendingUp,
+  ReceiptText,
   Package,
   AlertTriangle,
   Factory,
@@ -124,7 +124,7 @@ export default async function ExecutiveDashboardPage() {
           label={`Net sales · ${monthLabel}`}
           value={formatCurrency(totalRevenue)}
           subValue={`${retail.orders + wholesale.orders} invoices · ${formatCurrency(totalReturns)} returned`}
-          icon={TrendingUp}
+          icon={ReceiptText}
         />
         <StatCard
           label="Wholesale dealer credit"
@@ -220,17 +220,16 @@ export default async function ExecutiveDashboardPage() {
             <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 md:gap-3 text-xs">
               {(
                 [
-                  { label: 'Central Factory Pool', units: totalCentralUnits, note: 'Finished goods deposit', edge: 'border-t-central', dot: 'bg-central' },
-                  { label: 'Retail POS Pool', units: totalRetailUnits, note: 'Store counter stock', edge: 'border-t-retail', dot: 'bg-retail' },
-                  { label: 'Wholesale Pool', units: totalWholesaleUnits, note: 'Dealer warehouse stock', edge: 'border-t-wholesale', dot: 'bg-wholesale' },
+                  { label: 'Central Factory Pool', units: totalCentralUnits, note: 'Finished goods deposit', edge: 'border-t-central', tint: 'bg-central-soft' },
+                  { label: 'Retail POS Pool', units: totalRetailUnits, note: 'Store counter stock', edge: 'border-t-retail', tint: 'bg-retail-soft' },
+                  { label: 'Wholesale Pool', units: totalWholesaleUnits, note: 'Dealer warehouse stock', edge: 'border-t-wholesale', tint: 'bg-wholesale-soft' },
                 ] as const
               ).map((pool) => (
                 <div
                   key={pool.label}
                   className={`flex items-center justify-between gap-2 rounded-md border border-border border-t-[3px] bg-surface p-3 min-[420px]:block ${pool.edge}`}
                 >
-                  <span className="text-2xs text-text-tertiary flex items-center gap-1.5 min-[420px]:mb-0.5">
-                    <span className={`size-1.5 rounded-full ${pool.dot}`} aria-hidden />
+                  <span className={`inline-block rounded-sm px-1.5 py-0.5 text-2xs font-medium text-text-primary min-[420px]:mb-1 ${pool.tint}`}>
                     {pool.label}
                   </span>
                   <span className="text-base font-semibold text-text-primary tabular-nums min-[420px]:block">
@@ -361,11 +360,14 @@ export default async function ExecutiveDashboardPage() {
   );
 }
 
-/** Status sub-line for a stat card: colour carried by a dot, text stays readable. */
+/** Status sub-line for a stat card: the words sit on a soft status tint; text stays ink. */
 function StatusLine({ tone, children }: { tone: 'ok' | 'danger'; children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5">
-      <span className={`size-1.5 shrink-0 rounded-full ${tone === 'ok' ? 'bg-ok' : 'bg-danger'}`} aria-hidden />
+    <span
+      className={`inline-block rounded-sm border px-1.5 py-0.5 text-text-primary ${
+        tone === 'ok' ? 'border-ok-border bg-ok-soft' : 'border-danger-soft-border bg-danger-soft'
+      }`}
+    >
       {children}
     </span>
   );

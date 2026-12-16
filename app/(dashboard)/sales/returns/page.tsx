@@ -7,7 +7,7 @@ import {
   Search,
   CheckCircle2,
   DollarSign,
-  TrendingDown,
+  Undo2,
   Building2,
   Store,
   Plus,
@@ -18,6 +18,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { StatCard } from '@/components/ui/StatCard';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
+import { ChannelTag } from '@/components/ui/ChannelTag';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
@@ -282,7 +283,7 @@ export default function ReturnsPage() {
           label="Total Refunded Amount"
           value={formatCurrency(totalRefundAmount)}
           subValue={`${scopedReturns.length} return records`}
-          icon={TrendingDown}
+          icon={Undo2}
           tone="danger"
         />
         {!isWholesaleOnly && (
@@ -335,20 +336,18 @@ export default function ReturnsPage() {
               <table className="data-table w-full text-left text-xs">
                 <thead className="bg-surface-hover border-b border-border text-text-tertiary font-medium uppercase tracking-wider text-3xs">
                   <tr>
-                    <th className="p-3">Return #</th>
-                    <th className="p-3">Date &amp; Time</th>
+                    <th className="p-3">Return / date</th>
                     <th className="p-3">Invoice &amp; Channel</th>
                     <th className="p-3">Customer</th>
                     <th className="p-3">Returned Product Items</th>
-                    <th className="p-3 text-right">Refund Amount</th>
-                    <th className="p-3">Refund Method</th>
+                    <th className="p-3 text-right">Refund / method</th>
                     <th className="p-3">Return Reason</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {filteredReturns.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="p-8 text-center text-text-tertiary">
+                      <td colSpan={6} className="p-8 text-center text-text-tertiary">
                         No returns or refunds history found.
                       </td>
                     </tr>
@@ -359,48 +358,40 @@ export default function ReturnsPage() {
 
                       return (
                         <tr key={ret.id} className="hover:bg-surface-hover/50 transition-colors">
-                          <td data-label="Return #" className="p-3 font-mono font-semibold text-text-primary">
-                            {ret.returnNumber}
-                          </td>
-                          <td data-label="Date & Time" className="p-3 text-text-secondary whitespace-nowrap">
-                            {new Date(ret.createdAt).toLocaleString('en-US', {
-                              month: 'short',
-                              day: '2-digit',
-                              year: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}
+                          <td data-label="Return / date" className="p-3">
+                            <div className="font-mono font-semibold text-text-primary">{ret.returnNumber}</div>
+                            <div className="mt-0.5 whitespace-nowrap text-xs font-normal text-text-tertiary">
+                              {new Date(ret.createdAt).toLocaleString('en-US', {
+                                month: 'short',
+                                day: '2-digit',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </div>
                           </td>
                           <td data-label="Invoice & Channel" className="p-3">
                             <div className="font-mono font-medium text-text-primary">
                               {ret.sale?.invoiceNumber || '—'}
                             </div>
                             {!isRetailOnly && !isWholesaleOnly && (
-                              <Badge
-                                variant="neutral"
-                                className={cn(
-                                  'text-3xs px-1 py-0.2 font-semibold mt-0.5',
-                                  saleType === 'WHOLESALE'
-                                    ? 'border-wholesale-border text-wholesale'
-                                    : 'border-retail-border text-retail'
-                                )}
-                              >
-                                {saleType}
-                              </Badge>
+                              <ChannelTag channel={saleType === 'WHOLESALE' ? 'WHOLESALE' : 'RETAIL'} className="mt-1" />
                             )}
                           </td>
-                          <td data-label="Customer" className="p-3 font-medium text-text-primary">
+                          <td data-label="Customer" className="p-3 font-medium text-text-primary md:min-w-32">
                             {custName}
                           </td>
                           <td data-label="Returned Product Items" className="p-3">
                             {ret.items && ret.items.length > 0 ? (
-                              <div className="space-y-1">
+                              <div className="space-y-2">
                                 {ret.items.map((item: any) => {
                                   const v = item.saleItem?.variant;
                                   return (
-                                    <div key={item.id} className="text-2xs text-text-primary">
-                                      • <span className="font-semibold">{v?.product?.name || 'Item'}</span> ({v?.color}/{v?.size}) —{' '}
-                                      <span className="font-semibold text-danger">{item.quantity} returned</span>
+                                    <div key={item.id} className="text-xs md:min-w-40">
+                                      <div className="font-semibold text-text-primary">{v?.product?.name || 'Item'}</div>
+                                      <div className="text-text-tertiary">
+                                        {v?.color} / {v?.size} · <span className="font-medium text-text-primary">{item.quantity} returned</span>
+                                      </div>
                                     </div>
                                   );
                                 })}
@@ -409,14 +400,12 @@ export default function ReturnsPage() {
                               <span className="text-text-tertiary">Product returned</span>
                             )}
                           </td>
-                          <td data-label="Refund Amount" className="p-3 text-right font-bold text-danger tabular-nums">
-                            {formatCurrency(ret.refundAmount)}
+                          <td data-label="Refund / method" className="p-3 text-right">
+                            <div className="font-bold text-danger tabular-nums">{formatCurrency(ret.refundAmount)}</div>
+                            <div className="mt-1">{getRefundMethodBadge()}</div>
                           </td>
-                          <td data-label="Refund Method" className="p-3">
-                            {getRefundMethodBadge()}
-                          </td>
-                          <td data-label="Return Reason" className="p-3 text-text-secondary max-w-xs truncate">
-                            {ret.reason}
+                          <td data-label="Return Reason" className="p-3 text-text-secondary">
+                            <div className="md:line-clamp-2 md:min-w-36 md:max-w-52" title={ret.reason}>{ret.reason}</div>
                           </td>
                         </tr>
                       );

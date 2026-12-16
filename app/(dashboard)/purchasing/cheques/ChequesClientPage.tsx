@@ -193,7 +193,7 @@ function ChequeTable({
                         : '—'}
                     </td>
                   )}
-                  <td data-label="Cheque date" className="py-2.5 px-4 text-text-secondary">{formatDate(cheque.chequeDate)}</td>
+                  <td data-label="Cheque date" className="py-2.5 px-4 text-text-secondary md:whitespace-nowrap">{formatDate(cheque.chequeDate)}</td>
                   <td data-label="Amount" className="py-2.5 px-4 text-right font-semibold tabular-nums">{formatCurrency(cheque.amount)}</td>
                   <td data-label="Status" className="py-2.5 px-4">{statusBadge(cheque.status, cheque.direction)}</td>
                   {showActions && (

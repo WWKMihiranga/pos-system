@@ -76,8 +76,8 @@ function TrayCard({
 
   return (
     <div className="bg-surface p-5 rounded-lg border border-border shadow-sm space-y-4">
-      <div className="flex items-center justify-between border-b border-border pb-3">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
+        <div className="flex min-w-0 items-center gap-2">
           <div
             className={`p-2 rounded ${
               isMain
@@ -99,9 +99,11 @@ function TrayCard({
         <button
           type="button"
           onClick={onManage}
-          className="flex h-10 items-center gap-2 rounded-md bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-chrome-800 pointer-coarse:h-11"
+          aria-label={`Manage ${getTrayFullLabel(tray)}`}
+          className="flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-chrome-800 pointer-coarse:h-11"
         >
-          <Wallet className="w-4 h-4 text-chrome-300" /> {isMain ? 'Manage' : 'Manage Tray'}
+          {/* "Manage" on every tray, so the button fits beside the title when three cards share a row. */}
+          <Wallet className="w-4 h-4 text-chrome-300" /> Manage
         </button>
       </div>
 
@@ -335,7 +337,7 @@ export default function CashDrawerLogsPage() {
       : 'Independent cash drawer monitoring and audit logs for retail and wholesale POS terminals.';
 
   return (
-    <div className="p-6 space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-4">
         <div>
           <div className="flex items-center gap-2">
@@ -479,8 +481,7 @@ export default function CashDrawerLogsPage() {
           <table className="data-table w-full text-xs text-left border-collapse">
             <thead className="bg-surface-hover border-b border-border text-text-tertiary font-semibold uppercase tracking-wider text-3xs">
               <tr>
-                <th className="p-3">Log ID</th>
-                <th className="p-3">Date &amp; Time</th>
+                <th className="p-3">Log / date</th>
                 <th className="p-3">Event Type</th>
                 {viewScope === 'ALL' && <th className="p-3">Cash Tray</th>}
                 <th className="p-3 text-right">Amount</th>
@@ -492,7 +493,7 @@ export default function CashDrawerLogsPage() {
               {isLoadingLogs ? (
                 <tr>
                   <td
-                    colSpan={viewScope === 'ALL' ? 7 : 6}
+                    colSpan={viewScope === 'ALL' ? 6 : 5}
                     className="p-12 text-center text-text-secondary"
                   >
                     <div className="flex flex-col items-center justify-center gap-3">
@@ -512,7 +513,7 @@ export default function CashDrawerLogsPage() {
                 </tr>
               ) : sortedFilteredLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={viewScope === 'ALL' ? 7 : 6} className="p-8 text-center text-text-tertiary">
+                  <td colSpan={viewScope === 'ALL' ? 6 : 5} className="p-8 text-center text-text-tertiary">
                     No cash drawer logs found matching search filters.
                   </td>
                 </tr>
@@ -525,16 +526,18 @@ export default function CashDrawerLogsPage() {
                     log.type === 'TRANSFER_IN';
                   return (
                     <tr key={log.id} className="hover:bg-surface-hover transition-colors">
-                      <td data-label="Log ID" className="p-3 font-mono font-semibold text-text-primary">{log.id}</td>
-                      <td data-label="Date & Time" className="p-3 text-text-secondary whitespace-nowrap">
-                        {new Date(log.timestamp).toLocaleString('en-US', {
-                          month: 'short',
-                          day: '2-digit',
-                          year: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                          second: '2-digit',
-                        })}
+                      <td data-label="Log / date" className="p-3">
+                        <div className="font-mono font-semibold text-text-primary">{log.id}</div>
+                        <div className="mt-0.5 whitespace-nowrap text-xs font-normal text-text-tertiary">
+                          {new Date(log.timestamp).toLocaleString('en-US', {
+                            month: 'short',
+                            day: '2-digit',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            second: '2-digit',
+                          })}
+                        </div>
                       </td>
                       <td data-label="Event Type" className="p-3 whitespace-nowrap">{getLogTypeBadge(log.type)}</td>
                       {viewScope === 'ALL' && (
@@ -542,10 +545,10 @@ export default function CashDrawerLogsPage() {
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded-2xs text-3xs font-mono font-bold ${
                               log.terminal === 'MAIN'
-                                ? 'bg-surface text-central border border-central-border'
+                                ? 'bg-central-soft text-text-primary border border-central-border'
                                 : log.terminal === 'RETAIL'
-                                ? 'bg-surface text-retail border border-retail-border'
-                                : 'bg-surface text-wholesale border border-wholesale-border'
+                                ? 'bg-retail-soft text-text-primary border border-retail-border'
+                                : 'bg-wholesale-soft text-text-primary border border-wholesale-border'
                             }`}
                           >
                             {log.terminal === 'MAIN'
@@ -571,7 +574,7 @@ export default function CashDrawerLogsPage() {
                       <td data-label="Tray Balance After" className="p-3 text-right font-bold text-text-primary tabular-nums whitespace-nowrap">
                         {formatCurrency(log.balanceAfter)}
                       </td>
-                      <td data-label="Notes & Details" className="p-3 text-text-secondary max-w-xs truncate">{log.note || '—'}</td>
+                      <td data-label="Notes & Details" className="p-3 text-text-secondary"><div className="md:line-clamp-2 md:min-w-44 md:max-w-64" title={log.note || undefined}>{log.note || '—'}</div></td>
                     </tr>
                   );
                 })

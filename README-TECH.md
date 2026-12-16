@@ -128,7 +128,9 @@ Access is enforced on the server in two layers:
   - ink graphite (`--ink`) with one brand red (`--brand`)
   - channel colours: retail teal, wholesale amber, central indigo
   - fonts: Saira Semi Condensed for headings, IBM Plex Sans and Mono for text and numbers
-- **The colour rule (non-negotiable):** an icon never shares a colour family with its background. A tinted chip gets an ink icon, with the colour in a dot or edge. A solid button gets a white icon. Use `Badge` and `ChannelTag` instead of hand-made pills.
+- **The colour rule (non-negotiable):** text and icons never share a colour family with their background. A solid button gets white text and icons.
+- **No dots before words:** when colour is the indicator, the whole label is filled. On light surfaces use a soft tint, matching border and ink text (`Badge`, `InventoryLocationBadge`). On photos or dark backgrounds use a solid colour with white text. Neutral states stay uncoloured.
+- **Icons:** don't use generic trend arrows or sparkles (lucide `TrendingUp`, `TrendingDown`, `Sparkles`); they look AI-generated. Pick an icon that names the thing: `ReceiptText` for sales, `Undo2` for refunds, `Gauge` for credit headroom, `Layers3` for price tiers.
 - **Building blocks:**
   - `components/ui`: `Button` (44 px, or 48 px on touch screens), `Input`, `SelectField`, `ResponsiveDialog` (a dialog on desktop, a bottom sheet on phones), `ConfirmDialog` / `useConfirm()` (replaces `confirm()`), `StatCard`, `PageHeader`, `Pagination`, `EmptyState`
   - `lib/toast.ts`: replaces `alert()`
@@ -137,7 +139,8 @@ Access is enforced on the server in two layers:
   - phones: bottom tab bar
   - tablets: icon rail
   - desktop: collapsible sidebar, plus the Ctrl+K palette (`lib/navigation.ts` is the single menu list)
-  - tables become one card per row on phones
+  - tables become one card per row on phones (`data-table` + `data-label` on each cell)
+- **Tables on tablet/desktop:** shared spacing and no-wrap rules live in `app/globals.css`. Right-align money (header and cells). Wrap free text in a `md:line-clamp-2` block with a min/max width; never put `max-w-* truncate` on a `<td>`, because table cells ignore `max-width`. Keep about 7 columns at 1280 px by stacking the date under the ID and secondary facts under the main value.
 - **Motion:** CSS only, 150–220 ms on `transform` and `opacity`, and `prefers-reduced-motion` is honoured. Anything heavier must check `shouldUseRichMotion()` (`lib/motion`) and load client-only.
 - **Accessibility:** labelled fields and text contrast are checked by `npm run a11y`.
 

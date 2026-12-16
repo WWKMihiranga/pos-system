@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 import { db } from '@/lib/db';
+import { getAuthSecret } from '@/lib/auth-secret';
 
 export async function GET(
   _request: Request,
@@ -84,7 +85,7 @@ export async function DELETE(
   try {
     const token = await getToken({
       req: request,
-      secret: process.env.NEXTAUTH_SECRET || 'paradent-secret-key-2026',
+      secret: getAuthSecret(),
     });
 
     if (token?.role !== 'SUPER_ADMIN') {

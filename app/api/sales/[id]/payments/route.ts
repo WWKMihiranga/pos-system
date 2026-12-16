@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { getApiUser } from '@/lib/session-user';
 import { resolveChequeBankFields } from '@/lib/bank-account-fields';
 import { createWholesalePaymentInTx } from '@/lib/wholesale-payment';
 import { mainCashOnIncomingChequeInHand } from '@/lib/cheque-main-cash';
@@ -11,6 +12,7 @@ export async function POST(
   try {
     const { id: saleId } = await params;
     const body = await request.json();
+    const user = await getApiUser(request);
 
     const amount = parseFloat(String(body.amount));
     if (Number.isNaN(amount) || amount <= 0) {
@@ -59,6 +61,7 @@ export async function POST(
       }
 
       const payment = await createWholesalePaymentInTx(tx, {
+        userId: user?.id ?? null,
         saleId: sale.id,
         customerId: sale.customerId,
         amount,

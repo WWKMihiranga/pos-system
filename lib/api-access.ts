@@ -2,7 +2,7 @@ import { UserRole } from '@/types';
 import { hasPermission, ROLE_PERMISSIONS } from '@/lib/permissions';
 
 /**
- * Who may call which API route, by HTTP method. Enforced in middleware for every /api request.
+ * Who may call which API route, by HTTP method. Enforced in proxy.ts for every /api request.
  * Plan and reasoning: docs/security/ROLE-CHECKS.md §4.
  *
  * Fail closed: a path or method that is not listed here is allowed for SUPER_ADMIN only.

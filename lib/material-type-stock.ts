@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client';
+import { weightedAverageCost } from '@/lib/weighted-cost';
 
 type DbClient = Prisma.TransactionClient | Pick<typeof import('@/lib/db').db, 'material' | 'materialType'>;
 
@@ -41,7 +42,7 @@ export async function receiveStockForMaterialType(
     where: { id: material.id },
     data: {
       stockQuantity: { increment: receiveQty },
-      unitCost,
+      unitCost: weightedAverageCost(material.stockQuantity, material.unitCost, receiveQty, unitCost),
       ...(supplier ? { supplierName: supplier } : {}),
     },
   });

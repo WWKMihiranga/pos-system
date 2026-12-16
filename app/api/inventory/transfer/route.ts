@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { nextSequenceNumber, withUniqueRetry, yearPrefix } from '@/lib/doc-numbers';
 
 export async function GET(request: Request) {
   try {
@@ -37,6 +38,8 @@ export async function GET(request: Request) {
     );
   }
 }
+
+class InsufficientStockError extends Error {}
 
 export async function POST(request: Request) {
   try {
@@ -101,34 +104,54 @@ export async function POST(request: Request) {
     else if (destinationLocation === 'RETAIL') updateData.retailStock = { increment: qty };
     else if (destinationLocation === 'WHOLESALE') updateData.wholesaleStock = { increment: qty };
 
-    // Update variant stock pools
-    const updatedVariant = await db.productVariant.update({
-      where: { id: variantId },
-      data: updateData,
-    });
+    const sourceField =
+      sourceLocation === 'CENTRAL' ? 'centralStock' : sourceLocation === 'RETAIL' ? 'retailStock' : 'wholesaleStock';
 
-    // Create transfer audit record
-    const count = await db.stockTransfer.count();
-    const transferNumber = `TRF-2026-${(count + 1).toString().padStart(4, '0')}`;
+    // Stock move and its record are saved together; the decrement only applies if the source
+    // still has enough (another transfer or sale may have used it meanwhile).
+    const { transfer, updatedVariant } = await withUniqueRetry('transferNumber', () =>
+      db.$transaction(async (tx) => {
+        const moved = await tx.productVariant.updateMany({
+          where: { id: variantId, [sourceField]: { gte: qty } },
+          data: updateData,
+        });
+        if (moved.count === 0) {
+          const fresh = await tx.productVariant.findUnique({ where: { id: variantId } });
+          const available = fresh ? (fresh[sourceField as 'centralStock'] as number) : 0;
+          throw new InsufficientStockError(
+            `Insufficient stock in ${sourceLocation} inventory. Available: ${available}, requested: ${qty}`
+          );
+        }
+        const updatedVariant = await tx.productVariant.findUniqueOrThrow({ where: { id: variantId } });
 
-    const transfer = await db.stockTransfer.create({
-      data: {
-        transferNumber,
-        variantId,
-        sourceLocation,
-        destinationLocation,
-        quantity: qty,
-        transferredBy: transferredBy || 'Admin',
-        notes: notes ? notes.trim() : null,
-      },
-      include: {
-        variant: {
-          include: {
-            product: true,
+        const prefix = yearPrefix('TRF');
+        const existing = await tx.stockTransfer.findMany({
+          where: { transferNumber: { startsWith: prefix } },
+          select: { transferNumber: true },
+        });
+        const transferNumber = nextSequenceNumber(prefix, existing.map((t) => t.transferNumber), 4);
+
+        const transfer = await tx.stockTransfer.create({
+          data: {
+            transferNumber,
+            variantId,
+            sourceLocation,
+            destinationLocation,
+            quantity: qty,
+            transferredBy: transferredBy || 'Admin',
+            notes: notes ? notes.trim() : null,
           },
-        },
-      },
-    });
+          include: {
+            variant: {
+              include: {
+                product: true,
+              },
+            },
+          },
+        });
+        return { transfer, updatedVariant };
+      })
+    );
 
     return NextResponse.json({
       success: true,
@@ -136,6 +159,9 @@ export async function POST(request: Request) {
       updatedVariant,
     });
   } catch (error: any) {
+    if (error instanceof InsufficientStockError) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 400 });
+    }
     return NextResponse.json(
       { success: false, error: error.message || 'Failed to process stock transfer' },
       { status: 500 }

@@ -5,23 +5,29 @@ import { hasPermission } from '@/lib/permissions';
 import { isValidRole } from '@/lib/route-access';
 import { API_FORBIDDEN_MESSAGE } from '@/lib/api-access';
 import type { CashDrawerActionPayload, TrayType } from '@/lib/cash-drawer-types';
+import { getAuthSecret } from '@/lib/auth-secret';
 
 /**
  * Role checks that depend on the request body or the record, used inside route handlers.
- * The route/method gate itself is in middleware (lib/api-access.ts).
+ * The route/method gate itself is in the proxy (lib/api-access.ts).
  * Plan: docs/security/ROLE-CHECKS.md §3–4.
  */
 
 type SaleChannel = 'RETAIL' | 'WHOLESALE';
 
-/** The signed-in role, read from the NextAuth JWT (same secret resolution as middleware). */
-export async function getApiRole(request: Request): Promise<UserRole | null> {
+/** The decoded NextAuth JWT for this request, or null. */
+export async function getApiToken(request: Request) {
   // Header-only copy: getToken needs `.cookies`, and wrapping the original request could consume its body.
   const req = new NextRequest(request.url, { headers: request.headers });
-  const token = await getToken({
+  return getToken({
     req,
-    secret: process.env.NEXTAUTH_SECRET || 'paradent-secret-key-2026',
+    secret: getAuthSecret(),
   });
+}
+
+/** The signed-in role, read from the NextAuth JWT (same secret resolution as the proxy). */
+export async function getApiRole(request: Request): Promise<UserRole | null> {
+  const token = await getApiToken(request);
   return isValidRole(token?.role) ? (token.role as UserRole) : null;
 }
 

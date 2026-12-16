@@ -1,6 +1,7 @@
 import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { UserRole } from '@/types';
+import { getAuthSecret } from '@/lib/auth-secret';
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -82,5 +83,5 @@ export const authOptions: NextAuthOptions = {
   session: {
     strategy: 'jwt',
   },
-  secret: process.env.NEXTAUTH_SECRET || 'paradent-secret-key-2026',
+  secret: getAuthSecret(),
 };

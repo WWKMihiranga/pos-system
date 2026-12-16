@@ -280,4 +280,28 @@ test.describe('server (no writes)', () => {
       expect((await admin.get(`/api/sales/${retailSale.id}`)).status()).toBe(200);
     }
   });
+
+  test('cash drawer: till staff see only their own tray and its log', async () => {
+    const empty = (t: Record<string, number>) => Object.values(t).every((v) => typeof v !== 'number' || v === 0);
+    for (const [api, own, others] of [
+      [cashier, 'RETAIL', ['WHOLESALE', 'MAIN']],
+      [wholesale, 'WHOLESALE', ['RETAIL', 'MAIN']],
+    ] as const) {
+      // Asking for another tray's log returns nothing rather than its entries.
+      for (const q of ['', `?tray=${others[0]}`, '?tray=MAIN']) {
+        const body = await (await api.get(`/api/cash-drawer${q}`)).json();
+        expect(body.success).toBe(true);
+        expect(body.mainCashSummary).toBeNull();
+        for (const t of others) expect(empty(body.trays[t]), `${own} sees ${t}`).toBe(true);
+        expect(body.logs.every((l: { terminal?: string; tray?: string }) => (l.terminal ?? l.tray) === own)).toBe(true);
+      }
+    }
+    const adminView = await (await admin.get('/api/cash-drawer')).json();
+    expect(adminView.mainCashSummary).not.toBeNull();
+  });
+
+  test('low-stock count: till staff get their own channel whatever they ask for', async () => {
+    expect((await (await cashier.get('/api/inventory/low-stock-count?scope=WHOLESALE')).json()).scope).toBe('RETAIL');
+    expect((await (await wholesale.get('/api/inventory/low-stock-count?scope=RETAIL')).json()).scope).toBe('WHOLESALE');
+  });
 });

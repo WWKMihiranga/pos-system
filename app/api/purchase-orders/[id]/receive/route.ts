@@ -5,6 +5,7 @@ import { StockLocation } from '@/types';
 import { deductMainCashForSupplierPaymentInTx } from '@/lib/cash-drawer-server';
 import { receiveStockForMaterialType } from '@/lib/material-type-stock';
 import { normalizePurchaseQty, purchaseLineRemaining } from '@/lib/purchase-qty';
+import { weightedAverageCost } from '@/lib/weighted-cost';
 
 type ReceivePaymentInput = {
   method?: string;
@@ -51,12 +52,19 @@ async function receiveProductVariantStock(
   unitCost: number,
   sourceType: string | null | undefined
 ) {
+  // Lock the row so two receipts at once average against the right stock figure.
+  const rows: Array<{ stockQuantity: number; costPrice: number }> = await tx.$queryRaw`
+    SELECT "stockQuantity", "costPrice" FROM "ProductVariant" WHERE "id" = ${variantId} FOR UPDATE`;
+  const current = rows[0];
+  const qty = Math.round(receiveQty);
   await tx.productVariant.update({
     where: { id: variantId },
     data: {
       ...stockPoolIncrement(sourceType, receiveQty),
-      stockQuantity: { increment: Math.round(receiveQty) },
-      costPrice: unitCost,
+      stockQuantity: { increment: qty },
+      costPrice: current
+        ? weightedAverageCost(Number(current.stockQuantity), Number(current.costPrice), qty, unitCost)
+        : unitCost,
     },
   });
 }
@@ -69,7 +77,9 @@ async function receiveMaterialStock(
   unitCost: number,
   supplierName?: string
 ) {
-  const material = await tx.material.findUnique({ where: { id: materialId } });
+  const rows: Array<{ stockQuantity: number; unitCost: number }> = await tx.$queryRaw`
+    SELECT "stockQuantity", "unitCost" FROM "Material" WHERE "id" = ${materialId} FOR UPDATE`;
+  const material = rows[0];
   if (!material) {
     throw new Error(`Raw material not found: ${materialId}`);
   }
@@ -78,7 +88,7 @@ async function receiveMaterialStock(
     where: { id: materialId },
     data: {
       stockQuantity: { increment: receiveQty },
-      unitCost,
+      unitCost: weightedAverageCost(Number(material.stockQuantity), Number(material.unitCost), receiveQty, unitCost),
       ...(supplierName?.trim() ? { supplierName: supplierName.trim() } : {}),
     },
   });

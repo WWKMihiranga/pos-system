@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { getApiUser } from '@/lib/session-user';
 import { resolveChequeBankFields } from '@/lib/bank-account-fields';
 import { mainCashOnIncomingChequeInHand } from '@/lib/cheque-main-cash';
 import { createWholesalePaymentInTx } from '@/lib/wholesale-payment';
@@ -60,6 +61,7 @@ export async function POST(
   try {
     const { id: customerId } = await params;
     const body = await request.json();
+    const user = await getApiUser(request);
 
     const lines = parsePaymentLines(body);
     if (lines.length === 0) {
@@ -137,6 +139,7 @@ export async function POST(
 
       for (const line of lines) {
         const payment = await createWholesalePaymentInTx(tx, {
+          userId: user?.id ?? null,
           customerId,
           saleId: saleId || null,
           amount: line.amount,

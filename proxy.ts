@@ -7,10 +7,11 @@ import {
   isValidRole,
 } from '@/lib/route-access';
 import { API_FORBIDDEN_MESSAGE, canCallApi } from '@/lib/api-access';
+import { getAuthSecret } from '@/lib/auth-secret';
 
 const PUBLIC_PATHS = ['/login'];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (
@@ -23,7 +24,7 @@ export async function middleware(request: NextRequest) {
 
   const token = await getToken({
     req: request,
-    secret: process.env.NEXTAUTH_SECRET || 'paradent-secret-key-2026',
+    secret: getAuthSecret(),
   });
 
   const role = isValidRole(token?.role) ? (token.role as UserRole) : null;

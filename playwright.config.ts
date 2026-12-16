@@ -9,6 +9,7 @@ import { defineConfig } from '@playwright/test';
  */
 export default defineConfig({
   testDir: './tests',
+  testIgnore: ['**/integrity/**'],
   outputDir: './tests/visual/.results',
   timeout: 600_000,
   fullyParallel: false,

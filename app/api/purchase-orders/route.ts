@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
+import { nextSequenceNumber, withUniqueRetry, yearPrefix } from '@/lib/doc-numbers';
 import { normalizePurchaseQty } from '@/lib/purchase-qty';
 
 const PO_ITEM_INCLUDE = {
@@ -68,7 +70,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'Supplier not found' }, { status: 404 });
     }
 
-    const lineItems = [];
+    const lineItems: Prisma.PurchaseOrderItemUncheckedCreateWithoutPurchaseOrderInput[] = [];
     let totalAmount = 0;
 
     for (const item of items) {
@@ -162,10 +164,14 @@ export async function POST(request: Request) {
       }
     }
 
-    const poCount = await db.purchaseOrder.count();
-    const poNumber = `PO-2026-${(poCount + 1).toString().padStart(4, '0')}`;
-
-    const order = await db.purchaseOrder.create({
+    const order = await withUniqueRetry('poNumber', async () => {
+      const prefix = yearPrefix('PO');
+      const existingNumbers = await db.purchaseOrder.findMany({
+        where: { poNumber: { startsWith: prefix } },
+        select: { poNumber: true },
+      });
+      const poNumber = nextSequenceNumber(prefix, existingNumbers.map((r) => r.poNumber), 4);
+      return db.purchaseOrder.create({
       data: {
         poNumber,
         supplierId,
@@ -183,6 +189,7 @@ export async function POST(request: Request) {
           include: PO_ITEM_INCLUDE,
         },
       },
+    });
     });
 
     return NextResponse.json({ success: true, order }, { status: 201 });

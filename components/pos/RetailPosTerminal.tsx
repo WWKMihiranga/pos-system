@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useSession } from 'next-auth/react';
 import { ShoppingCart, Trash2, Tag, CheckCircle, BadgePercent, X } from 'lucide-react';
 import { CartItem, PaymentMethod } from '@/types';
 import { productCatalogImageUrl } from '@/lib/product-catalog-image';
@@ -81,6 +82,8 @@ export function RetailPosTerminal({
   customers,
   categories: posCategories,
 }: RetailPosTerminalProps) {
+  const { data: session } = useSession();
+  const cashierName = session?.user?.name?.trim() || 'Terminal Cashier';
   const [products, setProducts] = useState<ProductItem[]>(initialProducts);
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -294,7 +297,13 @@ export function RetailPosTerminal({
     notes?: string;
   }) => {
     const redeemedPromo = appliedPromo;
-    const invoiceNumber = `INV-RET-${Date.now().toString().slice(-6)}`;
+    const proposedInvoiceNumber = `INV-RET-${Date.now().toString().slice(-6)}`;
+    // The server may save a different number if this one is taken; print what it saved.
+    let invoiceNumber = proposedInvoiceNumber;
+    let cashRecorded = false;
+    let promoRedeemed = false;
+    const cashToTray =
+      paymentData.paymentMethod === 'CASH' ? Math.min(grandTotal, paymentData.paidAmount) : 0;
     const discountAmount = itemsDiscount + cartDiscount + promoDiscount;
     let savedCreatedAt = new Date();
 
@@ -325,8 +334,11 @@ export function RetailPosTerminal({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          invoiceNumber,
+          invoiceNumber: proposedInvoiceNumber,
           saleType: 'RETAIL',
+          cashToTray,
+          // Counted inside the sale on the server, so a limited code can't be overused.
+          promoCode: redeemedPromo?.code,
           subtotal,
           discountAmount,
           taxAmount: 0,
@@ -353,6 +365,9 @@ export function RetailPosTerminal({
       if (data.sale?.createdAt) {
         savedCreatedAt = new Date(data.sale.createdAt);
       }
+      if (data.sale?.invoiceNumber) invoiceNumber = data.sale.invoiceNumber;
+      cashRecorded = data.cashRecorded === true;
+      promoRedeemed = data.promoRedeemed === true;
     } catch (err: any) {
       toast.blocking(err.message || 'Could not save sale to the ledger. Please try again.');
       return;
@@ -390,11 +405,14 @@ export function RetailPosTerminal({
       paidAmount: paymentData.paidAmount,
       balanceDue: paymentData.balanceDue,
       paymentMethod: paymentData.paymentMethod,
-      cashierName: 'Terminal Cashier',
+      cashierName,
     };
 
-    if (paymentData.paymentMethod === 'CASH') {
-      const netCashCollected = Math.min(grandTotal, paymentData.paidAmount);
+    if (cashRecorded) {
+      // Cash was credited to the retail tray together with the sale; just refresh the display.
+      refreshCashDrawerCache().catch(() => undefined);
+    } else if (paymentData.paymentMethod === 'CASH') {
+      const netCashCollected = cashToTray;
       try {
         await recordCashSale(
           netCashCollected,
@@ -411,7 +429,7 @@ export function RetailPosTerminal({
       }
     }
 
-    if (redeemedPromo) {
+    if (redeemedPromo && !promoRedeemed) {
       fetch('/api/promo-codes/redeem', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

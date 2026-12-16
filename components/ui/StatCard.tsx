@@ -26,9 +26,9 @@ const toneClasses: Record<StatTone, string> = {
 
 /** Channel tones: coloured glyph + top edge, figure stays ink (PLAN §3.4). */
 const channelEdge: Partial<Record<StatTone, string>> = {
-  central: 'border-t-[3px] border-t-central',
-  retail: 'border-t-[3px] border-t-retail',
-  wholesale: 'border-t-[3px] border-t-wholesale',
+  central: 'border-t-[3px] border-t-central pt-[14px]',
+  retail: 'border-t-[3px] border-t-retail pt-[14px]',
+  wholesale: 'border-t-[3px] border-t-wholesale pt-[14px]',
 };
 
 export function StatCard({ label, value, subValue, icon: Icon, tone = 'neutral', className }: StatCardProps) {

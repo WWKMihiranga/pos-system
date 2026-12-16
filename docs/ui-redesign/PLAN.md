@@ -342,6 +342,54 @@ Written 2026-12-16 after surveying every operations screen (inventory, purchasin
 - Print layouts (`components/print/*`, `WholesalePaymentReceipt`, barcode tag).
 - Any change to what a screen saves or loads.
 
+## 14. Phase 5 detailed plan: dashboard and reports
+
+### 14.1 What the research found
+- **Dashboard** (`app/(dashboard)/dashboard/page.tsx`, server component). It calls `maybeRunScheduledBackupForAdmin`, so opening it as admin can start a real backup. Tests must only open it when no backup is due (checked: next due ~2026-12-17 13:58 UTC).
+- Colours are off-system:
+  - Net sales value is green.
+  - Wholesale is shown in ink (the old "accent").
+  - Retail stock is shown in "success" green.
+  - A stock *valuation* turns red when any pool is low, which reads as "the valuation is bad".
+- The allocation note is an ink-tinted box with an ink icon, which breaks the §3.4 icon rule.
+- **Reports** (`components/reports/ReportsDashboard.tsx`, client, fetches `/api/analytics`):
+  - Recharts is imported eagerly with hard-coded colours: retail green `#16a34a`, wholesale blue `#2563eb`. These clash with the approved channel colours (retail teal, wholesale amber).
+  - Charts have fixed 240–300 px heights.
+  - Tabs are small pills (32 px).
+  - Loading is a plain "Loading analytics…" card.
+  - The warning and error banners use tinted backgrounds with same-colour icons.
+  - The two tables are not card-friendly on phones.
+- **GSAP and Lottie are not installed.** The only motion the plan asks for here is the KPI motion and the report-card stagger.
+
+### 14.2 Decisions
+1. **No number count-up.** The dashboard is server-rendered, so a count-up would show the real figure, then flash to 0, then count back up. A business screen should show its numbers immediately. Instead, KPI and report cards **rise in with a CSS stagger**: it starts at first paint, costs no JS and no GSAP download, and is off under reduced motion and in lite mode. GSAP stays reserved for Phase 6 (login) if needed.
+2. **Charts are lazy.** Chart blocks move into `components/reports/ReportCharts.tsx`, loaded with `next/dynamic({ ssr: false })` behind fixed-height skeletons. The page shell, filters and KPIs show without waiting for Recharts, and there is no layout shift.
+3. **Charts use the design tokens through CSS variables:**
+   - retail `var(--retail)`, wholesale `var(--wholesale)`, central `var(--central)`
+   - revenue `var(--ink)`, COGS `var(--danger)`, profit `var(--ok)`
+   - neutral `var(--chrome-400)`
+   - Axes, grid and tooltip use the chrome scale and the app font.
+   - Heights are responsive (≈220 px on phones, 280 px from `md`).
+4. **Channel identification everywhere:** `StatCard tone="retail|wholesale|central"`, channel-edged tiles for the retail/wholesale split and the stock distribution, and `ChannelTag` for the pool column in the low-stock table.
+5. **Status, not panic:** valuations stay ink. A low-stock count is shown as a status line with a coloured dot, and the number itself is not coloured. Banners become neutral with a coloured edge and a coloured icon.
+6. **Reports controls:** the period selects stretch full-width on phones. The 5 report tabs become a 40 px segmented bar that scrolls sideways on phones, with `role="tablist"`.
+7. **Tables:** `data-table` cards on phones (top products, low stock).
+8. **Loading:** skeleton cards in the final layout replace the text card.
+
+### 14.3 Unchanged
+- Every query, figure, label meaning, period logic, API call and route.
+- The `print:` classes on reports.
+- The dashboard's backup trigger.
+- All text stays, apart from shortening one phone-only label where noted.
+
+### 14.4 Verification
+- Screenshots at 360/768/1440 with writes blocked:
+  - dashboard (admin, opened only while no backup is due)
+  - reports: every tab, "All time", and a past month
+- A diff check that only presentation changed.
+- tsc, lint on changed files, production build.
+- Compare the bundle: the Recharts chunk must no longer be in the reports page's first-load JS.
+
 ## 11. Phase status
 
 | Phase | Status | Notes |
@@ -350,4 +398,5 @@ Written 2026-12-16 after surveying every operations screen (inventory, purchasin
 | 1 — Design system | ✅ Approved and merged (client feedback folded into Phase 2) | Branch `redesign/phase-1-design-system`. Tokens with legacy aliases (the whole app is re-skinned with no markup changes); self-hosted fonts; shadcn (new-york, in `components/shadcn`); rebuilt Button/Badge/Card/Input with unchanged APIs; ResponsiveDialog, useConfirm, toast, ChannelTag, motion helpers. Client reviews the `/design-system` page. Guide: `DESIGN-SYSTEM.md`. Production build passes. |
 | 2 — App shell | ✅ Merged | Section 10. Sidebar → rail/collapsible; phone tab bar + menu sheet; Ctrl+K search; new header; channel-edged cash pills; thin loader; skeletons; view transitions. Client feedback done: bigger buttons/fields (44 px default, 48 px on touch) and the new dropdown on every dropdown in the app (the 6 hand-built ones converted too). Nav parity with the old sidebar verified entry by entry. 117 screenshots (`SHOT_LABEL=phase-2`, phone/tablet as touch devices); interactive checks of dropdown, search, collapse, menu and tabs; tsc, lint on changed files, production build all pass. |
 | 3 — POS | ✅ Merged | Section 12. Phone: 2-column grid, sticky cart bar, cart bottom sheet; tablet: cart slide-over; desktop: cart column. Variant picker, payment and cash drawer on `ResponsiveDialog`; sale-complete keeps its overlay for print safety, with a CSS tick animation. Till `alert()`s → persistent toasts (same text). F1 now focuses search. **Print parity verified:** receipt and A4 invoice captured in print media before and after — pixel-identical apart from the clock-based invoice digits. Flows checked with mocked sales (no DB writes): phone add → cart → pay → done; tablet slide-over; desktop F1 + scan; wholesale cash invoice; change-shortfall → Add cash; cash drawer tabs. tsc and production build pass. |
-| 4 — Operations screens | 🟡 Built, awaiting review | Section 13. Every list table in customers, sales, inventory, purchasing and settings becomes a card per row on phones (`table.data-table` + `data-label`). 22 hand-built modals → `ModalFrame` (bottom sheet on phones, centred on desktop, sticky header, 40 px close). `alert()` → toast (same text) and `confirm()` → `useConfirm` (same wording; destructive ones red) across these screens. Stock pools use the channel colours everywhere (Central indigo, Retail teal, Wholesale amber) as neutral chips with a coloured edge; success banners are neutral with a green edge. Small icon buttons are 36 px. Print untouched: the invoice-view and barcode overlays only restyled; receipt verified at 0,0 in print media. Screens checked at 360/768/1440 with every write blocked; sheets, confirm and toast clicked through on a phone. tsc, lint (no file worse than before) and production build pass. |
+| 4 — Operations screens | ✅ Merged | Section 13. Every list table in customers, sales, inventory, purchasing and settings becomes a card per row on phones (`table.data-table` + `data-label`). 22 hand-built modals → `ModalFrame` (bottom sheet on phones, centred on desktop, sticky header, 40 px close). `alert()` → toast (same text) and `confirm()` → `useConfirm` (same wording; destructive ones red) across these screens. Stock pools use the channel colours everywhere (Central indigo, Retail teal, Wholesale amber) as neutral chips with a coloured edge; success banners are neutral with a green edge. Small icon buttons are 36 px. Print untouched: the invoice-view and barcode overlays only restyled; receipt verified at 0,0 in print media. Screens checked at 360/768/1440 with every write blocked; sheets, confirm and toast clicked through on a phone. tsc, lint (no file worse than before) and production build pass. |
+| 5 — Insight | 🟡 Built, awaiting review | Section 14. Dashboard and reports restyled on the channel colours; valuations stay ink and low stock shows as a dot status line. Recharts moved to `components/reports/ReportCharts.tsx` and loaded with `next/dynamic` behind fixed-height shimmer frames (no layout shift); chart colours come from the design tokens, heights are responsive, and chart animation is off for reduced motion and lite devices. KPI and report cards rise in with a CSS stagger (no count-up: it would flash on a server-rendered page). A pre-paint script sets `html[data-lite]` on low-end or Save-Data devices. Reports tabs are a 40 px segmented bar; period pickers go full width on phones; tables are cards on phones. **App-wide fix:** the original unlayered `* { border-color }` rule overrode every border-colour utility, so channel edges, `focus:border-ink` and danger borders never showed. It now sits in `@layer base`. Reports data logic verified byte-identical; dashboard queries untouched. Screens checked at 360/768/1440, plus every report tab and All time; tsc, lint (no file worse), production build pass. |

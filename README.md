@@ -1,85 +1,87 @@
-# Paradent POS
+<p align="center">
+  <img src=".github/readme/hero.jpg" alt="Paradent POS: the dashboard on a desktop and the retail till on a phone" width="100%">
+</p>
 
-Point of sale and back office for **Paradent Enterprises** (motorbike riding gear, retail and wholesale, with in-house production). Amounts are in Sri Lankan rupees (Rs.).
+<h1 align="center">Paradent POS</h1>
 
-## What it does
+<p align="center">
+  <b>Sell, invoice, stock and count cash: one system for the whole shop floor.</b><br>
+  Built for Paradent Enterprises, home of premium motorbike riding gear in Baddegama, Sri Lanka.
+</p>
 
-- **Tills:** retail and wholesale point of sale, receipts and A4 invoices, returns.
-- **Cash:** retail, wholesale and main cash trays, with a full log; cheques in and out.
-- **Customers:** dealer accounts, credit limits, balances and payments.
-- **Stock:** products and variants, raw materials, production lines, adjustments and transfers between central, retail and wholesale stock.
-- **Purchasing:** suppliers, purchase orders, receiving (weighted-average cost) and the supplier ledger.
-- **Reports:** dashboard and sales, stock and cash reports.
-- **Settings:** store details, promo codes, main cash, encrypted backups.
+<p align="center">
+  <img alt="Retail and wholesale" src="https://img.shields.io/badge/Retail_%2B_Wholesale-one_system-16171a?style=flat-square">
+  <img alt="Phone, tablet and desktop" src="https://img.shields.io/badge/Phone_%C2%B7_Tablet_%C2%B7_Desktop-ready-0e7c74?style=flat-square">
+  <img alt="Encrypted backups" src="https://img.shields.io/badge/Backups-encrypted-b0121b?style=flat-square">
+</p>
 
-## Stack
+---
 
-| Part | Choice |
+Paradent sells helmets, jackets and gloves to riders at the counter and in bulk to dealers across the island, and makes some of its own products too. That used to mean separate books for each part of the business. **Paradent POS puts all of it in one place**, so the counter, the dealer desk, the store room and the owner always see the same, up-to-date numbers.
+
+## Sell at the counter in seconds
+
+<img src=".github/readme/retail-counter.jpg" alt="Retail till with product photos, stock levels and a cart" width="100%">
+
+Scan a barcode or tap a product photo, pick the size and colour, and it's in the cart. Every tile shows **how many are left**, so staff never promise what isn't on the shelf. Promo codes and discounts are one field away, and the total is always in view.
+
+## A receipt the moment it's paid
+
+<img src=".github/readme/receipt.jpg" alt="Sale completed screen with a printed-style receipt preview" width="100%">
+
+Type the cash received or tap one of the **quick-cash amounts**, and the change is worked out for you. The receipt appears straight away, ready to print, with the invoice number, the items and the cashier's name.
+
+## Dealer orders with their prices built in
+
+<img src=".github/readme/wholesale-orders.jpg" alt="Wholesale till with a dealer selected, volume pricing and the dealer discount applied" width="100%">
+
+Pick the dealer and the system already knows them: **volume prices** apply as quantities grow, and the dealer's own discount is added automatically. Take cash or a cheque, or put the rest on the dealer's account, and their balance updates on the spot.
+
+## The whole shop in your pocket
+
+<img src=".github/readme/mobile.jpg" alt="Three phone screens: product grid with cart bar, payment sheet and dashboard" width="100%">
+
+Most of the team works from their phones, so the phone version is built for it, not squeezed into it. Big buttons for thumbs, a **cart bar that is always within reach**, payment in a sheet that slides up, and the full dashboard with a simple tab bar. It's just as at home on a tablet or the shop PC.
+
+## Know where every item is
+
+<img src=".github/readme/stock.jpg" alt="Product inventory showing central, retail and wholesale stock for each item" width="100%">
+
+Stock lives in three places: the **central store**, the **retail counter** and the **wholesale warehouse**. See them side by side, move stock between them in a few taps, and get a low-stock alert before a best-seller runs out. Finished items from the workshop go straight into stock.
+
+## Dealers and credit, under control
+
+<img src=".github/readme/dealers.jpg" alt="Dealer accounts with discounts and balances owed" width="100%">
+
+Every dealer has an account with their discount, what they owe, and a full statement. Payments and cheques are recorded against the account, so the question "how much does this dealer owe us?" takes one look.
+
+## Numbers that tell the story
+
+<img src=".github/readme/reports.jpg" alt="Reports: revenue trend, channel mix and profit" width="100%">
+
+Daily sales, **retail against wholesale**, gross profit, best-selling products, stock value and money owed by dealers. Pick a month and the whole picture updates, so the owner can plan the next order on facts, not guesses.
+
+## The right screen for every person
+
+| Who | What they see |
 | --- | --- |
-| Framework | Next.js 16 (App Router), React 19, TypeScript |
-| Styling | Tailwind CSS v4, shadcn/Radix components, lucide icons |
-| Data | PostgreSQL with Prisma 5 |
-| Sign-in | NextAuth v4 (credentials, JWT) |
-| Files and backups | UploadThing |
-| Tests | Playwright |
+| **Owner / admin** | Everything: dashboard, reports, stock, purchasing, cash, settings |
+| **Counter cashier** | The retail till, their own cash drawer, sales and returns |
+| **Wholesale staff** | The dealer till, dealer accounts, their own cash drawer, sales and returns |
 
-Note: Next 16 differs from older versions. Read the guides in `node_modules/next/dist/docs/` before changing framework code (see `AGENTS.md`).
+Each person signs in and sees only what their job needs. Everything else stays private, down to each cash drawer.
 
-## Roles
+## Peace of mind, built in
 
-| Login | Role | Sees |
-| --- | --- | --- |
-| admin | Super admin | Everything |
-| retail | Cashier | Retail till, its cash tray, sales, returns, stock view |
-| wholesale | Wholesale staff | Wholesale till, its cash tray, dealers, sales, returns, stock view |
+- **Every rupee counted.** Sales, cash drawers and stock stay correct even when several people sell at the same moment.
+- **Nothing quietly disappears.** The cash history is kept in full, and each sale records who made it.
+- **Prices you set are the prices charged.** The system checks every sale's prices and totals before saving it.
+- **Safe backups.** Data is backed up on a schedule and encrypted before it leaves the shop.
+- **Everything in one place.** Purchasing, suppliers, cheques, production runs, returns and promo codes all work together.
 
-Each role is checked twice: pages and API calls in `proxy.ts` (rules in `lib/route-access.ts` and `lib/api-access.ts`), and inside the API handlers for trays and channels (`lib/api-auth.ts`).
+---
 
-The logins come from environment variables. **Unset values fall back to `admin / Admin@123`, `retail / Retail@123` and `wholesale / Wholesale@123`**, so production must set all six.
-
-## Run it locally
-
-Needs Node 20+ and PostgreSQL.
-
-```bash
-npm install
-cp .env.example .env        # fill in DATABASE_URL, DIRECT_URL and NEXTAUTH_SECRET at least
-npm run db:push             # create the tables
-npx tsx prisma/seed.ts      # optional sample data (downloads tsx on first run)
-npm run dev                 # http://localhost:3000
-```
-
-## Scripts
-
-| Script | What it does |
-| --- | --- |
-| `npm run dev` / `build` / `start` | Develop, build (runs `prisma generate`), serve |
-| `npm run lint` | ESLint |
-| `npm run test:security` | Role checks: API rules, live requests per role, every screen per role (no 403s, no console or hydration errors). Never writes data. |
-| `npm run test:integrity` | Concurrency and money tests. **Writes data**, so it only runs when `DATABASE_URL` names a throwaway database containing `integrity_tmp`. |
-| `npm run baseline` | Screenshots of every screen per role at phone, tablet and desktop sizes |
-| `npm run a11y` | Accessibility scan of every screen |
-
-Set `BASELINE_URL` (for example `http://localhost:3000`) to test a running server; otherwise Playwright starts one on port 3100.
-
-## Backups
-
-Backups are encrypted (AES-256-GCM, `BACKUP_ENCRYPTION_KEY`) and uploaded to UploadThing. They run on the schedule set in **Settings → Backup**, when an admin opens the app, and from `GET /api/cron/backup` with `Authorization: Bearer <BACKUP_CRON_SECRET>`. The old `?secret=` form still works but logs a warning and will be removed.
-
-## Project layout
-
-```
-app/(dashboard)/   screens (server layout reads the login, client shell draws menus)
-app/api/           API route handlers
-app/login/         sign-in screen
-components/        UI: pos/, print/ (receipts, invoices: keep layouts unchanged), ui/, layout/ …
-lib/               business logic: cash drawer, pricing, document numbers, access rules …
-prisma/            schema and seed
-tests/             Playwright: security/, integrity/, visual/
-docs/              redesign plan and design system, security and data-integrity notes, release checklist
-```
-
-## Documentation
-
-- `docs/ui-redesign/`: the redesign plan, design system, workflow checklist and release steps.
-- `docs/security/`: role checks, data-integrity fixes and follow-ups.
+<p align="center">
+  Crafted by <b>Kallistiq</b> for <b>Paradent Enterprises</b>.<br>
+  <sub>Screens show demonstration data. Developers: see the <a href="README-TECH.md">technical README</a>.</sub>
+</p>

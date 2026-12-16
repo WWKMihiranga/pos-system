@@ -49,3 +49,25 @@ next-env.d.ts
 /tests/visual/screenshots/
 /tests/visual/.results/
 /playwright-report/
+
+# Documents stay in the local codebase only (not in the repo).
+# Kept in the repo: README.md, README-TECH.md, and the font licences in app/fonts/.
+/docs/
+/AGENTS.md
+/CLAUDE.md
+*.md
+!/README.md
+!/README-TECH.md
+*.pdf
+*.doc
+*.docx
+*.odt
+*.rtf
+*.pages
+*.ppt
+*.pptx
+*.key
+*.numbers
+*.xls
+*.xlsx
+*.ods

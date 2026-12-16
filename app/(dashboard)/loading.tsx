@@ -1,54 +1,44 @@
 import React from 'react';
+import { Skeleton } from '@/components/shadcn/skeleton';
 
+/** Shown while a dashboard screen loads its data — mirrors the common page shape. */
 export default function DashboardLoading() {
   return (
-    <div className="space-y-6 animate-pulse">
-      {/* Page Header Skeleton */}
-      <div className="flex items-center justify-between pb-2 border-b border-border/50">
+    <div className="space-y-6" aria-busy="true" aria-label="Loading">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
-          <div className="h-6 w-48 bg-border/60 rounded-sm" />
-          <div className="h-3.5 w-72 bg-border/40 rounded-sm" />
+          <Skeleton className="h-7 w-52" />
+          <Skeleton className="h-4 w-72 max-w-full bg-chrome-100/70" />
         </div>
-        <div className="h-8 w-28 bg-border/40 rounded-sm" />
+        <Skeleton className="h-11 w-full sm:w-32" />
       </div>
 
-      {/* Metric Cards Skeleton Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {[...Array(4)].map((_, i) => (
-          <div
-            key={i}
-            className="p-4 rounded-md border border-border bg-surface shadow-xs space-y-3"
-          >
-            <div className="flex items-center justify-between">
-              <div className="h-3 w-24 bg-border/50 rounded-sm" />
-              <div className="h-6 w-6 bg-border/30 rounded-full" />
-            </div>
-            <div className="h-7 w-32 bg-border/70 rounded-sm" />
-            <div className="h-3 w-40 bg-border/30 rounded-sm" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="space-y-3 rounded-lg border border-border bg-surface p-4">
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-7 w-28" />
+            <Skeleton className="h-3 w-24 bg-chrome-100/70" />
           </div>
         ))}
       </div>
 
-      {/* Main Content Area Skeleton */}
-      <div className="p-5 rounded-md border border-border bg-surface shadow-xs space-y-4">
-        <div className="flex items-center justify-between border-b border-border pb-3">
-          <div className="h-5 w-36 bg-border/60 rounded-sm" />
-          <div className="h-8 w-24 bg-border/40 rounded-sm" />
+      <div className="rounded-lg border border-border bg-surface">
+        <div className="flex items-center justify-between gap-3 border-b border-border p-4">
+          <Skeleton className="h-5 w-36" />
+          <Skeleton className="h-9 w-24" />
         </div>
-        <div className="space-y-3 pt-2">
-          {[...Array(5)].map((_, i) => (
-            <div
-              key={i}
-              className="flex items-center justify-between py-2 border-b border-border/40 last:border-b-0"
-            >
-              <div className="flex items-center gap-3">
-                <div className="h-8 w-8 bg-border/40 rounded-sm" />
-                <div className="space-y-1.5">
-                  <div className="h-4 w-48 bg-border/60 rounded-sm" />
-                  <div className="h-3 w-32 bg-border/30 rounded-sm" />
+        <div className="divide-y divide-border">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="flex items-center justify-between gap-4 p-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <Skeleton className="size-10 shrink-0" />
+                <div className="min-w-0 space-y-1.5">
+                  <Skeleton className="h-4 w-44 max-w-full" />
+                  <Skeleton className="h-3 w-28 bg-chrome-100/70" />
                 </div>
               </div>
-              <div className="h-4 w-20 bg-border/40 rounded-sm" />
+              <Skeleton className="h-4 w-20 shrink-0" />
             </div>
           ))}
         </div>

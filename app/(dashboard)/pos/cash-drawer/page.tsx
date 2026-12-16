@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { formatCurrency } from '@/lib/pricing-engine';
 import { cn } from '@/lib/utils';
+import { Select } from '@/components/ui/Input';
 import {
   CashDrawerData,
   CashDrawerLogEntry,
@@ -416,10 +417,12 @@ export default function CashDrawerLogsPage() {
             <Filter className="w-3.5 h-3.5" /> Filter:
           </div>
 
-          <select
+          <Select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="bg-canvas border border-border text-xs text-text-primary px-2.5 py-2 rounded-sm outline-none focus:border-accent"
+            density="compact"
+            aria-label="Event type"
+            className="w-auto min-w-44"
           >
             <option value="ALL">All Event Types</option>
             <option value="CASH_SALE">Cash Sales</option>
@@ -428,13 +431,15 @@ export default function CashDrawerLogsPage() {
             <option value="SHIFT_RESET">Shift Resets</option>
             <option value="TRANSFER_IN">Transfers In</option>
             <option value="TRANSFER_OUT">Transfers Out</option>
-          </select>
+          </Select>
 
           {viewScope === 'ALL' && (
-            <select
+            <Select
               value={terminalFilter}
               onChange={(e) => setTerminalFilter(e.target.value)}
-              className="bg-canvas border border-border text-xs text-text-primary px-2.5 py-2 rounded-sm outline-none focus:border-accent font-semibold"
+              density="compact"
+              aria-label="Cash tray"
+              className="w-auto min-w-44 font-semibold"
             >
               <option value="ALL">All Cash Trays</option>
               <option value="RETAIL">Retail Cash Tray</option>
@@ -442,7 +447,7 @@ export default function CashDrawerLogsPage() {
                 <option value="WHOLESALE">Wholesale Cash Tray</option>
               )}
               {showMainCash && <option value="MAIN">Main Cash</option>}
-            </select>
+            </Select>
           )}
 
           <LedgerDisplayControls sortOrder={logSortOrder} onSortOrderChange={setLogSortOrder} />

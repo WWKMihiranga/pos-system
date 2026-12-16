@@ -821,10 +821,13 @@ export function ProductClientPage({
                 placeholder="Search products by name, SKU, barcode, brand..."
               />
             </div>
-            <select
+            <Select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="bg-surface border border-border rounded-sm px-2.5 py-2 text-xs text-text-primary outline-none focus:border-accent cursor-pointer"
+              density="compact"
+              aria-label="Category"
+              searchPlaceholder="Find category…"
+              className="w-auto min-w-44"
             >
               <option value="ALL">All Categories</option>
               {categoryList.map((cat) => (
@@ -832,7 +835,7 @@ export function ProductClientPage({
                   {cat.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
 

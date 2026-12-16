@@ -8,6 +8,7 @@ import {
   ChevronsRight,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Select } from '@/components/ui/Input';
 
 export interface PaginationProps {
   currentPage: number;
@@ -120,10 +121,11 @@ export function Pagination({
         {showPageSizeSelector && onPageSizeChange && (
           <div className="flex items-center gap-1.5 ml-1">
             <span className="text-text-tertiary hidden md:inline">Per page:</span>
-            <select
+            <Select
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="bg-canvas border border-border rounded-sm px-2 py-1 text-xs text-text-primary outline-none focus:border-accent font-medium cursor-pointer"
+              density="compact"
+              className="w-20 font-medium"
               aria-label="Items per page"
             >
               {pageSizeOptions.map((opt) => (
@@ -131,7 +133,7 @@ export function Pagination({
                   {opt}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         )}
       </div>

@@ -182,7 +182,7 @@ export function AdjustmentsClientPage({
           <form onSubmit={handleAddAdjustment} className="space-y-4 text-sm">
             <div>
               <label className="text-text-secondary block mb-1 text-xs font-medium">Inventory pool *</label>
-              <Select
+              <Select aria-label="Inventory pool"
                 value={location}
                 onChange={(e) => setLocation(e.target.value as StockLocation)}
               >
@@ -196,7 +196,7 @@ export function AdjustmentsClientPage({
 
             <div>
               <label className="text-text-secondary block mb-1 text-xs font-medium">Product variant *</label>
-              <Select value={variantId} onChange={(e) => setVariantId(e.target.value)} required>
+              <Select aria-label="Product variant" value={variantId} onChange={(e) => setVariantId(e.target.value)} required>
                 {variants.length === 0 ? (
                   <option value="">No variants available</option>
                 ) : (
@@ -217,7 +217,7 @@ export function AdjustmentsClientPage({
 
             <div>
               <label className="text-text-secondary block mb-1 text-xs font-medium">Adjustment type *</label>
-              <Select value={type} onChange={(e) => setType(e.target.value as StockAdjustmentType)}>
+              <Select aria-label="Adjustment type" value={type} onChange={(e) => setType(e.target.value as StockAdjustmentType)}>
                 <option value="IN">Stock IN (+) Add stock</option>
                 <option value="OUT">Stock OUT (−) Remove stock</option>
                 <option value="CORRECTION">Audit count correction (+/−)</option>
@@ -228,7 +228,7 @@ export function AdjustmentsClientPage({
 
             <div>
               <label className="text-text-secondary block mb-1 text-xs font-medium">Quantity *</label>
-              <input
+              <input aria-label="Quantity"
                 type="number"
                 value={quantity}
                 onChange={(e) => setQuantity(parseInt(e.target.value, 10) || 0)}
@@ -240,7 +240,7 @@ export function AdjustmentsClientPage({
 
             <div>
               <label className="text-text-secondary block mb-1 text-xs font-medium">Audit reason / justification *</label>
-              <textarea
+              <textarea aria-label="Audit reason / justification"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 rows={3}

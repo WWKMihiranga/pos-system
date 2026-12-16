@@ -1071,7 +1071,7 @@ export function ProductClientPage({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="md:col-span-2">
                   <label className="text-2xs text-text-secondary block mb-1">Product name *</label>
-                  <Input
+                  <Input aria-label="Product name"
                     value={formName}
                     onChange={(e) => {
                       setFormName(e.target.value);
@@ -1085,7 +1085,7 @@ export function ProductClientPage({
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Category *</label>
                   <div className="flex gap-2">
-                    <Select
+                    <Select aria-label="Category"
                       value={formCategoryId}
                       onChange={(e) => setFormCategoryId(e.target.value)}
                       required
@@ -1117,7 +1117,7 @@ export function ProductClientPage({
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Brand *</label>
                   <div className="flex gap-2">
-                    <Select
+                    <Select aria-label="Brand"
                       value={formBrandId}
                       onChange={(e) => {
                         setFormBrandId(e.target.value);
@@ -1151,7 +1151,7 @@ export function ProductClientPage({
 
                 <div className="md:col-span-2">
                   <label className="text-2xs text-text-secondary block mb-1">Product type *</label>
-                  <Select
+                  <Select aria-label="Product type"
                     value={formSourceType}
                     onChange={(e) => setFormSourceType(e.target.value as ProductSourceType)}
                   >
@@ -1167,7 +1167,7 @@ export function ProductClientPage({
 
                 <div className="md:col-span-2">
                   <label className="text-2xs text-text-secondary block mb-1">Description</label>
-                  <Input
+                  <Input aria-label="Description"
                     value={formDescription}
                     onChange={(e) => setFormDescription(e.target.value)}
                     placeholder="Optional product description"
@@ -1186,7 +1186,7 @@ export function ProductClientPage({
                   <div>
                     <label className="text-2xs text-text-secondary block mb-1">SKU *</label>
                     <div className="flex gap-2">
-                      <Input
+                      <Input aria-label="SKU"
                         className="flex-1 min-w-0"
                         value={formSku}
                         onChange={(e) => setFormSku(e.target.value.toUpperCase())}
@@ -1212,7 +1212,7 @@ export function ProductClientPage({
 
                   <div>
                     <label className="text-2xs text-text-secondary block mb-1">Color *</label>
-                    <Input
+                    <Input aria-label="Color"
                       value={formColor}
                       onChange={(e) => {
                         setFormColor(e.target.value);
@@ -1225,7 +1225,7 @@ export function ProductClientPage({
 
                   <div>
                     <label className="text-2xs text-text-secondary block mb-1">Size *</label>
-                    <Input
+                    <Input aria-label="Size"
                       value={formSize}
                       onChange={(e) => {
                         setFormSize(e.target.value);
@@ -1254,7 +1254,7 @@ export function ProductClientPage({
                       <label className="text-2xs text-text-secondary block mb-1">
                         Wholesale price
                       </label>
-                      <Input
+                      <Input aria-label="Wholesale price"
                         type="number"
                         min={0}
                         value={formWholesalePrice}
@@ -1310,7 +1310,7 @@ export function ProductClientPage({
                 <div className="sm:col-span-2">
                   <label className="text-2xs text-text-secondary block mb-1">SKU *</label>
                   <div className="flex gap-2">
-                    <Input
+                    <Input aria-label="SKU"
                       className="flex-1 min-w-0"
                       value={variantSku}
                       onChange={(e) => setVariantSku(e.target.value.toUpperCase())}
@@ -1336,7 +1336,7 @@ export function ProductClientPage({
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Color *</label>
-                  <Input
+                  <Input aria-label="Color"
                     value={variantColor}
                     onChange={(e) => {
                       setVariantColor(e.target.value);
@@ -1348,7 +1348,7 @@ export function ProductClientPage({
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Size *</label>
-                  <Input
+                  <Input aria-label="Size"
                     value={variantSize}
                     onChange={(e) => {
                       setVariantSize(e.target.value);
@@ -1374,7 +1374,7 @@ export function ProductClientPage({
                     <label className="text-2xs text-text-secondary block mb-1">
                       Wholesale price
                     </label>
-                    <Input
+                    <Input aria-label="Wholesale price"
                       type="number"
                       min={0}
                       value={variantWholesalePriceInput}
@@ -1422,7 +1422,7 @@ export function ProductClientPage({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="sm:col-span-2">
                   <label className="text-2xs text-text-secondary block mb-1">SKU *</label>
-                  <Input
+                  <Input aria-label="SKU"
                     value={editVariantSku}
                     onChange={(e) => setEditVariantSku(e.target.value.toUpperCase())}
                     required
@@ -1430,7 +1430,7 @@ export function ProductClientPage({
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Color *</label>
-                  <Input
+                  <Input aria-label="Color"
                     value={editVariantColor}
                     onChange={(e) => setEditVariantColor(e.target.value)}
                     required
@@ -1438,7 +1438,7 @@ export function ProductClientPage({
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Size *</label>
-                  <Input
+                  <Input aria-label="Size"
                     value={editVariantSize}
                     onChange={(e) => setEditVariantSize(e.target.value)}
                     required
@@ -1460,7 +1460,7 @@ export function ProductClientPage({
                     <label className="text-2xs text-text-secondary block mb-1">
                       Wholesale price
                     </label>
-                    <Input
+                    <Input aria-label="Wholesale price"
                       type="number"
                       min={0}
                       value={editVariantWholesalePrice}
@@ -1579,7 +1579,7 @@ export function ProductClientPage({
                 <form onSubmit={handleCategoryFormSubmit} className="space-y-3">
                   <div>
                     <label className="text-2xs text-text-secondary block mb-1">Category name *</label>
-                    <Input
+                    <Input aria-label="Category name"
                       value={categoryName}
                       onChange={(e) => setCategoryName(e.target.value)}
                       placeholder="e.g. Helmets"
@@ -1588,7 +1588,7 @@ export function ProductClientPage({
                   </div>
                   <div>
                     <label className="text-2xs text-text-secondary block mb-1">Description</label>
-                    <Input
+                    <Input aria-label="Description"
                       value={categoryDescription}
                       onChange={(e) => setCategoryDescription(e.target.value)}
                       placeholder="Optional — used in POS filters"
@@ -1699,7 +1699,7 @@ export function ProductClientPage({
                 <form onSubmit={handleBrandFormSubmit} className="space-y-3">
                   <div>
                     <label className="text-2xs text-text-secondary block mb-1">Brand name *</label>
-                    <Input
+                    <Input aria-label="Brand name"
                       value={brandName}
                       onChange={(e) => setBrandName(e.target.value)}
                       placeholder="e.g. AGV"
@@ -1708,7 +1708,7 @@ export function ProductClientPage({
                   </div>
                   <div>
                     <label className="text-2xs text-text-secondary block mb-1">Description</label>
-                    <Input
+                    <Input aria-label="Description"
                       value={brandDescription}
                       onChange={(e) => setBrandDescription(e.target.value)}
                       placeholder="Optional description"
@@ -1747,7 +1747,7 @@ export function ProductClientPage({
             <form onSubmit={handleEditProductSubmit} className="p-5 space-y-3">
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Product name *</label>
-                <Input
+                <Input aria-label="Product name"
                   value={editProductName}
                   onChange={(e) => setEditProductName(e.target.value)}
                   required
@@ -1756,7 +1756,7 @@ export function ProductClientPage({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Category *</label>
-                  <Select
+                  <Select aria-label="Category"
                     value={editCategoryId}
                     onChange={(e) => setEditCategoryId(e.target.value)}
                     required
@@ -1770,7 +1770,7 @@ export function ProductClientPage({
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Brand *</label>
-                  <Select value={editBrandId} onChange={(e) => setEditBrandId(e.target.value)} required>
+                  <Select aria-label="Brand" value={editBrandId} onChange={(e) => setEditBrandId(e.target.value)} required>
                     {brandList.map((b) => (
                       <option key={b.id} value={b.id}>
                         {b.name}
@@ -1781,7 +1781,7 @@ export function ProductClientPage({
               </div>
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Product type</label>
-                <Select
+                <Select aria-label="Product type"
                   value={editSourceType}
                   onChange={(e) => setEditSourceType(e.target.value as ProductSourceType)}
                 >
@@ -1791,7 +1791,7 @@ export function ProductClientPage({
               </div>
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Description</label>
-                <Input
+                <Input aria-label="Description"
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
                   placeholder="Optional"

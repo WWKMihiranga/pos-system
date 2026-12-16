@@ -167,7 +167,7 @@ export function CustomerSearchCombobox({
         /* Active Search Input */
         <div className="relative flex items-center">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-tertiary pointer-events-none" />
-          <input
+          <input aria-label="Search dealer"
             ref={inputRef}
             type="text"
             value={query}

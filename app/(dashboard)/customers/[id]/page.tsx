@@ -611,7 +611,7 @@ export default function CustomerLedgerPage() {
               <label className="text-2xs text-text-secondary block mb-1 flex items-center gap-1.5">
                 <Percent className="w-3.5 h-3.5" /> Wholesale discount (%)
               </label>
-              <Input
+              <Input aria-label="Wholesale discount (%)"
                 type="number"
                 min={0}
                 max={100}
@@ -698,7 +698,7 @@ export default function CustomerLedgerPage() {
                   <label className="text-2xs font-medium text-text-secondary block">
                     Apply payment to invoice (optional)
                   </label>
-                  <Select
+                  <Select aria-label="Apply payment to invoice (optional)"
                     value={selectedInvoiceId}
                     onChange={(e) => {
                       const invId = e.target.value;
@@ -759,7 +759,7 @@ export default function CustomerLedgerPage() {
                           <div className="px-2.5 pb-2.5 pt-0 border-t border-border/60">
                             <div className="flex items-center gap-2 pt-2">
                               <label className="text-2xs text-text-secondary shrink-0 w-14">Amount</label>
-                              <Input
+                              <Input aria-label="Amount"
                                 type="number"
                                 min={0}
                                 step="0.01"
@@ -777,7 +777,7 @@ export default function CustomerLedgerPage() {
                                   <label className="text-2xs text-text-secondary block mb-1">
                                     Cheque number *
                                   </label>
-                                  <Input
+                                  <Input aria-label="Cheque number"
                                     value={payChequeNumber}
                                     onChange={(e) => setPayChequeNumber(e.target.value)}
                                   />
@@ -786,7 +786,7 @@ export default function CustomerLedgerPage() {
                                   <label className="text-2xs text-text-secondary block mb-1">
                                     Cheque date *
                                   </label>
-                                  <Input
+                                  <Input aria-label="Cheque date"
                                     type="date"
                                     value={payChequeDate}
                                     onChange={(e) => setPayChequeDate(e.target.value)}
@@ -817,11 +817,11 @@ export default function CustomerLedgerPage() {
               </div>
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Reference (optional)</label>
-                <Input value={payReference} onChange={(e) => setPayReference(e.target.value)} />
+                <Input aria-label="Reference (optional)" value={payReference} onChange={(e) => setPayReference(e.target.value)} />
               </div>
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Notes</label>
-                <Input
+                <Input aria-label="Notes"
                   value={payNotes}
                   onChange={(e) => setPayNotes(e.target.value)}
                   placeholder="Optional note"

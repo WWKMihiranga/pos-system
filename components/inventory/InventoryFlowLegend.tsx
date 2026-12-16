@@ -57,7 +57,7 @@ export function InventoryFlowLegend({ className, compact = false }: InventoryFlo
         </div>
         <Link
           href="/inventory/materials"
-          className="text-2xs text-accent hover:underline shrink-0"
+          className="text-2xs font-medium text-text-primary underline underline-offset-2 decoration-chrome-400 hover:decoration-ink shrink-0"
         >
           Manage raw materials →
         </Link>

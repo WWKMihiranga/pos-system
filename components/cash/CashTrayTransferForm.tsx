@@ -103,7 +103,7 @@ export function CashTrayTransferForm({ embedded = false }: CashTrayTransferFormP
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="text-text-secondary block mb-1 font-medium">From</label>
-            <Select value={fromTray} onChange={(e) => setFromTray(e.target.value as TrayType)}>
+            <Select aria-label="From" value={fromTray} onChange={(e) => setFromTray(e.target.value as TrayType)}>
               {CASH_TRAY_OPTIONS.map((tray) => (
                 <option key={tray} value={tray}>
                   {getTrayFullLabel(tray)}
@@ -114,7 +114,7 @@ export function CashTrayTransferForm({ embedded = false }: CashTrayTransferFormP
 
           <div>
             <label className="text-text-secondary block mb-1 font-medium">To</label>
-            <Select value={toTray} onChange={(e) => setToTray(e.target.value as TrayType)}>
+            <Select aria-label="To" value={toTray} onChange={(e) => setToTray(e.target.value as TrayType)}>
               {destinationOptions.map((tray) => (
                 <option key={tray} value={tray}>
                   {getTrayFullLabel(tray)}
@@ -126,7 +126,7 @@ export function CashTrayTransferForm({ embedded = false }: CashTrayTransferFormP
 
         <div>
           <label className="text-text-secondary block mb-1 font-medium">Amount (Rs.)</label>
-          <Input
+          <Input aria-label="Amount (Rs.)"
             type="number"
             min={1}
             step={1}
@@ -142,7 +142,7 @@ export function CashTrayTransferForm({ embedded = false }: CashTrayTransferFormP
 
         <div>
           <label className="text-text-secondary block mb-1 font-medium">Reason</label>
-          <Input
+          <Input aria-label="Reason"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Short note for the log"

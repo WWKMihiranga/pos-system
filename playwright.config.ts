@@ -8,7 +8,7 @@ import { defineConfig } from '@playwright/test';
  * UPLOADTHING_TOKEN blanked so admin page visits can never upload a scheduled backup.
  */
 export default defineConfig({
-  testDir: './tests/visual',
+  testDir: './tests',
   outputDir: './tests/visual/.results',
   timeout: 600_000,
   fullyParallel: false,

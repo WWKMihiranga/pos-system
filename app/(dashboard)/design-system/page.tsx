@@ -230,12 +230,12 @@ export default function DesignSystemPage() {
             <span className="text-sm font-medium text-text-primary">Search product</span>
             <span className="relative block">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-tertiary" />
-              <Input placeholder="Scan barcode or type SKU" className="pl-9" />
+              <Input aria-label="Search product" placeholder="Scan barcode or type SKU" className="pl-9" />
             </span>
           </label>
           <label className="space-y-1.5">
             <span className="text-sm font-medium text-text-primary">Stock pool</span>
-            <Select defaultValue="RETAIL">
+            <Select aria-label="Stock pool" defaultValue="RETAIL">
               <option value="CENTRAL">Central</option>
               <option value="RETAIL">Retail</option>
               <option value="WHOLESALE">Wholesale</option>
@@ -299,7 +299,7 @@ export default function DesignSystemPage() {
             </Button>
             {lastConfirm && <span className="text-sm text-text-secondary">Result: {lastConfirm}</span>}
           </div>
-          <div className="grid gap-3 sm:grid-cols-3" aria-label="Loading skeleton example">
+          <div className="grid gap-3 sm:grid-cols-3" role="group" aria-label="Loading skeleton example">
             {[0, 1, 2].map((i) => (
               <div key={i} className="space-y-2 rounded-md border border-border p-3">
                 <Skeleton className="h-4 w-2/3" />

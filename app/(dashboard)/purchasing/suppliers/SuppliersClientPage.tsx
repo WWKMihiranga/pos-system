@@ -553,35 +553,35 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
             <form onSubmit={handleSaveSupplier} className="space-y-3 text-sm">
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Supplier name *</label>
-                <Input value={formName} onChange={(e) => setFormName(e.target.value)} required />
+                <Input aria-label="Supplier name" value={formName} onChange={(e) => setFormName(e.target.value)} required />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Contact person</label>
-                  <Input value={formContact} onChange={(e) => setFormContact(e.target.value)} />
+                  <Input aria-label="Contact person" value={formContact} onChange={(e) => setFormContact(e.target.value)} />
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Tax ID</label>
-                  <Input value={formTaxId} onChange={(e) => setFormTaxId(e.target.value)} />
+                  <Input aria-label="Tax ID" value={formTaxId} onChange={(e) => setFormTaxId(e.target.value)} />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Email</label>
-                  <Input type="email" value={formEmail} onChange={(e) => setFormEmail(e.target.value)} />
+                  <Input aria-label="Email" type="email" value={formEmail} onChange={(e) => setFormEmail(e.target.value)} />
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Phone</label>
-                  <Input value={formPhone} onChange={(e) => setFormPhone(e.target.value)} />
+                  <Input aria-label="Phone" value={formPhone} onChange={(e) => setFormPhone(e.target.value)} />
                 </div>
               </div>
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Address</label>
-                <Input value={formAddress} onChange={(e) => setFormAddress(e.target.value)} />
+                <Input aria-label="Address" value={formAddress} onChange={(e) => setFormAddress(e.target.value)} />
               </div>
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Notes</label>
-                <Input value={formNotes} onChange={(e) => setFormNotes(e.target.value)} />
+                <Input aria-label="Notes" value={formNotes} onChange={(e) => setFormNotes(e.target.value)} />
               </div>
 
               <div className="flex justify-end gap-2 pt-2">

@@ -39,7 +39,7 @@
   --retail: #0e7c74;
   --retail-soft: #e7f4f2;
   --retail-border: #b5ddd8;
-  --wholesale: #a2650f;
+  --wholesale: #965c0c; /* darkened from #a2650f for 4.5:1 text contrast on grey surfaces */
   --wholesale-soft: #fbf2e3;
   --wholesale-border: #ebcf9f;
   --central: #3f4a8a;
@@ -125,7 +125,9 @@
 
   --color-text-primary: var(--ink);
   --color-text-secondary: var(--chrome-600);
-  --color-text-tertiary: var(--chrome-500);
+  /* Darker than chrome-500 so small tertiary text meets WCAG AA (4.5:1) on
+     white, canvas and chrome-100 — Phase 7 axe audit. */
+  --color-text-tertiary: #646c78;
   --color-text-inverse: var(--white);
 
   /* Was "bright blue" — primary actions are now ink. Brand red is NOT the accent. */

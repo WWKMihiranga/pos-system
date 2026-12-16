@@ -164,7 +164,7 @@ export default function StoreSettingsPage() {
             <label className="text-xs text-text-secondary block mb-1 font-medium">
               Default wholesale discount (%)
             </label>
-            <Input
+            <Input aria-label="Default wholesale discount (%)"
               type="number"
               min={0}
               max={100}
@@ -206,14 +206,14 @@ export default function StoreSettingsPage() {
             <label className="text-xs text-text-secondary block mb-1 font-medium">
               Store / company name *
             </label>
-            <Input type="text" value={storeName} onChange={(e) => setStoreName(e.target.value)} />
+            <Input aria-label="Store / company name" type="text" value={storeName} onChange={(e) => setStoreName(e.target.value)} />
           </div>
 
           <div>
             <label className="text-xs text-text-secondary block mb-1 font-medium">
               Tax ID / VAT reg. number
             </label>
-            <Input
+            <Input aria-label="Tax ID / VAT reg. number"
               type="text"
               value={taxId}
               onChange={(e) => setTaxId(e.target.value)}
@@ -225,14 +225,14 @@ export default function StoreSettingsPage() {
             <label className="text-xs text-text-secondary block mb-1 font-medium">
               Telephone hotline
             </label>
-            <Input type="text" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <Input aria-label="Telephone hotline" type="text" value={phone} onChange={(e) => setPhone(e.target.value)} />
           </div>
 
           <div>
             <label className="text-xs text-text-secondary block mb-1 font-medium">
               Physical store address
             </label>
-            <Input type="text" value={address} onChange={(e) => setAddress(e.target.value)} />
+            <Input aria-label="Physical store address" type="text" value={address} onChange={(e) => setAddress(e.target.value)} />
           </div>
         </div>
 

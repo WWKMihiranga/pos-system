@@ -28,7 +28,7 @@ export function LedgerDisplayControls({
     <div className={cn('flex flex-wrap items-center gap-3', className)}>
       <label className="flex items-center gap-2 text-xs text-text-secondary">
         <span className="font-medium whitespace-nowrap">Order</span>
-        <Select
+        <Select aria-label="Order"
           value={sortOrder}
           onChange={(e) => onSortOrderChange(e.target.value as LedgerSortOrder)}
           className="py-1.5 text-xs min-w-[160px] font-medium"
@@ -44,7 +44,7 @@ export function LedgerDisplayControls({
       {typeOptions && typeFilter !== undefined && onTypeFilterChange && (
         <label className="flex items-center gap-2 text-xs text-text-secondary">
           <span className="font-medium whitespace-nowrap">Type</span>
-          <Select
+          <Select aria-label="Type"
             value={typeFilter}
             onChange={(e) => onTypeFilterChange(e.target.value)}
             className="py-1.5 text-xs min-w-[140px] font-medium"

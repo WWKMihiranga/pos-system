@@ -723,7 +723,7 @@ export function ChequesClientPage({
           itemLabel="cheques"
         >
           <div className="relative shrink-0 flex items-center">
-            <input
+            <input aria-label="Filter by cheque date"
               type="date"
               value={filterDate}
               onChange={(e) => handleDateFilterChange(e.target.value)}
@@ -851,7 +851,7 @@ export function ChequesClientPage({
               {activeTab === 'CUSTOMER' && customers.length > 0 && (
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Customer (optional)</label>
-                  <Select value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
+                  <Select aria-label="Customer (optional)" value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
                     <option value="">No customer / General</option>
                     {customers.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -866,7 +866,7 @@ export function ChequesClientPage({
                 <>
                   <div>
                     <label className="text-2xs text-text-secondary block mb-1">Supplier *</label>
-                    <Select value={supplierId} onChange={(e) => setSupplierId(e.target.value)} required>
+                    <Select aria-label="Supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} required>
                       {suppliers.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.name}
@@ -877,7 +877,7 @@ export function ChequesClientPage({
                   {activeTab === 'SUPPLIER' && (
                     <div>
                       <label className="text-2xs text-text-secondary block mb-1">Pass customer cheque (optional)</label>
-                      <Select value={sourceChequeId} onChange={(e) => handleSourceChequeChange(e.target.value)}>
+                      <Select aria-label="Pass customer cheque (optional)" value={sourceChequeId} onChange={(e) => handleSourceChequeChange(e.target.value)}>
                         <option value="">New / own cheque — not from customer</option>
                         {passableCheques.map((c) => (
                           <option key={c.id} value={c.id}>
@@ -906,7 +906,7 @@ export function ChequesClientPage({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Cheque number *</label>
-                  <Input
+                  <Input aria-label="Cheque number"
                     value={chequeNumber}
                     onChange={(e) => setChequeNumber(e.target.value)}
                     disabled={Boolean(sourceChequeId)}
@@ -915,7 +915,7 @@ export function ChequesClientPage({
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Cheque date *</label>
-                  <Input
+                  <Input aria-label="Cheque date"
                     type="date"
                     value={chequeDate}
                     onChange={(e) => setChequeDate(e.target.value)}
@@ -931,7 +931,7 @@ export function ChequesClientPage({
                 {bankAccounts.length === 0 ? (
                   <p className="text-xs text-text-tertiary">Add a company bank account above first.</p>
                 ) : (
-                  <Select
+                  <Select aria-label="Bank account"
                     value={bankAccountId}
                     onChange={(e) => setBankAccountId(e.target.value)}
                     required
@@ -947,7 +947,7 @@ export function ChequesClientPage({
 
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Amount *</label>
-                <Input
+                <Input aria-label="Amount"
                   type="number"
                   min={0.01}
                   step="0.01"
@@ -965,7 +965,7 @@ export function ChequesClientPage({
 
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Notes</label>
-                <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional notes" />
+                <Input aria-label="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional notes" />
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
@@ -993,7 +993,7 @@ export function ChequesClientPage({
             <form onSubmit={handleAddBankAccount} className="p-5 space-y-3">
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Account label *</label>
-                <Input
+                <Input aria-label="Account label"
                   value={accountLabel}
                   onChange={(e) => setAccountLabel(e.target.value)}
                   placeholder="e.g. Main operating account"
@@ -1003,7 +1003,7 @@ export function ChequesClientPage({
               </div>
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Bank *</label>
-                <Select
+                <Select aria-label="Bank"
                   value={accountBankSelect}
                   onChange={(e) => setAccountBankSelect(e.target.value)}
                   required
@@ -1020,7 +1020,7 @@ export function ChequesClientPage({
               {accountBankSelect === CHEQUE_BANK_OTHER && (
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Bank name *</label>
-                  <Input
+                  <Input aria-label="Bank name"
                     value={accountBankCustom}
                     onChange={(e) => setAccountBankCustom(e.target.value)}
                     placeholder="Enter bank name"
@@ -1030,7 +1030,7 @@ export function ChequesClientPage({
               )}
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Account number</label>
-                <Input
+                <Input aria-label="Account number"
                   value={accountNumber}
                   onChange={(e) => setAccountNumber(e.target.value)}
                   placeholder="Optional"
@@ -1038,7 +1038,7 @@ export function ChequesClientPage({
               </div>
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Branch</label>
-                <Input
+                <Input aria-label="Branch"
                   value={accountBranch}
                   onChange={(e) => setAccountBranch(e.target.value)}
                   placeholder="Optional"

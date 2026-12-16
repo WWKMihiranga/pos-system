@@ -659,7 +659,7 @@ export function MaterialClientPage({
                 <form onSubmit={handleMaterialTypeFormSubmit} className="space-y-3">
                   <div>
                     <label className="text-2xs text-text-secondary block mb-1">Type Code / Keyword *</label>
-                    <Input
+                    <Input aria-label="Type Code / Keyword"
                       value={typeCode}
                       onChange={(e) => setTypeCode(e.target.value.toUpperCase())}
                       placeholder="e.g. RESIN, LEATHER, FOAM"
@@ -672,7 +672,7 @@ export function MaterialClientPage({
 
                   <div>
                     <label className="text-2xs text-text-secondary block mb-1">Material Type Name *</label>
-                    <Input
+                    <Input aria-label="Material Type Name"
                       value={typeName}
                       onChange={(e) => setTypeName(e.target.value)}
                       placeholder="e.g. Synthetic Leather Fabrics"
@@ -683,7 +683,7 @@ export function MaterialClientPage({
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="text-2xs text-text-secondary block mb-1">Default Unit of Measure</label>
-                      <Select
+                      <Select aria-label="Default Unit of Measure"
                         value={typeDefaultUnit}
                         onChange={(e) => setTypeDefaultUnit(e.target.value)}
                       >
@@ -699,7 +699,7 @@ export function MaterialClientPage({
 
                   <div>
                     <label className="text-2xs text-text-secondary block mb-1">Description / Specification</label>
-                    <Input
+                    <Input aria-label="Description / Specification"
                       value={typeDescription}
                       onChange={(e) => setTypeDescription(e.target.value)}
                       placeholder="e.g. High grade composite resins for outer shells"
@@ -743,11 +743,11 @@ export function MaterialClientPage({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Material Code</label>
-                  <Input value={formCode} disabled className="opacity-70 cursor-not-allowed" />
+                  <Input aria-label="Material Code" value={formCode} disabled className="opacity-70 cursor-not-allowed" />
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Material Type</label>
-                  <Select
+                  <Select aria-label="Material Type"
                     value={formCategory}
                     onChange={(e) => handleCategoryChange(e.target.value)}
                     required
@@ -771,7 +771,7 @@ export function MaterialClientPage({
 
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Material Name</label>
-                <Input
+                <Input aria-label="Material Name"
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   required
@@ -781,7 +781,7 @@ export function MaterialClientPage({
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Unit</label>
-                  <Select value={formUnit} onChange={(e) => setFormUnit(e.target.value)}>
+                  <Select aria-label="Unit" value={formUnit} onChange={(e) => setFormUnit(e.target.value)}>
                     <option value="KG">KG</option>
                     <option value="PCS">PCS</option>
                     <option value="METERS">METERS</option>
@@ -792,7 +792,7 @@ export function MaterialClientPage({
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Stock Quantity</label>
-                  <Input
+                  <Input aria-label="Stock Quantity"
                     type="number"
                     value={formStockQuantity}
                     onChange={(e) => setFormStockQuantity(e.target.value)}
@@ -800,7 +800,7 @@ export function MaterialClientPage({
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Reorder Point</label>
-                  <Input
+                  <Input aria-label="Reorder Point"
                     type="number"
                     value={formReorderPoint}
                     onChange={(e) => setFormReorderPoint(e.target.value)}
@@ -811,7 +811,7 @@ export function MaterialClientPage({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Unit Cost (Rs.)</label>
-                  <Input
+                  <Input aria-label="Unit Cost (Rs.)"
                     type="number"
                     value={formUnitCost}
                     onChange={(e) => setFormUnitCost(e.target.value)}
@@ -819,7 +819,7 @@ export function MaterialClientPage({
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Supplier Name</label>
-                  <Input
+                  <Input aria-label="Supplier Name"
                     value={formSupplierName}
                     onChange={(e) => setFormSupplierName(e.target.value)}
                   />
@@ -828,7 +828,7 @@ export function MaterialClientPage({
 
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Notes</label>
-                <Input
+                <Input aria-label="Notes"
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
                 />

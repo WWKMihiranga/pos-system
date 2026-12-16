@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { forbidden, getApiRole, scopedChannel } from '@/lib/api-auth';
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
@@ -25,6 +26,12 @@ export async function GET(
 
     if (!sale) {
       return NextResponse.json({ success: false, error: 'Sale not found' }, { status: 404 });
+    }
+
+    const role = await getApiRole(request);
+    const scoped = role ? scopedChannel(role) : null;
+    if (!role || (scoped && sale.saleType !== scoped)) {
+      return forbidden();
     }
 
     return NextResponse.json({

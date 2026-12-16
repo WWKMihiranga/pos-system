@@ -16,6 +16,7 @@ Phase 1 output. The live reference is the **`/design-system`** page (Admin/Manag
 
 - **Channels:** `retail`, `wholesale`, `central` (with `-soft` and `-border` variants). Use the `<ChannelTag>` component rather than raw classes where you can.
 - **Status:** `ok`, `warn` (text) / `warn-dot` (marker), `danger`.
+- **Text contrast (Phase 7):** every text token passes WCAG AA (4.5:1) on white, `canvas` and `chrome-100`. Use `text-text-tertiary` (`#646c78`) for the faintest text. **Never use `text-chrome-500` or lighter for words**; it is for icons and borders only. `wholesale` is `#965c0c` for the same reason.
 - **Brand red** (`brand`) is for identity only: the logo, the active marker, small highlights. **Never** use it for delete or error (that's `danger`), and never as a plain primary button.
 - **Fonts:**
   - `font-sans` (IBM Plex Sans): UI text
@@ -77,6 +78,14 @@ An icon must **never** share a colour family with the background it sits on.
 - **Card stagger:** add `stagger-rise` to a grid or stack and its children rise in on first paint. It is CSS only and off for reduced motion, print and `html[data-lite]`.
 - **Lite mode:** `html[data-lite]` is set before first paint on low-RAM, 2-core, 2G or Save-Data devices. Gate any new non-essential motion on it in CSS, or on `shouldUseRichMotion()` in JS.
 - **Border colours:** the default border colour lives in `@layer base`, so any `border-*` colour utility now works. Before Phase 5 an unlayered rule silently overrode all of them.
+
+## Accessibility (Phase 7)
+
+- **Every field has a name.** Link the label with `htmlFor`/`id`. If the label isn't linked, or there is no visible label, add `aria-label` with the same words. `Select` (SelectField) puts the `id` on its visible trigger, so `<label htmlFor>` works.
+- **Icon-only buttons** need `aria-label`.
+- **Links inside text** are underlined, not told apart by colour alone.
+- **Dialogs:** use `ResponsiveDialog`. It traps focus, closes on Esc and returns focus to the opener.
+- **Check:** before merging UI work, run the axe scan in `RELEASE.md` §2. It must report zero issues.
 
 ## Motion
 

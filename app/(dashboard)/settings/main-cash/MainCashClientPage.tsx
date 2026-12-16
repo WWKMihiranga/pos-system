@@ -202,7 +202,7 @@ export function MainCashClientPage() {
                   </span>
                   {' · '}
                   Record and deposit in{' '}
-                  <Link href="/purchasing/cheques" className="text-accent hover:underline">
+                  <Link href="/purchasing/cheques" className="font-medium text-text-primary underline underline-offset-2 decoration-chrome-400 hover:decoration-ink">
                     Cheque register
                   </Link>
                   . Add/drop/reset here affects cash only.
@@ -267,7 +267,7 @@ export function MainCashClientPage() {
             </div>
             <Link
               href="/pos/cash-drawer"
-              className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+              className="mt-3 inline-flex items-center gap-1 text-xs font-medium font-medium text-text-primary underline underline-offset-2 decoration-chrome-400 hover:decoration-ink"
             >
               Open full cash drawer logs
               <ChevronRight className="w-3.5 h-3.5" />

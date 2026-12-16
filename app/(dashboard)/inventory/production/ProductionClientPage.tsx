@@ -493,7 +493,7 @@ export function ProductionClientPage({
         <div className="flex flex-col md:flex-row items-center justify-between gap-3">
           <div className="relative flex-1 w-full">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary" />
-            <input
+            <input aria-label="Search production lines"
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -581,6 +581,7 @@ export function ProductionClientPage({
                           </Badge>
                         ) : (
                           <Select
+                            aria-label={`Status of ${line.lineCode}`}
                             value={line.status}
                             onChange={(e) =>
                               handleStatusChange(line, e.target.value as ProductionStatus)
@@ -712,11 +713,11 @@ export function ProductionClientPage({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Run name *</label>
-                  <Input value={formName} onChange={(e) => setFormName(e.target.value)} required />
+                  <Input aria-label="Run name" value={formName} onChange={(e) => setFormName(e.target.value)} required />
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Labor overhead (Rs.)</label>
-                  <Input
+                  <Input aria-label="Labor overhead (Rs.)"
                     type="number"
                     min={0}
                     value={formLaborOverhead}
@@ -741,7 +742,7 @@ export function ProductionClientPage({
                 </div>
                 {outputRows.map((row, idx) => (
                   <div key={idx} className="flex items-center gap-2">
-                    <Select
+                    <Select aria-label="Output product variant"
                       value={row.variantId}
                       onChange={(e) => {
                         const updated = [...outputRows];
@@ -783,7 +784,7 @@ export function ProductionClientPage({
                   const mat = materials.find((m) => m.id === row.materialId);
                   return (
                     <div key={idx} className="flex items-center gap-2">
-                      <Select
+                      <Select aria-label="Raw material"
                         value={row.materialId}
                         onChange={(e) => {
                           const updated = [...bomRows];
@@ -798,7 +799,7 @@ export function ProductionClientPage({
                           </option>
                         ))}
                       </Select>
-                      <Input
+                      <Input aria-label="Quantity required"
                         type="number"
                         step="0.01"
                         min={0}
@@ -823,7 +824,7 @@ export function ProductionClientPage({
 
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Notes</label>
-                <Input value={formNotes} onChange={(e) => setFormNotes(e.target.value)} />
+                <Input aria-label="Notes" value={formNotes} onChange={(e) => setFormNotes(e.target.value)} />
               </div>
 
               <div className="pt-2 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -938,7 +939,7 @@ export function ProductionClientPage({
                             <div className="text-2xs text-text-tertiary">Planned output</div>
                           </div>
                         ) : (
-                          <Select
+                          <Select aria-label="Product variant"
                             value={row.variantId}
                             onChange={(e) => {
                               const variantId = e.target.value;
@@ -955,7 +956,7 @@ export function ProductionClientPage({
                             ))}
                           </Select>
                         )}
-                        <Input
+                        <Input aria-label="Completed quantity"
                           type="number"
                           min={0}
                           value={row.completedQuantity}

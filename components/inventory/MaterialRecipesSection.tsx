@@ -590,11 +590,11 @@ export function MaterialRecipesSection({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Recipe code *</label>
-                  <Input value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} required />
+                  <Input aria-label="Recipe code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} required />
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Recipe name *</label>
-                  <Input value={name} onChange={(event) => setName(event.target.value)} required />
+                  <Input aria-label="Recipe name" value={name} onChange={(event) => setName(event.target.value)} required />
                 </div>
               </div>
 
@@ -603,7 +603,7 @@ export function MaterialRecipesSection({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-2xs text-text-secondary block mb-1">Material code *</label>
-                    <Input
+                    <Input aria-label="Material code"
                       value={outputCode}
                       onChange={(event) => setOutputCode(event.target.value.toUpperCase())}
                       disabled={outputLocked}
@@ -612,13 +612,13 @@ export function MaterialRecipesSection({
                   </div>
                   <div>
                     <label className="text-2xs text-text-secondary block mb-1">Material name *</label>
-                    <Input value={outputName} onChange={(event) => setOutputName(event.target.value)} required />
+                    <Input aria-label="Material name" value={outputName} onChange={(event) => setOutputName(event.target.value)} required />
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-2xs text-text-secondary block mb-1">Unit *</label>
-                    <Select
+                    <Select aria-label="Unit"
                       value={outputUnit}
                       onChange={(event) => setOutputUnit(event.target.value)}
                       disabled={outputLocked}
@@ -632,7 +632,7 @@ export function MaterialRecipesSection({
                   </div>
                   <div>
                     <label className="text-2xs text-text-secondary block mb-1">Qty per batch *</label>
-                    <Input
+                    <Input aria-label="Qty per batch"
                       type="number"
                       min={1}
                       step={1}
@@ -679,7 +679,7 @@ export function MaterialRecipesSection({
                   const outputMatch = catalog.find((item) => item.code === outputCode.trim().toUpperCase());
                   return (
                     <div key={line.key} className="flex items-center gap-2">
-                      <Select
+                      <Select aria-label="Raw material"
                         value={line.materialId}
                         onChange={(event) => {
                           const next = [...lines];
@@ -700,7 +700,7 @@ export function MaterialRecipesSection({
                             </option>
                           ))}
                       </Select>
-                      <Input
+                      <Input aria-label="Quantity"
                         type="number"
                         min={1}
                         step={1}
@@ -729,7 +729,7 @@ export function MaterialRecipesSection({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Labour cost per batch (Rs.)</label>
-                  <Input
+                  <Input aria-label="Labour cost per batch (Rs.)"
                     type="number"
                     min={0}
                     step="0.01"
@@ -739,7 +739,7 @@ export function MaterialRecipesSection({
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Notes</label>
-                  <Input value={notes} onChange={(event) => setNotes(event.target.value)} />
+                  <Input aria-label="Notes" value={notes} onChange={(event) => setNotes(event.target.value)} />
                 </div>
               </div>
 
@@ -838,7 +838,7 @@ export function MaterialRecipesSection({
                   <label className="text-2xs text-text-secondary block mb-1">
                     Output this run ({runRecipe.outputUnit})
                   </label>
-                  <Input
+                  <Input aria-label="Output this run"
                     type="number"
                     min={1}
                     step={1}
@@ -849,7 +849,7 @@ export function MaterialRecipesSection({
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Labour this run (Rs.)</label>
-                  <Input
+                  <Input aria-label="Labour this run (Rs.)"
                     type="number"
                     min={0}
                     step="0.01"
@@ -892,7 +892,7 @@ export function MaterialRecipesSection({
                   const short = (material?.stockQuantity ?? 0) + 1e-9 < needed;
                   return (
                     <div key={line.key} className="flex items-center gap-2">
-                      <Select
+                      <Select aria-label="Raw material"
                         value={line.materialId}
                         onChange={(event) => {
                           const next = [...runLines];
@@ -913,7 +913,7 @@ export function MaterialRecipesSection({
                             </option>
                           ))}
                       </Select>
-                      <Input
+                      <Input aria-label="Quantity"
                         type="number"
                         min={1}
                         step={1}

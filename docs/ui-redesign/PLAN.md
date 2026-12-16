@@ -217,4 +217,4 @@ Each phase goes to the Vercel preview first. Production deploys happen outside s
 | Phase | Status | Notes |
 |-------|--------|-------|
 | 0 — Safety net | ✅ Done | Branch `redesign/phase-0-safety-net`. Playwright baseline harness (`npm run baseline`, 114 screenshots across 3 roles × 3 viewports). Workflow checklist in `WORKFLOW-CHECKLIST.md`. **Vercel preview per branch must be confirmed by the team.** |
-| 1 — Design system | In progress | Branch `redesign/phase-1-design-system` |
+| 1 — Design system | ✅ Built, **awaiting client approval** | Branch `redesign/phase-1-design-system`. Tokens with legacy aliases (the whole app is re-skinned with no markup changes); self-hosted fonts; shadcn (new-york, in `components/shadcn`); rebuilt Button/Badge/Card/Input with unchanged APIs; ResponsiveDialog, useConfirm, toast, ChannelTag, motion helpers. Client reviews the `/design-system` page. Guide: `DESIGN-SYSTEM.md`. Production build passes. |

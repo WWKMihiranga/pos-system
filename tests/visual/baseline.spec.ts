@@ -53,6 +53,7 @@ const ADMIN_ROUTES = [
   '/settings/store',
   '/settings/promo-codes',
   '/settings/backup',
+  '/design-system',
 ];
 
 const ROLES: Role[] = [
@@ -96,6 +97,7 @@ function fileNameFor(route: string) {
 
 async function login(page: Page, role: Role) {
   await page.goto('/login');
+  await page.waitForLoadState('networkidle');
   await page.getByPlaceholder('Enter username').fill(role.username);
   await page.getByPlaceholder('Enter password').fill(role.password);
   await page.getByRole('button', { name: /sign in/i }).click();
@@ -147,6 +149,7 @@ test('login screen', async ({ page }) => {
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto('/login');
+  await page.waitForLoadState('networkidle');
     await settle(page);
     await shoot(page, path.join(OUT, 'public', vp.name, 'login.png'), vp);
   }

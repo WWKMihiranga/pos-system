@@ -41,6 +41,11 @@ const saira = localFont({
 export const metadata: Metadata = {
   title: "Paradent POS | Inventory & Sales System",
   description: "Modern production-ready POS and inventory management system for Paradent POS.",
+  applicationName: "Paradent POS",
+  appleWebApp: { capable: true, title: "Paradent", statusBarStyle: "black-translucent" },
+  icons: {
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
 };
 
 export const viewport: Viewport = {

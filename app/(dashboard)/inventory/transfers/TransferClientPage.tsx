@@ -29,6 +29,8 @@ import { Pagination } from '@/components/ui/Pagination';
 import { ServerSearchBar } from '@/components/ui/ServerSearchBar';
 import { usePagination } from '@/hooks/use-pagination';
 
+import { toast } from '@/lib/toast';
+import { ModalFrame } from '@/components/ui/ModalFrame';
 interface VariantItem {
   id: string;
   sku: string;
@@ -156,12 +158,12 @@ export function TransferClientPage({
     if (!selectedVariantId || quantity <= 0) return;
 
     if (sourceLoc === destLoc) {
-      alert('Source and destination locations must be different');
+      toast.error('Source and destination locations must be different');
       return;
     }
 
     if (quantity > availableSourceStock) {
-      alert(`Insufficient stock in ${sourceLoc}. Max available: ${availableSourceStock}`);
+      toast.error(`Insufficient stock in ${sourceLoc}. Max available: ${availableSourceStock}`);
       return;
     }
 
@@ -192,10 +194,10 @@ export function TransferClientPage({
           `Successfully transferred ${quantity} units of ${data.transfer.variant.product.name} from ${sourceLoc} to ${destLoc}.`
         );
       } else {
-        alert(data.error || 'Failed to complete stock transfer');
+        toast.error(data.error || 'Failed to complete stock transfer');
       }
     } catch (err: any) {
-      alert('Error transferring stock: ' + err.message);
+      toast.error('Error transferring stock: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -216,7 +218,7 @@ export function TransferClientPage({
       <InventoryFlowLegend compact />
 
       {toastMessage && (
-        <div className="bg-success-soft border border-success-soft-border text-success text-xs font-semibold px-4 py-3 rounded-sm flex items-center gap-2 animate-fadeIn">
+        <div className="bg-surface border border-border border-l-[3px] border-l-ok text-text-primary text-xs font-semibold px-4 py-3 rounded-md flex items-center gap-2 [&>svg]:text-ok animate-fadeIn">
           <CheckCircle className="w-4 h-4 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -229,21 +231,20 @@ export function TransferClientPage({
           value={`${totalCentralUnits.toLocaleString()} units`}
           subValue={INVENTORY_LAYERS.CENTRAL.description}
           icon={Warehouse}
-          tone="accent"
-        />
+          tone="central"        />
         <StatCard
           label={INVENTORY_LAYERS.RETAIL.shortLabel}
           value={`${totalRetailUnits.toLocaleString()} units`}
           subValue={INVENTORY_LAYERS.RETAIL.description}
           icon={ShoppingCart}
-          tone="success"
+          tone="retail"
         />
         <StatCard
           label={INVENTORY_LAYERS.WHOLESALE.shortLabel}
           value={`${totalWholesaleUnits.toLocaleString()} units`}
           subValue={INVENTORY_LAYERS.WHOLESALE.description}
           icon={Building2}
-          tone="neutral"
+          tone="wholesale"
         />
       </div>
 
@@ -272,18 +273,18 @@ export function TransferClientPage({
               </div>
 
               <div className="grid grid-cols-3 gap-1.5 pt-1 text-center text-2xs">
-                <div className="bg-accent-soft p-1.5 rounded border border-accent-soft-border">
+                <div className="bg-surface p-1.5 rounded-sm border border-border border-t-2 border-t-central">
                   <span className="text-text-tertiary block">Product Inv.</span>
-                  <span className="font-semibold text-accent tabular-nums">{v.centralStock}</span>
+                  <span className="font-semibold text-text-primary tabular-nums">{v.centralStock}</span>
                 </div>
-                <div className="bg-success-soft p-1.5 rounded border border-success-soft-border">
+                <div className="bg-surface p-1.5 rounded-sm border border-border border-t-2 border-t-retail">
                   <span className="text-text-tertiary block">Retail</span>
-                  <span className="font-semibold text-success tabular-nums">{v.retailStock}</span>
+                  <span className="font-semibold text-text-primary tabular-nums">{v.retailStock}</span>
                   <span className="text-3xs text-text-secondary block tabular-nums mt-0.5">
                     {formatCurrency(variantCatalogPrice(v))}
                   </span>
                 </div>
-                <div className="bg-surface-hover p-1.5 rounded border border-border">
+                <div className="bg-surface p-1.5 rounded-sm border border-border border-t-2 border-t-wholesale">
                   <span className="text-text-tertiary block">Wholesale</span>
                   <span className="font-semibold text-text-primary tabular-nums">{v.wholesaleStock}</span>
                   <span className="text-3xs text-accent font-medium block tabular-nums mt-0.5">
@@ -314,7 +315,7 @@ export function TransferClientPage({
         </div>
 
         <div className="overflow-x-auto border border-border rounded-md">
-          <table className="w-full text-left text-xs">
+          <table className="data-table w-full text-left text-xs">
             <thead className="bg-surface-hover border-b border-border text-text-tertiary font-medium uppercase tracking-wider text-3xs">
               <tr>
                 <th className="p-3">Transfer #</th>
@@ -338,30 +339,30 @@ export function TransferClientPage({
               ) : (
                 paginatedTransfers.map((t) => (
                   <tr key={t.id} className="hover:bg-surface-hover/50 transition-colors">
-                    <td className="p-3 font-mono font-semibold text-text-primary">
+                    <td data-label="Transfer #" className="p-3 font-mono font-semibold text-text-primary">
                       {t.transferNumber}
                     </td>
-                    <td className="p-3 text-text-secondary whitespace-nowrap">
+                    <td data-label="Date & Time" className="p-3 text-text-secondary whitespace-nowrap">
                       {new Date(t.createdAt).toLocaleDateString()} {new Date(t.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </td>
-                    <td className="p-3">
+                    <td data-label="Product Variant" className="p-3">
                       <div className="font-medium text-text-primary">{t.variant.product.name}</div>
                       <div className="text-2xs text-text-tertiary">
                         {t.variant.color} / {t.variant.size} • <span className="font-mono">{t.variant.sku}</span>
                       </div>
                     </td>
-                    <td className="p-3">
+                    <td data-label="Route" className="p-3">
                       <div className="flex items-center gap-1.5 text-2xs font-semibold flex-wrap">
                         <StockLocationBadge location={t.sourceLocation} />
                         <ArrowRight className="w-3 h-3 text-text-tertiary shrink-0" />
                         <StockLocationBadge location={t.destinationLocation} />
                       </div>
                     </td>
-                    <td className="p-3 text-center font-semibold text-text-primary tabular-nums">
+                    <td data-label="Quantity" className="p-3 text-center font-semibold text-text-primary tabular-nums">
                       {t.quantity} units
                     </td>
-                    <td className="p-3 text-text-secondary">{t.transferredBy || 'Admin'}</td>
-                    <td className="p-3 text-text-tertiary max-w-xs truncate">
+                    <td data-label="Transferred By" className="p-3 text-text-secondary">{t.transferredBy || 'Admin'}</td>
+                    <td data-label="Notes" className="p-3 text-text-tertiary max-w-xs truncate">
                       {t.notes || '—'}
                     </td>
                   </tr>
@@ -384,11 +385,11 @@ export function TransferClientPage({
 
       {/* TRANSFER MODAL */}
       {showTransferModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-lg w-full max-w-lg overflow-hidden shadow-float">
-            <div className="p-4 border-b border-border flex items-center justify-between">
+        <ModalFrame title="Transfer stock" onClose={() => setShowTransferModal(false)} className="md:max-w-lg">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3">
               <h2 className="text-sm font-semibold text-text-primary">Transfer Stock Between Inventories</h2>
-              <button onClick={() => setShowTransferModal(false)} className="text-text-tertiary hover:text-text-primary">
+              <button onClick={() => setShowTransferModal(false)} className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -527,7 +528,7 @@ export function TransferClientPage({
               </div>
             </form>
           </div>
-        </div>
+        </ModalFrame>
       )}
     </div>
   );

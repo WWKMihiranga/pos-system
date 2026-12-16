@@ -26,6 +26,7 @@ import { ServerSearchBar } from '@/components/ui/ServerSearchBar';
 import { cn } from '@/lib/utils';
 import { refreshCashDrawerCache } from '@/lib/cash-drawer';
 
+import { toast } from '@/lib/toast';
 export default function ReturnsPage() {
   const { role, isLoading: roleLoading } = useAppRole();
   const isRetailOnly = role === 'CASHIER';
@@ -131,11 +132,11 @@ export default function ReturnsPage() {
     const isWholesaleInvoice = invoice.includes('WHL') || invoice.includes('WHS');
 
     if (isRetailOnly && isWholesaleInvoice) {
-      alert('Only retail invoices can be processed here.');
+      toast.error('Only retail invoices can be processed here.');
       return;
     }
     if (isWholesaleOnly && !isWholesaleInvoice) {
-      alert('Only wholesale invoices can be processed here.');
+      toast.error('Only wholesale invoices can be processed here.');
       return;
     }
 
@@ -145,22 +146,22 @@ export default function ReturnsPage() {
       const res = await fetch(`/api/returns/lookup?invoice=${encodeURIComponent(invoice)}`);
       const data = await res.json();
       if (!data.success) {
-        alert(data.error || 'Invoice not found');
+        toast.error(data.error || 'Invoice not found');
         return;
       }
 
       if (isRetailOnly && data.sale.saleType !== 'RETAIL') {
-        alert('Only retail invoices can be processed here.');
+        toast.error('Only retail invoices can be processed here.');
         return;
       }
       if (isWholesaleOnly && data.sale.saleType !== 'WHOLESALE') {
-        alert('Only wholesale invoices can be processed here.');
+        toast.error('Only wholesale invoices can be processed here.');
         return;
       }
 
       setFoundSale(data.sale);
     } catch {
-      alert('Could not look up invoice. Try again.');
+      toast.error('Could not look up invoice. Try again.');
     } finally {
       setIsLookingUpInvoice(false);
     }
@@ -203,17 +204,17 @@ export default function ReturnsPage() {
         fetchReturnsHistory();
         setActiveTab('HISTORY');
       } else {
-        alert(data.error || 'Failed to process return');
+        toast.error(data.error || 'Failed to process return');
       }
     } catch (err: any) {
-      alert('Error processing return: ' + err.message);
+      toast.error('Error processing return: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const getRefundMethodBadge = () => (
-    <Badge variant="neutral" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 font-semibold">
+    <Badge variant="neutral" className="font-semibold">
       Cash Refund
     </Badge>
   );
@@ -331,7 +332,7 @@ export default function ReturnsPage() {
           {/* Returns Audit Table */}
           <Card className="overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="data-table w-full text-left text-xs">
                 <thead className="bg-surface-hover border-b border-border text-text-tertiary font-medium uppercase tracking-wider text-3xs">
                   <tr>
                     <th className="p-3">Return #</th>
@@ -358,10 +359,10 @@ export default function ReturnsPage() {
 
                       return (
                         <tr key={ret.id} className="hover:bg-surface-hover/50 transition-colors">
-                          <td className="p-3 font-mono font-semibold text-text-primary">
+                          <td data-label="Return #" className="p-3 font-mono font-semibold text-text-primary">
                             {ret.returnNumber}
                           </td>
-                          <td className="p-3 text-text-secondary whitespace-nowrap">
+                          <td data-label="Date & Time" className="p-3 text-text-secondary whitespace-nowrap">
                             {new Date(ret.createdAt).toLocaleString('en-US', {
                               month: 'short',
                               day: '2-digit',
@@ -370,7 +371,7 @@ export default function ReturnsPage() {
                               minute: '2-digit',
                             })}
                           </td>
-                          <td className="p-3">
+                          <td data-label="Invoice & Channel" className="p-3">
                             <div className="font-mono font-medium text-text-primary">
                               {ret.sale?.invoiceNumber || '—'}
                             </div>
@@ -380,18 +381,18 @@ export default function ReturnsPage() {
                                 className={cn(
                                   'text-3xs px-1 py-0.2 font-semibold mt-0.5',
                                   saleType === 'WHOLESALE'
-                                    ? 'bg-purple-500/10 text-purple-600 border-purple-500/20'
-                                    : 'bg-blue-500/10 text-blue-600 border-blue-500/20'
+                                    ? 'border-wholesale-border text-wholesale'
+                                    : 'border-retail-border text-retail'
                                 )}
                               >
                                 {saleType}
                               </Badge>
                             )}
                           </td>
-                          <td className="p-3 font-medium text-text-primary">
+                          <td data-label="Customer" className="p-3 font-medium text-text-primary">
                             {custName}
                           </td>
-                          <td className="p-3">
+                          <td data-label="Returned Product Items" className="p-3">
                             {ret.items && ret.items.length > 0 ? (
                               <div className="space-y-1">
                                 {ret.items.map((item: any) => {
@@ -408,13 +409,13 @@ export default function ReturnsPage() {
                               <span className="text-text-tertiary">Product returned</span>
                             )}
                           </td>
-                          <td className="p-3 text-right font-bold text-danger tabular-nums">
+                          <td data-label="Refund Amount" className="p-3 text-right font-bold text-danger tabular-nums">
                             {formatCurrency(ret.refundAmount)}
                           </td>
-                          <td className="p-3">
+                          <td data-label="Refund Method" className="p-3">
                             {getRefundMethodBadge()}
                           </td>
-                          <td className="p-3 text-text-secondary max-w-xs truncate">
+                          <td data-label="Return Reason" className="p-3 text-text-secondary max-w-xs truncate">
                             {ret.reason}
                           </td>
                         </tr>
@@ -534,7 +535,7 @@ export default function ReturnsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Refund Method</label>
-                  <div className="rounded-sm border border-border bg-canvas px-3 py-2.5 text-sm font-semibold text-emerald-600">
+                  <div className="rounded-sm border border-border bg-canvas px-3 py-2.5 text-sm font-semibold text-ok">
                     Cash Refund
                   </div>
                 </div>

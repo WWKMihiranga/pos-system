@@ -12,6 +12,8 @@ import { Pagination } from '@/components/ui/Pagination';
 import { usePagination } from '@/hooks/use-pagination';
 import { formatPromoLabel } from '@/lib/promo-codes';
 
+import { useConfirm } from '@/components/ui/ConfirmDialog';
+import { ModalFrame } from '@/components/ui/ModalFrame';
 export interface PromoCodeRecord {
   id: string;
   code: string;
@@ -51,6 +53,7 @@ function emptyForm() {
 }
 
 export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPageProps) {
+  const confirmAction = useConfirm();
   const [promoCodes, setPromoCodes] = useState<PromoCodeRecord[]>(initialPromoCodes);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -162,7 +165,7 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
   };
 
   const handleDelete = async (promo: PromoCodeRecord) => {
-    if (!confirm(`Delete promo code ${promo.code}?`)) return;
+    if (!(await confirmAction({ title: `Delete promo code ${promo.code}?`, tone: 'danger', confirmLabel: 'Delete' }))) return;
 
     try {
       const res = await fetch(`/api/promo-codes/${promo.id}`, { method: 'DELETE' });
@@ -215,7 +218,7 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
       />
 
       {toastMessage && (
-        <div className="bg-success-soft border border-success-soft-border text-success text-xs p-2.5 rounded-sm flex items-center gap-2">
+        <div className="bg-surface border border-border border-l-[3px] border-l-ok text-text-primary text-xs p-2.5 rounded-md flex items-center gap-2 [&>svg]:text-ok">
           <CheckCircle className="w-4 h-4 shrink-0" />
           {toastMessage}
         </div>
@@ -240,7 +243,7 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
 
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="data-table w-full text-xs">
             <thead className="bg-canvas border-b border-border text-text-secondary">
               <tr>
                 <th className="text-left px-4 py-3 font-medium">Code</th>
@@ -262,16 +265,16 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
               ) : (
                 paginatedPromoCodes.map((promo) => (
                   <tr key={promo.id} className="border-b border-border last:border-b-0">
-                    <td className="px-4 py-3">
+                    <td data-label="Code" className="px-4 py-3">
                       <div className="font-mono font-semibold text-text-primary">{promo.code}</div>
                       {promo.description && (
                         <div className="text-2xs text-text-secondary mt-0.5">{promo.description}</div>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-text-primary">
+                    <td data-label="Discount" className="px-4 py-3 text-text-primary">
                       {formatPromoLabel(promo)}
                     </td>
-                    <td className="px-4 py-3 text-text-secondary">
+                    <td data-label="Validity" className="px-4 py-3 text-text-secondary">
                       {promo.validFrom || promo.validUntil ? (
                         <>
                           {formatDate(promo.validFrom)} → {formatDate(promo.validUntil)}
@@ -280,14 +283,14 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
                         'No expiry'
                       )}
                     </td>
-                    <td className="px-4 py-3 text-text-secondary tabular-nums">
+                    <td data-label="Usage" className="px-4 py-3 text-text-secondary tabular-nums">
                       {promo.usedCount}
                       {promo.maxUses !== null ? ` / ${promo.maxUses}` : ' / ∞'}
                     </td>
-                    <td className="px-4 py-3 text-text-secondary tabular-nums">
+                    <td data-label="Min order" className="px-4 py-3 text-text-secondary tabular-nums">
                       {promo.minOrderAmount > 0 ? formatCurrency(promo.minOrderAmount) : '—'}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Status" className="px-4 py-3">
                       <button onClick={() => toggleActive(promo)}>
                         {promo.isActive ? (
                           <Badge variant="success">Active</Badge>
@@ -296,18 +299,18 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
                         )}
                       </button>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="" data-cell="actions" className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => openEditModal(promo)}
-                          className="p-1.5 rounded-sm hover:bg-surface-hover text-text-secondary"
+                          className="inline-flex size-9 items-center justify-center rounded-md hover:bg-surface-hover text-text-secondary"
                           title="Edit"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => handleDelete(promo)}
-                          className="p-1.5 rounded-sm hover:bg-danger-soft text-text-secondary hover:text-danger"
+                          className="inline-flex size-9 items-center justify-center rounded-md hover:bg-danger-soft text-text-secondary hover:text-danger"
                           title="Delete"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -343,8 +346,8 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
       </Card>
 
       {showModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-lg w-full max-w-lg overflow-hidden shadow-float">
+        <ModalFrame title="Promo code" onClose={() => setShowModal(false)} className="md:max-w-lg">
+          <div>
             <div className="p-4 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <BadgePercent className="w-5 h-5 text-accent" />
@@ -355,7 +358,8 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="w-8 h-8 rounded-sm hover:bg-surface-hover text-text-tertiary hover:text-text-primary flex items-center justify-center"
+                aria-label="Close"
+                className="-mr-2 size-10 rounded-md hover:bg-surface-hover text-text-tertiary hover:text-text-primary flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -479,7 +483,7 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
               </div>
             </form>
           </div>
-        </div>
+        </ModalFrame>
       )}
     </div>
   );

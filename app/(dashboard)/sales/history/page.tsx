@@ -26,6 +26,7 @@ import { formatDateTime } from '@/lib/datetime';
 import { LedgerDisplayControls } from '@/components/ledger/LedgerDisplayControls';
 import { sortLedgerRows, type LedgerSortOrder } from '@/lib/ledger-display';
 
+import { ChannelTag } from '@/components/ui/ChannelTag';
 interface SaleRow {
   id: string;
   invoiceNumber: string;
@@ -221,19 +222,32 @@ export default function SalesHistoryPage() {
       />
 
       {!isRetailOnly && !isWholesaleOnly && (
-        <div className="flex items-center gap-1.5 border-b border-border pb-3">
+        <div role="tablist" aria-label="Sale type" className="grid grid-cols-3 gap-1 rounded-lg bg-chrome-100 p-1 sm:inline-grid sm:w-auto">
           {['ALL', 'RETAIL', 'WHOLESALE'].map((type) => (
             <button
               key={type}
+              type="button"
+              role="tab"
+              aria-selected={activeFilterType === type}
               onClick={() => setFilterType(type)}
               className={cn(
-                'px-3.5 py-2 rounded-sm font-medium text-xs whitespace-nowrap transition-colors border',
+                'h-10 truncate rounded-md px-1.5 text-xs font-medium whitespace-nowrap transition-colors sm:px-4 sm:text-sm',
                 activeFilterType === type
-                  ? 'bg-accent text-white border-accent'
-                  : 'bg-surface text-text-secondary border-border hover:text-text-primary'
+                  ? 'bg-surface font-semibold text-ink shadow-xs'
+                  : 'text-text-secondary hover:text-text-primary'
               )}
             >
-              {type === 'ALL' ? 'All transactions' : `${type} POS`}
+              {type === 'ALL' ? (
+                <>
+                  <span className="sm:hidden">All</span>
+                  <span className="hidden sm:inline">All transactions</span>
+                </>
+              ) : (
+                <>
+                  <span className="sm:hidden">{type === 'RETAIL' ? 'Retail' : 'Wholesale'}</span>
+                  <span className="hidden sm:inline">{type === 'RETAIL' ? 'Retail POS' : 'Wholesale POS'}</span>
+                </>
+              )}
             </button>
           ))}
         </div>
@@ -293,7 +307,7 @@ export default function SalesHistoryPage() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+            <table className="data-table w-full text-sm text-left">
               <thead className="bg-canvas text-text-secondary text-xs border-b border-border">
                 <tr>
                   <th className="py-2.5 px-4 font-medium">Invoice #</th>
@@ -313,34 +327,34 @@ export default function SalesHistoryPage() {
               <tbody className="divide-y divide-border">
                 {paginatedSales.map((s) => (
                   <tr key={s.id} className="hover:bg-surface-hover transition-colors">
-                    <td className="py-2.5 px-4 font-mono text-xs text-text-primary">{s.invoiceNumber}</td>
-                    <td className="py-2.5 px-4 text-text-secondary whitespace-nowrap">
+                    <td data-label="Invoice #" className="py-2.5 px-4 font-mono text-xs text-text-primary">{s.invoiceNumber}</td>
+                    <td data-label="Date / time" className="py-2.5 px-4 text-text-secondary whitespace-nowrap">
                       {formatDateTime(s.createdAt)}
                     </td>
-                    <td className="py-2.5 px-4">
-                      <Badge variant={s.saleType === 'RETAIL' ? 'warning' : 'neutral'}>{s.saleType}</Badge>
+                    <td data-label="Sale type" className="py-2.5 px-4">
+                      <ChannelTag channel={s.saleType === 'WHOLESALE' ? 'WHOLESALE' : 'RETAIL'} />
                     </td>
                     {!isRetailOnly && (
-                      <td className="py-2.5 px-4 text-text-secondary text-xs max-w-[160px] truncate">
+                      <td data-label="Customer" className="py-2.5 px-4 text-text-secondary text-xs max-w-[160px] truncate">
                         {s.saleType === 'WHOLESALE' ? s.customerName || '—' : '—'}
                       </td>
                     )}
-                    <td className="py-2.5 px-4 text-center text-text-secondary text-xs">
+                    <td data-label="Payment" className="py-2.5 px-4 text-center text-text-secondary text-xs">
                       {s.paymentMethod.replace(/_/g, ' ')}
                     </td>
-                    <td className="py-2.5 px-4 text-center">
+                    <td data-label="Status" className="py-2.5 px-4 text-center">
                       <Badge variant={s.status === 'COMPLETED' ? 'success' : 'warning'}>{s.status}</Badge>
                     </td>
-                    <td className="py-2.5 px-4 text-right tabular-nums font-medium text-text-primary">
+                    <td data-label="Grand total" className="py-2.5 px-4 text-right tabular-nums font-medium text-text-primary">
                       {formatCurrency(s.grandTotal)}
                     </td>
-                    <td className="py-2.5 px-4 text-right tabular-nums text-success">
+                    <td data-label="Paid" className="py-2.5 px-4 text-right tabular-nums text-success">
                       {formatCurrency(s.paidAmount)}
                     </td>
-                    <td className="py-2.5 px-4 text-right tabular-nums text-danger">
+                    <td data-label="Balance due" className="py-2.5 px-4 text-right tabular-nums text-danger">
                       {s.balanceDue > 0 ? formatCurrency(s.balanceDue) : '-'}
                     </td>
-                    <td className="py-2.5 px-4 text-center">
+                    <td data-label="" data-cell="actions" className="py-2.5 px-4 text-center">
                       <div className="flex items-center justify-center gap-1.5 flex-wrap">
                         <Button
                           size="sm"

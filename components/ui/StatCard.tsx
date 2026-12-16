@@ -3,7 +3,7 @@ import { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/Card';
 
-type StatTone = 'neutral' | 'success' | 'danger' | 'accent';
+type StatTone = 'neutral' | 'success' | 'danger' | 'accent' | 'central' | 'retail' | 'wholesale';
 
 interface StatCardProps {
   label: string;
@@ -19,11 +19,21 @@ const toneClasses: Record<StatTone, string> = {
   success: 'text-success',
   danger: 'text-danger',
   accent: 'text-accent',
+  central: 'text-central',
+  retail: 'text-retail',
+  wholesale: 'text-wholesale',
+};
+
+/** Channel tones: coloured glyph + top edge, figure stays ink (PLAN §3.4). */
+const channelEdge: Partial<Record<StatTone, string>> = {
+  central: 'border-t-[3px] border-t-central',
+  retail: 'border-t-[3px] border-t-retail',
+  wholesale: 'border-t-[3px] border-t-wholesale',
 };
 
 export function StatCard({ label, value, subValue, icon: Icon, tone = 'neutral', className }: StatCardProps) {
   return (
-    <Card className={cn('p-4', className)}>
+    <Card className={cn('p-4', channelEdge[tone], className)}>
       <div className="flex items-start justify-between gap-2">
         <span className="text-xs font-medium text-text-secondary">{label}</span>
         <Icon className={cn('w-4 h-4 shrink-0', toneClasses[tone])} strokeWidth={2} />
@@ -31,7 +41,7 @@ export function StatCard({ label, value, subValue, icon: Icon, tone = 'neutral',
       <div
         className={cn(
           'text-2xl font-semibold mt-2 tabular-nums',
-          tone === 'neutral' ? 'text-text-primary' : toneClasses[tone]
+          tone === 'neutral' || tone in channelEdge ? 'text-text-primary' : toneClasses[tone]
         )}
       >
         {value}

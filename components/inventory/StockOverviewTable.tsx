@@ -115,7 +115,7 @@ export function StockOverviewTable({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-sm text-left">
+        <table className="data-table w-full text-sm text-left">
           <thead className="bg-canvas text-text-secondary text-xs border-b border-border">
             <tr>
               <th className="py-2.5 px-4 font-medium">SKU / Barcode</th>
@@ -173,13 +173,13 @@ export function StockOverviewTable({
 
                 return (
                   <tr key={v.id} className="hover:bg-surface-hover transition-colors">
-                    <td className="py-2.5 px-4 font-mono text-xs text-text-secondary">
+                    <td data-label="SKU / Barcode" className="py-2.5 px-4 font-mono text-xs text-text-secondary">
                       <div className="font-semibold text-text-primary">{v.sku}</div>
                       <div className="text-text-tertiary">{v.barcode}</div>
                     </td>
                     {splitProductSpec ? (
                       <>
-                        <td className="py-2.5 px-4 font-medium text-text-primary">
+                        <td data-label="Product" className="py-2.5 px-4 font-medium text-text-primary">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span>{v.product.name}</span>
                             {v.product.sourceType === 'PURCHASED' && (
@@ -187,7 +187,7 @@ export function StockOverviewTable({
                             )}
                           </div>
                         </td>
-                        <td className="py-2.5 px-4 text-text-primary">
+                        <td data-label="Spec" className="py-2.5 px-4 text-text-primary">
                           <div className="font-medium">{v.color} / {v.size}</div>
                           <div className="text-2xs text-text-secondary font-normal">
                             {v.product.brand.name} • {v.product.category.name}
@@ -195,7 +195,7 @@ export function StockOverviewTable({
                         </td>
                       </>
                     ) : (
-                      <td className="py-2.5 px-4 font-medium text-text-primary">
+                      <td data-label="Product & Spec" className="py-2.5 px-4 font-medium text-text-primary">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span>{v.product.name}</span>
                           {v.product.sourceType === 'PURCHASED' && (
@@ -209,16 +209,16 @@ export function StockOverviewTable({
                     )}
                     {showAllPools ? (
                       <>
-                        <td className="py-2.5 px-4 text-center tabular-nums font-medium text-accent">
+                        <td data-label="Central" className="py-2.5 px-4 text-center tabular-nums font-medium text-central">
                           {v.centralStock ?? 0} pcs
                         </td>
-                        <td className="py-2.5 px-4 text-center tabular-nums font-medium text-success">
+                        <td data-label="Retail" className="py-2.5 px-4 text-center tabular-nums font-medium text-retail">
                           {v.retailStock ?? 0} pcs
                         </td>
-                        <td className="py-2.5 px-4 text-center tabular-nums font-medium text-text-primary">
+                        <td data-label="Wholesale" className="py-2.5 px-4 text-center tabular-nums font-medium text-wholesale">
                           {v.wholesaleStock ?? 0} pcs
                         </td>
-                        <td className="py-2.5 px-4 text-right">
+                        <td data-label="Total" className="py-2.5 px-4 text-right">
                           <Badge
                             variant={v.stockQuantity === 0 ? 'danger' : isLow ? 'warning' : 'success'}
                           >
@@ -227,7 +227,7 @@ export function StockOverviewTable({
                         </td>
                       </>
                     ) : (
-                      <td className="py-2.5 px-4 text-center">
+                      <td data-label={poolConfig!.shortLabel} className="py-2.5 px-4 text-center">
                         <Badge
                           variant={poolStock === 0 ? 'danger' : isLow ? 'warning' : 'success'}
                           className="tabular-nums"
@@ -237,7 +237,7 @@ export function StockOverviewTable({
                       </td>
                     )}
                     {showPoolPrice && (
-                      <td className="py-2.5 px-4 text-right tabular-nums font-medium text-text-primary">
+                      <td data-label={poolFilter === 'WHOLESALE' ? 'Wholesale price' : 'Retail price'} className="py-2.5 px-4 text-right tabular-nums font-medium text-text-primary">
                         {formatCurrency(
                           poolFilter === 'WHOLESALE'
                             ? variantWholesalePrice({
@@ -253,11 +253,11 @@ export function StockOverviewTable({
                       </td>
                     )}
                     {onReceiveStock && (
-                      <td className="py-2.5 px-4 text-center">
+                      <td data-label="" data-cell="actions" className="py-2.5 px-4 text-center">
                         <Button
                           variant="secondary"
                           size="sm"
-                          className="h-7 px-2 text-2xs"
+                          className="h-9 px-3 text-xs"
                           onClick={() => onReceiveStock(v.id)}
                         >
                           <Plus className="w-3 h-3" /> Receive

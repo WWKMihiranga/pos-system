@@ -30,6 +30,9 @@ import { usePagination } from '@/hooks/use-pagination';
 import { cn } from '@/lib/utils';
 import { INVENTORY_LAYERS } from '@/lib/inventory-labels';
 
+import { toast } from '@/lib/toast';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
+import { ModalFrame } from '@/components/ui/ModalFrame';
 interface VariantOption {
   id: string;
   sku: string;
@@ -81,6 +84,7 @@ export function ProductionClientPage({
   materials,
   variants,
 }: ProductionClientPageProps) {
+  const confirmAction = useConfirm();
   const [productionLines, setProductionLines] = useState<ProductionLine[]>(initialProductionLines);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
@@ -128,7 +132,7 @@ export function ProductionClientPage({
 
   const handleOpenEditModal = (line: ProductionLine) => {
     if (!lineCanModify(line)) {
-      alert('Only planned lines can be edited.');
+      toast.error('Only planned lines can be edited.');
       return;
     }
     setEditingLineId(line.id);
@@ -155,10 +159,10 @@ export function ProductionClientPage({
 
   const handleDeleteLine = async (line: ProductionLine) => {
     if (!lineCanModify(line)) {
-      alert('Only planned lines can be deleted.');
+      toast.error('Only planned lines can be deleted.');
       return;
     }
-    if (!confirm(`Delete production line ${line.lineCode}? This cannot be undone.`)) return;
+    if (!await confirmAction({ title: `Delete production line ${line.lineCode}? This cannot be undone.`, tone: 'danger', confirmLabel: 'Delete' })) return;
 
     setIsSubmitting(true);
     try {
@@ -168,10 +172,10 @@ export function ProductionClientPage({
         setProductionLines((prev) => prev.filter((pl) => pl.id !== line.id));
         showNotification(`Deleted ${line.lineCode}`);
       } else {
-        alert(data.error || 'Failed to delete production line');
+        toast.error(data.error || 'Failed to delete production line');
       }
     } catch (err: unknown) {
-      alert('Error: ' + (err instanceof Error ? err.message : String(err)));
+      toast.error('Error: ' + (err instanceof Error ? err.message : String(err)));
     } finally {
       setIsSubmitting(false);
     }
@@ -218,10 +222,10 @@ export function ProductionClientPage({
             : `Created production line ${data.productionLine.lineCode}`
         );
       } else {
-        alert(data.error || 'Failed to save production line');
+        toast.error(data.error || 'Failed to save production line');
       }
     } catch (err: unknown) {
-      alert('Error: ' + (err instanceof Error ? err.message : String(err)));
+      toast.error('Error: ' + (err instanceof Error ? err.message : String(err)));
     } finally {
       setIsSubmitting(false);
     }
@@ -323,10 +327,10 @@ export function ProductionClientPage({
           `${data.productionLine.completedQuantity} units added to ${INVENTORY_LAYERS.CENTRAL.shortLabel}. Transfer stock from Product Inventory when ready.`
         );
       } else {
-        alert(data.error || 'Failed to complete production line');
+        toast.error(data.error || 'Failed to complete production line');
       }
     } catch (err: any) {
-      alert('Error completing line: ' + err.message);
+      toast.error('Error completing line: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -341,7 +345,7 @@ export function ProductionClientPage({
     }
 
     if (nextStatus === 'CANCELLED') {
-      if (!confirm(`Cancel production line ${line.lineCode}?`)) return;
+      if (!await confirmAction({ title: `Cancel production line ${line.lineCode}?`, tone: 'danger', confirmLabel: 'Cancel line', cancelLabel: 'Keep line' })) return;
       setIsSubmitting(true);
       try {
         const res = await fetch(`/api/production-lines/${line.id}`, {
@@ -356,10 +360,10 @@ export function ProductionClientPage({
           );
           showNotification(`Cancelled ${line.lineCode}`);
         } else {
-          alert(data.error || 'Failed to cancel line');
+          toast.error(data.error || 'Failed to cancel line');
         }
       } catch (err: any) {
-        alert('Error: ' + err.message);
+        toast.error('Error: ' + err.message);
       } finally {
         setIsSubmitting(false);
       }
@@ -384,10 +388,10 @@ export function ProductionClientPage({
             : `${line.lineCode} set to ${nextStatus.replace('_', ' ')}`
         );
       } else {
-        alert(data.error || 'Failed to update status');
+        toast.error(data.error || 'Failed to update status');
       }
     } catch (err: any) {
-      alert('Error: ' + err.message);
+      toast.error('Error: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -450,13 +454,13 @@ export function ProductionClientPage({
       />
 
       {variants.length === 0 && (
-        <Card className="p-4 border-accent-soft-border bg-accent-soft text-xs text-text-secondary">
+        <Card className="p-4 bg-canvas text-xs text-text-secondary">
           Add manufactured products in Products &amp; Variants before creating production lines.
         </Card>
       )}
 
       {toastMessage && (
-        <div className="bg-success-soft border border-success-soft-border text-success text-xs font-semibold px-4 py-3 rounded-sm flex items-center gap-2">
+        <div className="bg-surface border border-border border-l-[3px] border-l-ok text-text-primary text-xs font-semibold px-4 py-3 rounded-md flex items-center gap-2 [&>svg]:text-ok">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -519,7 +523,7 @@ export function ProductionClientPage({
 
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="data-table w-full text-left text-xs">
             <thead className="bg-surface-hover border-b border-border text-text-tertiary font-medium uppercase tracking-wider text-3xs">
               <tr>
                 <th className="p-3">Line</th>
@@ -545,11 +549,11 @@ export function ProductionClientPage({
 
                   return (
                     <tr key={line.id} className="hover:bg-surface-hover/50 transition-colors">
-                      <td className="p-3">
+                      <td data-label="Line" className="p-3">
                         <div className="font-mono font-semibold text-text-primary">{line.lineCode}</div>
                         <div className="font-medium text-text-primary mt-0.5">{line.name}</div>
                       </td>
-                      <td className="p-3">
+                      <td data-label="Output variants" className="p-3">
                         {outputsList.length > 0 ? (
                           <div className="space-y-1">
                             {outputsList.map((out) => (
@@ -567,10 +571,10 @@ export function ProductionClientPage({
                           <span className="text-text-tertiary italic">No outputs</span>
                         )}
                       </td>
-                      <td className="p-3 text-2xs text-text-secondary">
+                      <td data-label="Materials" className="p-3 text-2xs text-text-secondary">
                         {line.items.length} material{line.items.length !== 1 ? 's' : ''} in BOM
                       </td>
-                      <td className="p-3">
+                      <td data-label="Status" className="p-3">
                         {isTerminal ? (
                           <Badge variant={statusBadgeVariant(line.status)}>
                             {line.status.replace('_', ' ')}
@@ -591,14 +595,14 @@ export function ProductionClientPage({
                           </Select>
                         )}
                       </td>
-                      <td className="p-3 text-center font-semibold tabular-nums">
+                      <td data-label="Produced" className="p-3 text-center font-semibold tabular-nums">
                         {line.status === 'COMPLETED' ? (
                           <span className="text-success">{line.completedQuantity} pcs</span>
                         ) : (
                           <span className="text-text-tertiary">—</span>
                         )}
                       </td>
-                      <td className="p-3 text-right tabular-nums">
+                      <td data-label="Run spend" className="p-3 text-right tabular-nums">
                         {line.status === 'COMPLETED' ? (
                           <span className="font-semibold text-text-primary">
                             {formatCurrency(line.totalProductionCost)}
@@ -624,7 +628,7 @@ export function ProductionClientPage({
                           <span className="text-text-tertiary">—</span>
                         )}
                       </td>
-                      <td className="p-3 text-right">
+                      <td data-label="" data-cell="actions" className="p-3 text-right">
                         <div className="flex items-center justify-end gap-1 flex-wrap">
                           {lineCanModify(line) && (
                             <>
@@ -687,9 +691,9 @@ export function ProductionClientPage({
       </Card>
 
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-lg w-full max-w-3xl overflow-hidden shadow-float">
-            <div className="p-4 border-b border-border flex items-center justify-between">
+        <ModalFrame title="Production line" onClose={() => setShowCreateModal(false)} className="md:max-w-3xl">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3">
               <div>
                 <h2 className="text-sm font-semibold text-text-primary">
                   {editingLineId ? 'Edit production line' : 'New production line'}
@@ -699,7 +703,7 @@ export function ProductionClientPage({
                   status becomes In production.
                 </p>
               </div>
-              <button type="button" onClick={() => setShowCreateModal(false)} className="text-text-tertiary hover:text-text-primary">
+              <button type="button" onClick={() => setShowCreateModal(false)} className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -856,17 +860,17 @@ export function ProductionClientPage({
               </div>
             </form>
           </div>
-        </div>
+        </ModalFrame>
       )}
 
       {activeCompleteLine && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-lg w-full max-w-lg overflow-hidden shadow-float">
-            <div className="p-4 border-b border-border flex items-center justify-between">
+        <ModalFrame title="Complete production line" onClose={() => setActiveCompleteLine(null)} className="md:max-w-lg">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3">
               <h2 className="text-sm font-semibold text-text-primary">
                 Complete run: {activeCompleteLine.lineCode}
               </h2>
-              <button type="button" onClick={() => setActiveCompleteLine(null)} className="text-text-tertiary hover:text-text-primary">
+              <button type="button" onClick={() => setActiveCompleteLine(null)} className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -992,7 +996,7 @@ export function ProductionClientPage({
               </div>
             </div>
           </div>
-        </div>
+        </ModalFrame>
       )}
     </div>
   );

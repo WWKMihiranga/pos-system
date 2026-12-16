@@ -13,6 +13,7 @@ import { Select } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
 import { usePagination } from '@/hooks/use-pagination';
 
+import { toast } from '@/lib/toast';
 interface VariantItem {
   id: string;
   sku: string;
@@ -149,10 +150,10 @@ export function AdjustmentsClientPage({
           `Adjusted ${getStockLocationFullLabel(location)} for ${data.adjustment.variant.sku}`
         );
       } else {
-        alert(data.error || 'Failed to save adjustment');
+        toast.error(data.error || 'Failed to save adjustment');
       }
     } catch (err: any) {
-      alert('Error: ' + err.message);
+      toast.error('Error: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -166,7 +167,7 @@ export function AdjustmentsClientPage({
       />
 
       {toastMessage && (
-        <div className="bg-success-soft border border-success-soft-border text-success text-xs font-semibold px-4 py-3 rounded-sm flex items-center gap-2">
+        <div className="bg-surface border border-border border-l-[3px] border-l-ok text-text-primary text-xs font-semibold px-4 py-3 rounded-md flex items-center gap-2 [&>svg]:text-ok">
           <CheckCircle className="w-4 h-4 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -264,7 +265,7 @@ export function AdjustmentsClientPage({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+            <table className="data-table w-full text-sm text-left">
               <thead className="bg-canvas text-text-secondary text-xs border-b border-border">
                 <tr>
                   <th className="py-2.5 px-4 font-medium">Date / time</th>
@@ -286,26 +287,26 @@ export function AdjustmentsClientPage({
                 ) : (
                   paginatedAdjustments.map((a) => (
                     <tr key={a.id} className="hover:bg-surface-hover transition-colors">
-                      <td className="py-2.5 px-4 text-text-secondary whitespace-nowrap">
+                      <td data-label="Date / time" className="py-2.5 px-4 text-text-secondary whitespace-nowrap">
                         {formatDate(a.createdAt)}
                       </td>
-                      <td className="py-2.5 px-4">
+                      <td data-label="Inventory" className="py-2.5 px-4">
                         <StockLocationBadge location={a.location} />
                       </td>
-                      <td className="py-2.5 px-4">
+                      <td data-label="SKU / item" className="py-2.5 px-4">
                         <div className="font-mono text-text-primary">{a.variant.sku}</div>
                         <div className="text-xs text-text-secondary">{a.variant.product.name}</div>
                       </td>
-                      <td className="py-2.5 px-4 text-center">
+                      <td data-label="Type" className="py-2.5 px-4 text-center">
                         <Badge variant={typeBadgeVariant(a.type)}>{a.type}</Badge>
                       </td>
-                      <td className="py-2.5 px-4 text-center tabular-nums font-medium">
+                      <td data-label="Qty delta" className="py-2.5 px-4 text-center tabular-nums font-medium">
                         <span className={a.quantity > 0 ? 'text-success' : 'text-danger'}>
                           {a.quantity > 0 ? `+${a.quantity}` : a.quantity}
                         </span>
                       </td>
-                      <td className="py-2.5 px-4 text-text-secondary">{a.reason}</td>
-                      <td className="py-2.5 px-4 text-text-secondary">{a.user?.name || '—'}</td>
+                      <td data-label="Reason" className="py-2.5 px-4 text-text-secondary">{a.reason}</td>
+                      <td data-label="Staff" className="py-2.5 px-4 text-text-secondary">{a.user?.name || '—'}</td>
                     </tr>
                   ))
                 )}

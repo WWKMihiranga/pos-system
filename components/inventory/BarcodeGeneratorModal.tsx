@@ -48,8 +48,13 @@ export function BarcodeGeneratorModal({
   if (!variant) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-      <div className="bg-surface border border-border rounded-lg w-full max-w-md overflow-hidden shadow-float">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Barcode label"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/55 sm:items-center sm:p-4"
+    >
+      <div className="w-full overflow-hidden rounded-t-2xl border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-float sm:max-w-md sm:rounded-lg sm:border sm:pb-0">
         {/* Header */}
         <div className="p-4 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -58,7 +63,8 @@ export function BarcodeGeneratorModal({
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-sm hover:bg-surface-hover text-text-tertiary hover:text-text-primary flex items-center justify-center transition-colors"
+            aria-label="Close"
+            className="-mr-2 size-10 rounded-md hover:bg-surface-hover text-text-tertiary hover:text-text-primary flex items-center justify-center transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -93,9 +99,9 @@ export function BarcodeGeneratorModal({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-border flex items-center justify-between">
+        <div className="p-4 border-t border-border flex flex-wrap items-center justify-between gap-3">
           <span className="text-2xs text-text-tertiary font-mono">{variant.sku}</span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
             <Button variant="ghost" onClick={onClose}>
               Close
             </Button>

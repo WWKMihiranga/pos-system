@@ -56,6 +56,9 @@ import {
 import type { SalePaymentLine } from '@/types';
 import { cn } from '@/lib/utils';
 
+import { toast } from '@/lib/toast';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
+import { ModalFrame } from '@/components/ui/ModalFrame';
 const ON_ACCOUNT_METHOD_META: Record<
   OnAccountPaymentMethod,
   { label: string; icon: typeof Banknote }
@@ -105,6 +108,7 @@ interface LedgerEntry {
 
 export default function CustomerLedgerPage() {
   const router = useRouter();
+  const confirmAction = useConfirm();
   const params = useParams();
   const idParam = params?.id;
   const customerId =
@@ -288,7 +292,7 @@ export default function CustomerLedgerPage() {
       }
       setPrintInvoice(mapSaleToA4Invoice(data.sale));
     } catch (err: any) {
-      alert(err.message || 'Could not load invoice for printing');
+      toast.error(err.message || 'Could not load invoice for printing');
     } finally {
       setActionLoadingId(null);
     }
@@ -304,7 +308,7 @@ export default function CustomerLedgerPage() {
       }
       setViewSale(data.sale);
     } catch (err: any) {
-      alert(err.message || 'Could not load invoice');
+      toast.error(err.message || 'Could not load invoice');
     } finally {
       setActionLoadingId(null);
     }
@@ -529,9 +533,11 @@ export default function CustomerLedgerPage() {
                   className="text-danger hover:bg-danger-soft"
                   onClick={async () => {
                     if (
-                      !window.confirm(
-                        `Delete dealer "${customer.businessName || customer.name}"? This cannot be undone.`
-                      )
+                      !(await confirmAction({
+                        title: `Delete dealer "${customer.businessName || customer.name}"? This cannot be undone.`,
+                        tone: 'danger',
+                        confirmLabel: 'Delete',
+                      }))
                     ) {
                       return;
                     }
@@ -542,12 +548,12 @@ export default function CustomerLedgerPage() {
                       });
                       const data = await res.json();
                       if (!data.success) {
-                        alert(data.error || 'Failed to delete dealer');
+                        toast.error(data.error || 'Failed to delete dealer');
                         return;
                       }
                       router.push('/customers');
                     } catch {
-                      alert('Failed to delete dealer');
+                      toast.error('Failed to delete dealer');
                     } finally {
                       setDeletingDealer(false);
                     }
@@ -657,8 +663,8 @@ export default function CustomerLedgerPage() {
       </div>
 
       {showPaymentModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <Card className="w-full max-w-lg p-6 space-y-4 rounded-lg shadow-float max-h-[90vh] overflow-y-auto">
+        <ModalFrame title="Add payments" onClose={() => { setShowPaymentModal(false); setPaymentFormError(null); }} className="md:max-w-lg">
+          <div className="p-4 md:p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-base font-semibold text-text-primary">Add payments</h2>
@@ -837,8 +843,8 @@ export default function CustomerLedgerPage() {
                 </Button>
               </div>
             </form>
-          </Card>
-        </div>
+          </div>
+        </ModalFrame>
       )}
 
       {viewSale && (
@@ -873,7 +879,7 @@ export default function CustomerLedgerPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
+          <table className="data-table w-full text-sm text-left">
             <thead className="bg-canvas text-text-secondary text-xs border-b border-border">
               <tr>
                 <th className="py-2.5 px-4 font-medium">Date</th>
@@ -904,24 +910,24 @@ export default function CustomerLedgerPage() {
               ) : (
                 paginatedLedgerEntries.map((l) => (
                   <tr key={l.id} className="hover:bg-surface-hover transition-colors">
-                    <td className="py-2.5 px-4 text-text-secondary whitespace-nowrap">
+                    <td data-label="Date" className="py-2.5 px-4 text-text-secondary whitespace-nowrap">
                       {formatDateOnly(l.date)}
                     </td>
-                    <td className="py-2.5 px-4">
+                    <td data-label="Type" className="py-2.5 px-4">
                       <Badge variant={l.type === 'INVOICE' ? 'neutral' : 'success'}>{l.type}</Badge>
                     </td>
-                    <td className="py-2.5 px-4 font-mono text-text-primary">{l.refNo}</td>
-                    <td className="py-2.5 px-4 text-text-primary">{l.description}</td>
-                    <td className="py-2.5 px-4 text-right tabular-nums text-danger">
+                    <td data-label="Ref / invoice #" className="py-2.5 px-4 font-mono text-text-primary">{l.refNo}</td>
+                    <td data-label="Description" className="py-2.5 px-4 text-text-primary">{l.description}</td>
+                    <td data-label="Debit (invoice)" className="py-2.5 px-4 text-right tabular-nums text-danger">
                       {l.debit > 0 ? formatCurrency(l.debit) : '-'}
                     </td>
-                    <td className="py-2.5 px-4 text-right tabular-nums text-success">
+                    <td data-label="Credit (payment)" className="py-2.5 px-4 text-right tabular-nums text-success">
                       {l.credit > 0 ? formatCurrency(l.credit) : '-'}
                     </td>
-                    <td className="py-2.5 px-4 text-right tabular-nums font-semibold text-text-primary">
+                    <td data-label="Running balance" className="py-2.5 px-4 text-right tabular-nums font-semibold text-text-primary">
                       {formatCurrency(l.balance)}
                     </td>
-                    <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                    <td data-label="" data-cell="actions" className="py-2.5 px-4 text-right whitespace-nowrap">
                       {l.type === 'INVOICE' && l.saleId && (
                         <div className="flex items-center justify-end gap-1.5">
                           <Button

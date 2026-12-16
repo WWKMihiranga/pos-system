@@ -31,6 +31,9 @@ import { ServerSearchBar } from '@/components/ui/ServerSearchBar';
 import { ImageUploadField } from '@/components/ui/ImageUploadField';
 import { ProductThumb } from '@/components/ui/ProductThumb';
 
+import { toast } from '@/lib/toast';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
+import { ModalFrame } from '@/components/ui/ModalFrame';
 interface VariantItem {
   id: string;
   sku: string;
@@ -105,6 +108,7 @@ export function ProductClientPage({
   categories,
   brands,
 }: ProductClientPageProps) {
+  const confirmAction = useConfirm();
   const [products, setProducts] = useState<ProductItem[]>(initialProducts);
   const [categoryList, setCategoryList] = useState<CategoryOption[]>(categories);
   const [brandList, setBrandList] = useState<BrandOption[]>(brands);
@@ -279,10 +283,10 @@ export function ProductClientPage({
           `Added product "${data.product.name}" (${data.product.variants[0]?.sku}). Manage stock in Product Inventory.`
         );
       } else {
-        alert(data.error || 'Failed to add product');
+        toast.error(data.error || 'Failed to add product');
       }
     } catch (err: any) {
-      alert('Error adding product: ' + err.message);
+      toast.error('Error adding product: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -334,10 +338,10 @@ export function ProductClientPage({
           wasEditing ? `Updated category "${category.name}"` : `Added category "${category.name}"`
         );
       } else {
-        alert(data.error || 'Failed to save category');
+        toast.error(data.error || 'Failed to save category');
       }
     } catch (err: any) {
-      alert('Error saving category: ' + err.message);
+      toast.error('Error saving category: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -346,12 +350,12 @@ export function ProductClientPage({
   const handleDeleteCategory = async (category: CategoryOption) => {
     const usageCount = products.filter((p) => p.category.id === category.id).length;
     if (usageCount > 0) {
-      alert(
+      toast.error(
         `Cannot delete "${category.name}" — ${usageCount} product(s) use it. Reassign or delete those products first.`
       );
       return;
     }
-    if (!window.confirm(`Delete category "${category.name}"? This cannot be undone.`)) return;
+    if (!await confirmAction({ title: `Delete category "${category.name}"? This cannot be undone.`, tone: 'danger', confirmLabel: 'Delete' })) return;
 
     setIsSubmitting(true);
     try {
@@ -363,10 +367,10 @@ export function ProductClientPage({
         resetCategoryForm();
         showNotification(`Deleted category "${category.name}"`);
       } else {
-        alert(data.error || 'Failed to delete category');
+        toast.error(data.error || 'Failed to delete category');
       }
     } catch (err: any) {
-      alert('Error deleting category: ' + err.message);
+      toast.error('Error deleting category: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -445,10 +449,10 @@ export function ProductClientPage({
         setAddVariantProductId(null);
         showNotification(`Added variant ${data.variant.sku}. Assign stock in Product Inventory.`);
       } else {
-        alert(data.error || 'Failed to add variant');
+        toast.error(data.error || 'Failed to add variant');
       }
     } catch (err: any) {
-      alert('Error adding variant: ' + err.message);
+      toast.error('Error adding variant: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -497,10 +501,10 @@ export function ProductClientPage({
           wasEditing ? `Updated brand "${brand.name}"` : `Added brand "${brand.name}"`
         );
       } else {
-        alert(data.error || 'Failed to save brand');
+        toast.error(data.error || 'Failed to save brand');
       }
     } catch (err: any) {
-      alert('Error saving brand: ' + err.message);
+      toast.error('Error saving brand: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -509,12 +513,12 @@ export function ProductClientPage({
   const handleDeleteBrand = async (brand: BrandOption) => {
     const usageCount = products.filter((p) => p.brand.id === brand.id).length;
     if (usageCount > 0) {
-      alert(
+      toast.error(
         `Cannot delete "${brand.name}" — ${usageCount} product(s) use it. Reassign or delete those products first.`
       );
       return;
     }
-    if (!window.confirm(`Delete brand "${brand.name}"? This cannot be undone.`)) return;
+    if (!await confirmAction({ title: `Delete brand "${brand.name}"? This cannot be undone.`, tone: 'danger', confirmLabel: 'Delete' })) return;
 
     setIsSubmitting(true);
     try {
@@ -526,10 +530,10 @@ export function ProductClientPage({
         resetBrandForm();
         showNotification(`Deleted brand "${brand.name}"`);
       } else {
-        alert(data.error || 'Failed to delete brand');
+        toast.error(data.error || 'Failed to delete brand');
       }
     } catch (err: any) {
-      alert('Error deleting brand: ' + err.message);
+      toast.error('Error deleting brand: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -605,10 +609,10 @@ export function ProductClientPage({
         setActiveEditVariant(null);
         showNotification(`Updated variant ${data.variant.sku}`);
       } else {
-        alert(data.error || 'Failed to update variant');
+        toast.error(data.error || 'Failed to update variant');
       }
     } catch (err: unknown) {
-      alert('Error updating variant: ' + (err instanceof Error ? err.message : 'Unknown error'));
+      toast.error('Error updating variant: ' + (err instanceof Error ? err.message : 'Unknown error'));
     } finally {
       setIsSubmitting(false);
     }
@@ -636,10 +640,10 @@ export function ProductClientPage({
         );
         showNotification(`Default variant set to ${variant.sku}`);
       } else {
-        alert(data.error || 'Failed to set default variant');
+        toast.error(data.error || 'Failed to set default variant');
       }
     } catch (err: unknown) {
-      alert(
+      toast.error(
         'Error setting default variant: ' +
           (err instanceof Error ? err.message : 'Unknown error')
       );
@@ -675,10 +679,10 @@ export function ProductClientPage({
         setActiveEditProduct(null);
         showNotification(`Updated product "${data.product.name}"`);
       } else {
-        alert(data.error || 'Failed to update product');
+        toast.error(data.error || 'Failed to update product');
       }
     } catch (err: any) {
-      alert('Error updating product: ' + err.message);
+      toast.error('Error updating product: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -687,9 +691,7 @@ export function ProductClientPage({
   const handleDeleteProduct = async (product: ProductItem, e: React.MouseEvent) => {
     e.stopPropagation();
     if (
-      !window.confirm(
-        `Delete product "${product.name}" and all ${product.variants.length} variant(s)? This cannot be undone.`
-      )
+      !await confirmAction({ title: `Delete product "${product.name}" and all ${product.variants.length} variant(s)? This cannot be undone.`, tone: 'danger', confirmLabel: 'Delete' })
     ) {
       return;
     }
@@ -704,10 +706,10 @@ export function ProductClientPage({
         if (activeEditProduct?.id === product.id) setActiveEditProduct(null);
         showNotification(`Deleted product "${product.name}"`);
       } else {
-        alert(data.error || 'Failed to delete product');
+        toast.error(data.error || 'Failed to delete product');
       }
     } catch (err: any) {
-      alert('Error deleting product: ' + err.message);
+      toast.error('Error deleting product: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -796,7 +798,7 @@ export function ProductClientPage({
       )}
 
       {toastMessage && (
-        <div className="bg-success-soft border border-success-soft-border text-success text-xs font-semibold px-4 py-3 rounded-sm flex items-center gap-2">
+        <div className="bg-surface border border-border border-l-[3px] border-l-ok text-text-primary text-xs font-semibold px-4 py-3 rounded-md flex items-center gap-2 [&>svg]:text-ok">
           <CheckCircle className="w-4 h-4 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -854,10 +856,10 @@ export function ProductClientPage({
                 <div key={prod.id}>
                   <div
                     onClick={() => toggleExpand(prod.id)}
-                    className="p-4 flex items-center justify-between gap-4 cursor-pointer hover:bg-surface-hover transition-colors"
+                    className="p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 cursor-pointer hover:bg-surface-hover transition-colors"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <button className="text-text-tertiary hover:text-text-primary shrink-0" aria-label="Toggle variants">
+                    <div className="flex items-center gap-3 min-w-0 sm:flex-1">
+                      <button type="button" className="-ml-2 inline-flex size-9 items-center justify-center rounded-md text-text-tertiary hover:text-text-primary shrink-0" aria-label="Toggle variants" aria-expanded={isExpanded}>
                         {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                       </button>
                       <ProductThumb
@@ -881,9 +883,9 @@ export function ProductClientPage({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex items-center justify-between gap-3 sm:justify-end sm:shrink-0">
                       {prod.variants.length > 0 && (
-                        <div className="flex items-center gap-4 text-right text-xs">
+                        <div className="flex items-center gap-4 text-left sm:text-right text-xs whitespace-nowrap">
                           <div>
                             <span className="text-text-tertiary block text-2xs">
                               {prod.sourceType !== 'PURCHASED'
@@ -903,7 +905,7 @@ export function ProductClientPage({
                               <span className="text-text-tertiary block text-2xs">
                                 {prod.defaultVariantId ? 'Wholesale (default)' : 'Wholesale'}
                               </span>
-                              <span className="font-medium text-accent tabular-nums">
+                              <span className="font-medium text-wholesale tabular-nums">
                                 {productListPrice(prod, variantWholesalePrice)}
                               </span>
                             </div>
@@ -914,7 +916,7 @@ export function ProductClientPage({
                         <button
                           type="button"
                           onClick={(e) => handleOpenEditProduct(prod, e)}
-                          className="p-1.5 rounded-sm hover:bg-surface-hover text-text-secondary"
+                          className="inline-flex size-9 items-center justify-center rounded-md hover:bg-surface-hover text-text-secondary"
                           title="Edit product"
                         >
                           <Edit className="w-3.5 h-3.5" />
@@ -923,7 +925,7 @@ export function ProductClientPage({
                           type="button"
                           onClick={(e) => handleDeleteProduct(prod, e)}
                           disabled={isSubmitting}
-                          className="p-1.5 rounded-sm hover:bg-danger-soft text-text-secondary hover:text-danger disabled:opacity-40"
+                          className="inline-flex size-9 items-center justify-center rounded-md hover:bg-danger-soft text-text-secondary hover:text-danger disabled:opacity-40"
                           title="Delete product"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -933,7 +935,7 @@ export function ProductClientPage({
                   </div>
 
                   {isExpanded && (
-                    <div className="px-6 pb-4 bg-canvas border-t border-border">
+                    <div className="px-3 sm:px-6 pb-4 bg-canvas border-t border-border">
                       <div className="pt-3 pb-1 flex items-center justify-between gap-2">
                         <span className="text-2xs uppercase tracking-wide text-text-tertiary font-medium">
                           Size &amp; color variants
@@ -948,7 +950,7 @@ export function ProductClientPage({
                         </Button>
                       </div>
                       <div className="overflow-x-auto">
-                        <table className="w-full text-xs text-left">
+                        <table className="data-table w-full text-xs text-left">
                           <thead className="text-text-secondary">
                             <tr>
                               <th className="py-2 px-3 font-medium w-12" />
@@ -970,7 +972,7 @@ export function ProductClientPage({
                               const isDefault = prod.defaultVariantId === v.id;
                               return (
                                 <tr key={v.id} className="hover:bg-surface-hover">
-                                  <td className="py-2 px-3">
+                                  <td data-cell="hide-mobile" className="py-2 px-3">
                                     <ProductThumb
                                       categoryName={prod.category.name}
                                       imageUrl={v.imageUrl}
@@ -978,7 +980,7 @@ export function ProductClientPage({
                                       className="w-8 h-8 rounded-sm"
                                     />
                                   </td>
-                                  <td className="py-2 px-3 font-mono text-text-primary">
+                                  <td data-cell="title" className="py-2 px-3 font-mono text-text-primary">
                                     {v.sku}
                                     {isDefault && (
                                       <Badge variant="neutral" className="ml-2 text-3xs">
@@ -986,25 +988,25 @@ export function ProductClientPage({
                                       </Badge>
                                     )}
                                   </td>
-                                  <td className="py-2 px-3 font-mono text-text-secondary">{v.barcode}</td>
-                                  <td className="py-2 px-3 text-text-primary">
+                                  <td data-label="Barcode" className="py-2 px-3 font-mono text-text-secondary">{v.barcode}</td>
+                                  <td data-label="Color / size" className="py-2 px-3 text-text-primary">
                                     {v.color} / {v.size}
                                   </td>
-                                  <td className="py-2 px-3 text-right tabular-nums font-medium text-text-primary">
+                                  <td data-label={prod.sourceType !== 'PURCHASED' ? 'Retail price' : 'Price'} className="py-2 px-3 text-right tabular-nums font-medium text-text-primary">
                                     {formatCurrency(variantCatalogPrice(v))}
                                   </td>
                                   {prod.sourceType !== 'PURCHASED' && (
-                                    <td className="py-2 px-3 text-right tabular-nums font-medium text-accent">
+                                    <td data-label="Wholesale price" className="py-2 px-3 text-right tabular-nums font-medium text-wholesale">
                                       {formatCurrency(variantWholesalePrice(v))}
                                     </td>
                                   )}
-                                  <td className="py-2 px-3 text-center">
+                                  <td data-label="Default" className="py-2 px-3 text-center">
                                     <button
                                       type="button"
                                       onClick={(e) => handleSetDefaultVariant(prod, v, e)}
                                       disabled={isSubmitting || isDefault}
-                                      className={`p-1.5 rounded-sm hover:bg-surface-hover ${
-                                        isDefault ? 'text-accent' : 'text-text-tertiary'
+                                      className={`inline-flex size-9 items-center justify-center rounded-md hover:bg-surface-hover ${
+                                        isDefault ? 'text-warn-dot' : 'text-text-tertiary'
                                       }`}
                                       title={
                                         isDefault ? 'Default variant' : 'Set as default variant'
@@ -1016,11 +1018,11 @@ export function ProductClientPage({
                                       />
                                     </button>
                                   </td>
-                                  <td className="py-2 px-3 text-right">
+                                  <td data-label="" data-cell="actions" className="py-2 px-3 text-right">
                                     <button
                                       type="button"
                                       onClick={(e) => handleOpenEditVariant(prod, v, e)}
-                                      className="p-1.5 rounded-sm hover:bg-surface-hover text-text-secondary"
+                                      className="inline-flex size-9 items-center justify-center rounded-md hover:bg-surface-hover text-text-secondary"
                                       title="Edit variant"
                                     >
                                       <Edit className="w-3.5 h-3.5" />
@@ -1052,14 +1054,14 @@ export function ProductClientPage({
       </Card>
 
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-lg w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-float flex flex-col">
-            <div className="p-4 border-b border-border flex items-center justify-between shrink-0">
+        <ModalFrame title="Add product" onClose={() => setShowAddModal(false)} className="md:max-w-2xl">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3">
               <h2 className="text-sm font-semibold text-text-primary">Add product</h2>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="text-text-tertiary hover:text-text-primary"
+                className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1284,18 +1286,18 @@ export function ProductClientPage({
               </div>
             </form>
           </div>
-        </div>
+        </ModalFrame>
       )}
 
       {addVariantProductId && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-lg w-full max-w-lg overflow-hidden shadow-float">
-            <div className="p-4 border-b border-border flex items-center justify-between">
+        <ModalFrame title="Add variant" onClose={() => setAddVariantProductId(null)} className="md:max-w-lg">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3">
               <h2 className="text-sm font-semibold text-text-primary">Add variant</h2>
               <button
                 type="button"
                 onClick={() => setAddVariantProductId(null)}
-                className="text-text-tertiary hover:text-text-primary"
+                className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1400,18 +1402,18 @@ export function ProductClientPage({
               </div>
             </form>
           </div>
-        </div>
+        </ModalFrame>
       )}
 
       {activeEditVariant && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-lg w-full max-w-lg max-h-[90vh] overflow-hidden shadow-float flex flex-col">
-            <div className="p-4 border-b border-border flex items-center justify-between shrink-0">
+        <ModalFrame title="Edit variant" onClose={() => setActiveEditVariant(null)} className="md:max-w-lg">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3">
               <h2 className="text-sm font-semibold text-text-primary">Edit variant</h2>
               <button
                 type="button"
                 onClick={() => setActiveEditVariant(null)}
-                className="text-text-tertiary hover:text-text-primary"
+                className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1486,13 +1488,13 @@ export function ProductClientPage({
               </div>
             </form>
           </div>
-        </div>
+        </ModalFrame>
       )}
 
       {showCategoriesModal && (
-        <div className="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-lg w-full max-w-lg max-h-[90vh] overflow-hidden shadow-float flex flex-col">
-            <div className="p-4 border-b border-border flex items-center justify-between shrink-0">
+        <ModalFrame title="Categories" onClose={() => { resetCategoryForm(); setShowCategoriesModal(false); }} className="md:max-w-lg">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3">
               <div className="flex items-center gap-2">
                 <Tag className="w-4 h-4 text-accent" />
                 <h2 className="text-sm font-semibold text-text-primary">Categories</h2>
@@ -1503,7 +1505,7 @@ export function ProductClientPage({
                   resetCategoryForm();
                   setShowCategoriesModal(false);
                 }}
-                className="text-text-tertiary hover:text-text-primary"
+                className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1513,7 +1515,7 @@ export function ProductClientPage({
                 <p className="text-xs text-text-tertiary text-center py-4">No categories yet. Add one below.</p>
               ) : (
                 <div className="border border-border rounded-sm overflow-hidden">
-                  <table className="w-full text-left text-xs">
+                  <table className="data-table w-full text-left text-xs">
                     <thead className="bg-surface-hover text-text-tertiary text-3xs uppercase">
                       <tr>
                         <th className="px-3 py-2 font-medium">Name</th>
@@ -1526,20 +1528,20 @@ export function ProductClientPage({
                         const count = products.filter((p) => p.category.id === c.id).length;
                         return (
                           <tr key={c.id} className="hover:bg-surface-hover/50">
-                            <td className="px-3 py-2.5">
+                            <td data-label="Name" className="px-3 py-2.5">
                               <div className="font-medium text-text-primary">{c.name}</div>
                               {c.description && (
                                 <div className="text-2xs text-text-tertiary line-clamp-1">{c.description}</div>
                               )}
                             </td>
-                            <td className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{count}</td>
-                            <td className="px-3 py-2.5 text-right">
+                            <td data-label="Products" className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{count}</td>
+                            <td data-label="" data-cell="actions" className="px-3 py-2.5 text-right">
                               <div className="flex items-center justify-end gap-0.5">
                                 <button
                                   type="button"
                                   disabled={isSubmitting}
                                   onClick={() => handleOpenEditCategory(c)}
-                                  className="p-1.5 rounded-sm hover:bg-surface-hover text-text-secondary"
+                                  className="inline-flex size-9 items-center justify-center rounded-md hover:bg-surface-hover text-text-secondary"
                                   title="Edit category"
                                 >
                                   <Edit className="w-3.5 h-3.5" />
@@ -1548,7 +1550,7 @@ export function ProductClientPage({
                                   type="button"
                                   disabled={isSubmitting || count > 0}
                                   onClick={() => handleDeleteCategory(c)}
-                                  className="p-1.5 rounded-sm hover:bg-danger-soft text-text-secondary hover:text-danger disabled:opacity-30"
+                                  className="inline-flex size-9 items-center justify-center rounded-md hover:bg-danger-soft text-text-secondary hover:text-danger disabled:opacity-30"
                                   title={count > 0 ? 'Remove products using this category first' : 'Delete category'}
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -1606,13 +1608,13 @@ export function ProductClientPage({
               </div>
             </div>
           </div>
-        </div>
+        </ModalFrame>
       )}
 
       {showBrandsModal && (
-        <div className="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-lg w-full max-w-lg max-h-[90vh] overflow-hidden shadow-float flex flex-col">
-            <div className="p-4 border-b border-border flex items-center justify-between shrink-0">
+        <ModalFrame title="Brands" onClose={() => { resetBrandForm(); setShowBrandsModal(false); }} className="md:max-w-lg">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3">
               <div className="flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-accent" />
                 <h2 className="text-sm font-semibold text-text-primary">Brands</h2>
@@ -1623,7 +1625,7 @@ export function ProductClientPage({
                   resetBrandForm();
                   setShowBrandsModal(false);
                 }}
-                className="text-text-tertiary hover:text-text-primary"
+                className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1633,7 +1635,7 @@ export function ProductClientPage({
                 <p className="text-xs text-text-tertiary text-center py-4">No brands yet. Add one below.</p>
               ) : (
                 <div className="border border-border rounded-sm overflow-hidden">
-                  <table className="w-full text-left text-xs">
+                  <table className="data-table w-full text-left text-xs">
                     <thead className="bg-surface-hover text-text-tertiary text-3xs uppercase">
                       <tr>
                         <th className="px-3 py-2 font-medium">Name</th>
@@ -1646,20 +1648,20 @@ export function ProductClientPage({
                         const count = products.filter((p) => p.brand.id === b.id).length;
                         return (
                           <tr key={b.id} className="hover:bg-surface-hover/50">
-                            <td className="px-3 py-2.5">
+                            <td data-label="Name" className="px-3 py-2.5">
                               <div className="font-medium text-text-primary">{b.name}</div>
                               {b.description && (
                                 <div className="text-2xs text-text-tertiary line-clamp-1">{b.description}</div>
                               )}
                             </td>
-                            <td className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{count}</td>
-                            <td className="px-3 py-2.5 text-right">
+                            <td data-label="Products" className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{count}</td>
+                            <td data-label="" data-cell="actions" className="px-3 py-2.5 text-right">
                               <div className="flex items-center justify-end gap-0.5">
                                 <button
                                   type="button"
                                   disabled={isSubmitting}
                                   onClick={() => handleOpenEditBrand(b)}
-                                  className="p-1.5 rounded-sm hover:bg-surface-hover text-text-secondary"
+                                  className="inline-flex size-9 items-center justify-center rounded-md hover:bg-surface-hover text-text-secondary"
                                   title="Edit brand"
                                 >
                                   <Edit className="w-3.5 h-3.5" />
@@ -1668,7 +1670,7 @@ export function ProductClientPage({
                                   type="button"
                                   disabled={isSubmitting || count > 0}
                                   onClick={() => handleDeleteBrand(b)}
-                                  className="p-1.5 rounded-sm hover:bg-danger-soft text-text-secondary hover:text-danger disabled:opacity-30"
+                                  className="inline-flex size-9 items-center justify-center rounded-md hover:bg-danger-soft text-text-secondary hover:text-danger disabled:opacity-30"
                                   title={count > 0 ? 'Remove products using this brand first' : 'Delete brand'}
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -1726,18 +1728,18 @@ export function ProductClientPage({
               </div>
             </div>
           </div>
-        </div>
+        </ModalFrame>
       )}
 
       {activeEditProduct && (
-        <div className="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-lg w-full max-w-lg overflow-hidden shadow-float">
-            <div className="p-4 border-b border-border flex items-center justify-between">
+        <ModalFrame title="Edit product" onClose={() => setActiveEditProduct(null)} className="md:max-w-lg">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3">
               <h2 className="text-sm font-semibold text-text-primary">Edit product</h2>
               <button
                 type="button"
                 onClick={() => setActiveEditProduct(null)}
-                className="text-text-tertiary hover:text-text-primary"
+                className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1808,7 +1810,7 @@ export function ProductClientPage({
               </div>
             </form>
           </div>
-        </div>
+        </ModalFrame>
       )}
     </div>
   );

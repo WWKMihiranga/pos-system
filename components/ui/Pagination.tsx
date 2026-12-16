@@ -128,7 +128,10 @@ export function Pagination({
               className="w-20 font-medium"
               aria-label="Items per page"
             >
-              {pageSizeOptions.map((opt) => (
+              {(pageSizeOptions.includes(pageSize)
+                ? pageSizeOptions
+                : [...pageSizeOptions, pageSize].sort((a, b) => a - b)
+              ).map((opt) => (
                 <option key={opt} value={opt}>
                   {opt}
                 </option>

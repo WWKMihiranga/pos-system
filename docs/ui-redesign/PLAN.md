@@ -310,6 +310,38 @@ Written 2026-12-16 after reading every POS component end to end. Nothing in this
 - `/pos/cash-drawer` log page layout — Phase 4 (it is a table screen).
 - Any change to prices, tiers, discounts, promo validation, stock limits, invoice numbers or the API payloads.
 
+## 13. Phase 4 detailed plan: operations screens
+
+Written 2026-12-16 after surveying every operations screen (inventory, purchasing, customers, sales, settings, cash-drawer log): about 13,000 lines in 20 screens. Nothing in this section changes data, API calls, calculations or print layouts.
+
+### 13.1 What the research found
+- **Tables (20):** all use the same markup — `<div className="overflow-x-auto"><table className="w-full …">`. On a 360 px phone the columns squeeze until invoice numbers wrap one fragment per line (e.g. Sales history). The plan (§4.4) promised stacked row cards on phones.
+- **Hand-built pop-ups (20 + 4 shared):** `fixed inset-0` overlays with no phone layout, no focus trap and no Esc handling. Three of them contain or open printables: `BarcodeGeneratorModal` (`#printable-barcode-tag`), `SaleInvoiceViewModal` (receipt/A4) — and the customer-payment and sales-history pages render their printables at page level.
+- **`alert()` × 90 and `confirm()` × 16** across these screens.
+- **Raw palette colours:** 15 outside print components (returns page, cheques, main cash). `WholesalePaymentReceipt` has 13 but it is a print layout — not touched.
+- **Filter bars, tabs and stat grids** mostly wrap acceptably after Phase 2; tab strips overflow on phones (Sales history, Cheques).
+
+### 13.2 Decisions
+1. **One responsive table pattern** (`data-table` CSS + `TableScroll` wrapper):
+   - ≥768 px: a real table — sticky header, 48 px rows, tabular numbers, row hover.
+   - <768 px: every row becomes a **card**. The first cell is the card title; the other cells show as "label — value" pairs (label from the column header via `data-label`); the actions cell becomes a full-width button row. Expanded sub-rows (`colSpan`) render full width.
+   - Same rows, same order, same sorting/filters/pagination — only presentation changes.
+2. **Pop-ups → `ModalFrame`:** a Radix Dialog shell that keeps each modal's existing inner markup (header, fields, buttons) but becomes a bottom sheet on phones and a centred dialog on larger screens, with focus trap, Esc and an accessible title. Closing still calls the screen's own `onClose`.
+   - **Exception (print safety, as in Phase 3):** `BarcodeGeneratorModal` and `SaleInvoiceViewModal` keep their own fixed overlays because they contain printables; they only get phone full-screen styling.
+3. **`alert()` → toast with the same text** (success wording → success toast; anything else → error toast). **`confirm()` → `useConfirm()`** with the same question text; destructive ones use the danger tone and focus Cancel.
+4. **Raw palette colours → tokens** (except print layouts).
+5. **Phones:** tab strips scroll horizontally; filter bars stack; page actions wrap (already done by `PageHeader`); stat grids 2 columns.
+6. **Delivery in four slices** that can be reviewed one by one, each verified the same way (screenshots at 360/768/1440 for all roles, interactive checks with **mocked writes**, print parity, build):
+   - **4a** shared pieces + sales history, returns, customers, dealer page, cash-drawer log
+   - **4b** inventory: overview, products, materials, production, transfers, adjustments
+   - **4c** purchasing: suppliers, supplier page, orders, ledger, cheques
+   - **4d** settings: store, promo codes, main cash, backup, users
+
+### 13.3 Out of scope for Phase 4
+- Dashboard and reports (Phase 5), login (Phase 6).
+- Print layouts (`components/print/*`, `WholesalePaymentReceipt`, barcode tag).
+- Any change to what a screen saves or loads.
+
 ## 11. Phase status
 
 | Phase | Status | Notes |
@@ -317,4 +349,5 @@ Written 2026-12-16 after reading every POS component end to end. Nothing in this
 | 0 — Safety net | ✅ Done | Branch `redesign/phase-0-safety-net`. Playwright baseline harness (`npm run baseline`, 114 screenshots across 3 roles × 3 viewports). Workflow checklist in `WORKFLOW-CHECKLIST.md`. **Vercel preview per branch must be confirmed by the team.** |
 | 1 — Design system | ✅ Approved and merged (client feedback folded into Phase 2) | Branch `redesign/phase-1-design-system`. Tokens with legacy aliases (the whole app is re-skinned with no markup changes); self-hosted fonts; shadcn (new-york, in `components/shadcn`); rebuilt Button/Badge/Card/Input with unchanged APIs; ResponsiveDialog, useConfirm, toast, ChannelTag, motion helpers. Client reviews the `/design-system` page. Guide: `DESIGN-SYSTEM.md`. Production build passes. |
 | 2 — App shell | ✅ Merged | Section 10. Sidebar → rail/collapsible; phone tab bar + menu sheet; Ctrl+K search; new header; channel-edged cash pills; thin loader; skeletons; view transitions. Client feedback done: bigger buttons/fields (44 px default, 48 px on touch) and the new dropdown on every dropdown in the app (the 6 hand-built ones converted too). Nav parity with the old sidebar verified entry by entry. 117 screenshots (`SHOT_LABEL=phase-2`, phone/tablet as touch devices); interactive checks of dropdown, search, collapse, menu and tabs; tsc, lint on changed files, production build all pass. |
-| 3 — POS | ✅ Built, awaiting review (not committed — the team commits manually) | Section 12. Phone: 2-column grid, sticky cart bar, cart bottom sheet; tablet: cart slide-over; desktop: cart column. Variant picker, payment and cash drawer on `ResponsiveDialog`; sale-complete keeps its overlay for print safety, with a CSS tick animation. Till `alert()`s → persistent toasts (same text). F1 now focuses search. **Print parity verified:** receipt and A4 invoice captured in print media before and after — pixel-identical apart from the clock-based invoice digits. Flows checked with mocked sales (no DB writes): phone add → cart → pay → done; tablet slide-over; desktop F1 + scan; wholesale cash invoice; change-shortfall → Add cash; cash drawer tabs. tsc and production build pass. |
+| 3 — POS | ✅ Merged | Section 12. Phone: 2-column grid, sticky cart bar, cart bottom sheet; tablet: cart slide-over; desktop: cart column. Variant picker, payment and cash drawer on `ResponsiveDialog`; sale-complete keeps its overlay for print safety, with a CSS tick animation. Till `alert()`s → persistent toasts (same text). F1 now focuses search. **Print parity verified:** receipt and A4 invoice captured in print media before and after — pixel-identical apart from the clock-based invoice digits. Flows checked with mocked sales (no DB writes): phone add → cart → pay → done; tablet slide-over; desktop F1 + scan; wholesale cash invoice; change-shortfall → Add cash; cash drawer tabs. tsc and production build pass. |
+| 4 — Operations screens | 🟡 Built, awaiting review | Section 13. Every list table in customers, sales, inventory, purchasing and settings becomes a card per row on phones (`table.data-table` + `data-label`). 22 hand-built modals → `ModalFrame` (bottom sheet on phones, centred on desktop, sticky header, 40 px close). `alert()` → toast (same text) and `confirm()` → `useConfirm` (same wording; destructive ones red) across these screens. Stock pools use the channel colours everywhere (Central indigo, Retail teal, Wholesale amber) as neutral chips with a coloured edge; success banners are neutral with a green edge. Small icon buttons are 36 px. Print untouched: the invoice-view and barcode overlays only restyled; receipt verified at 0,0 in print media. Screens checked at 360/768/1440 with every write blocked; sheets, confirm and toast clicked through on a phone. tsc, lint (no file worse than before) and production build pass. |

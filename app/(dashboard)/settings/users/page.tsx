@@ -66,7 +66,7 @@ export default function UsersPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
+          <table className="data-table w-full text-sm text-left">
             <thead className="bg-canvas text-text-secondary text-xs border-b border-border">
               <tr>
                 <th className="py-2.5 px-4 font-medium">Staff member</th>
@@ -79,7 +79,7 @@ export default function UsersPage() {
             <tbody className="divide-y divide-border">
               {users.map((u) => (
                 <tr key={u.id} className="hover:bg-surface-hover transition-colors">
-                  <td className="py-2.5 px-4 font-medium text-text-primary">
+                  <td data-label="Staff member" className="py-2.5 px-4 font-medium text-text-primary">
                     <div className="flex items-center gap-2">
                       <div className="w-7 h-7 rounded-full bg-surface-hover border border-border text-text-secondary flex items-center justify-center text-xs font-medium shrink-0">
                         {u.name.substring(0, 1)}
@@ -87,9 +87,9 @@ export default function UsersPage() {
                       {u.name}
                     </div>
                   </td>
-                  <td className="py-2.5 px-4 text-text-secondary">{u.email}</td>
-                  <td className="py-2.5 px-4 text-text-secondary">{u.phone}</td>
-                  <td className="py-2.5 px-4 text-center">
+                  <td data-label="Email" className="py-2.5 px-4 text-text-secondary">{u.email}</td>
+                  <td data-label="Phone" className="py-2.5 px-4 text-text-secondary">{u.phone}</td>
+                  <td data-label="Role" className="py-2.5 px-4 text-center">
                     <Badge
                       variant={
                         u.role === 'SUPER_ADMIN'
@@ -104,7 +104,7 @@ export default function UsersPage() {
                       {u.role}
                     </Badge>
                   </td>
-                  <td className="py-2.5 px-4 text-center">
+                  <td data-label="Status" className="py-2.5 px-4 text-center">
                     <Badge variant="success">{u.status}</Badge>
                   </td>
                 </tr>

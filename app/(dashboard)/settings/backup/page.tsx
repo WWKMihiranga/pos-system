@@ -9,6 +9,7 @@ import { useAppRole } from '@/hooks/use-app-role';
 import { hasPermission } from '@/lib/permissions';
 import { formatDateOnly } from '@/lib/datetime';
 
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 type BackupListItem = {
   id: string;
   fileName: string;
@@ -23,6 +24,7 @@ function formatBytes(bytes: number) {
 }
 
 export default function BackupSettingsPage() {
+  const confirmAction = useConfirm();
   const { role, isLoading: roleLoading } = useAppRole();
   const canManage = role ? hasPermission(role, 'canManageUsers') : false;
 
@@ -85,7 +87,7 @@ export default function BackupSettingsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this backup from UploadThing? This cannot be undone.')) return;
+    if (!(await confirmAction({ title: 'Delete this backup from UploadThing? This cannot be undone.', tone: 'danger', confirmLabel: 'Delete' }))) return;
     setActionId(id);
     setError(null);
     try {
@@ -104,9 +106,11 @@ export default function BackupSettingsPage() {
 
   const handleRestore = async (id: string) => {
     if (
-      !confirm(
-        'Restore replaces the live SQLite database with this backup. Continue? You should restart the server after restore.'
-      )
+      !(await confirmAction({
+        title: 'Restore replaces the live SQLite database with this backup. Continue? You should restart the server after restore.',
+        tone: 'danger',
+        confirmLabel: 'Restore',
+      }))
     ) {
       return;
     }
@@ -132,9 +136,11 @@ export default function BackupSettingsPage() {
   const handleUploadRestore = async () => {
     if (!selectedFile) return;
     if (
-      !confirm(
-        'Restore replaces the entire live database with the uploaded backup file. This cannot be undone. Continue?'
-      )
+      !(await confirmAction({
+        title: 'Restore replaces the entire live database with the uploaded backup file. This cannot be undone. Continue?',
+        tone: 'danger',
+        confirmLabel: 'Restore',
+      }))
     ) {
       return;
     }
@@ -184,7 +190,7 @@ export default function BackupSettingsPage() {
       />
 
       {toast && (
-        <div className="bg-success-soft border border-success-soft-border text-success text-xs font-semibold px-4 py-3 rounded-sm flex items-center gap-2">
+        <div className="bg-surface border border-border border-l-[3px] border-l-ok text-text-primary text-xs font-semibold px-4 py-3 rounded-md flex items-center gap-2 [&>svg]:text-ok">
           <CheckCircle className="w-4 h-4 shrink-0" />
           <span>{toast}</span>
         </div>

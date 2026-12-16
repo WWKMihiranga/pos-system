@@ -22,6 +22,9 @@ import { ServerSearchBar } from '@/components/ui/ServerSearchBar';
 import { usePagination } from '@/hooks/use-pagination';
 import type { SupplierItem } from '../suppliers/SuppliersClientPage';
 
+import { toast } from '@/lib/toast';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
+import { ModalFrame } from '@/components/ui/ModalFrame';
 export interface PurchaseOrderVariantOption {
   id: string;
   sku: string;
@@ -356,6 +359,7 @@ export function PurchaseOrdersClientPage({
   materialTypes: initialMaterialTypes,
   registerCheques,
 }: PurchaseOrdersClientPageProps) {
+  const confirmAction = useConfirm();
   const [registerChequeList, setRegisterChequeList] = useState<RegisterChequeOption[]>(registerCheques);
   const [orders, setOrders] = useState<PurchaseOrderRecord[]>(initialOrders);
   const [catalogMaterialTypes, setCatalogMaterialTypes] =
@@ -484,7 +488,7 @@ export function PurchaseOrdersClientPage({
 
   const openEditModal = (po: PurchaseOrderRecord) => {
     if (!poCanModify(po)) {
-      alert('This purchase order cannot be edited after receipts or payments.');
+      toast.error('This purchase order cannot be edited after receipts or payments.');
       return;
     }
     setEditingPoId(po.id);
@@ -501,10 +505,10 @@ export function PurchaseOrdersClientPage({
 
   const handleDeletePo = async (po: PurchaseOrderRecord) => {
     if (!poCanModify(po)) {
-      alert('This purchase order cannot be deleted after receipts or payments.');
+      toast.error('This purchase order cannot be deleted after receipts or payments.');
       return;
     }
-    if (!confirm(`Delete ${po.poNumber}? This cannot be undone.`)) return;
+    if (!(await confirmAction({ title: `Delete ${po.poNumber}? This cannot be undone.`, tone: 'danger', confirmLabel: 'Delete' }))) return;
 
     setIsSubmitting(true);
     try {
@@ -514,10 +518,10 @@ export function PurchaseOrdersClientPage({
         setOrders((prev) => prev.filter((o) => o.id !== po.id));
         showNotification(`Deleted ${po.poNumber}`);
       } else {
-        alert(data.error || 'Failed to delete purchase order');
+        toast.error(data.error || 'Failed to delete purchase order');
       }
     } catch (err: unknown) {
-      alert('Error deleting purchase order: ' + (err instanceof Error ? err.message : String(err)));
+      toast.error('Error deleting purchase order: ' + (err instanceof Error ? err.message : String(err)));
     } finally {
       setIsSubmitting(false);
     }
@@ -573,13 +577,13 @@ export function PurchaseOrdersClientPage({
     e.preventDefault();
 
     if (!supplierId) {
-      alert('Select a supplier');
+      toast.error('Select a supplier');
       return;
     }
 
     const lineError = createPoLineValidationMessage(lineItems, variants, catalogMaterialTypes);
     if (lineError) {
-      alert(lineError);
+      toast.error(lineError);
       return;
     }
 
@@ -623,10 +627,10 @@ export function PurchaseOrdersClientPage({
             : `Created purchase order ${data.order.poNumber}`
         );
       } else {
-        alert(data.error || 'Failed to save purchase order');
+        toast.error(data.error || 'Failed to save purchase order');
       }
     } catch (err: unknown) {
-      alert('Error saving purchase order: ' + (err instanceof Error ? err.message : String(err)));
+      toast.error('Error saving purchase order: ' + (err instanceof Error ? err.message : String(err)));
     } finally {
       setIsSubmitting(false);
     }
@@ -674,7 +678,7 @@ export function PurchaseOrdersClientPage({
   const addExtraProductLine = () => {
     const variant = variants[0];
     if (!variant) {
-      alert('No product variants available');
+      toast.error('No product variants available');
       return;
     }
     setReceiveLines((prev) => [
@@ -714,7 +718,7 @@ export function PurchaseOrdersClientPage({
 
     const hasQty = receiveLines.some((line) => (parseFloat(line.receiveQty) || 0) > 0);
     if (!hasQty) {
-      alert('Enter receive quantity for at least one line');
+      toast.error('Enter receive quantity for at least one line');
       return;
     }
 
@@ -729,19 +733,19 @@ export function PurchaseOrdersClientPage({
     for (const p of paymentsPayload) {
       if (p.method === 'CHEQUE') {
         if (!p.incomingChequeId) {
-          alert('Select a cheque from the register for each cheque payment');
+          toast.error('Select a cheque from the register for each cheque payment');
           return;
         }
         const reg = registerChequeList.find((c) => c.id === p.incomingChequeId);
         if (reg && Math.abs(p.amount - reg.amount) > 0.01) {
-          alert(`Payment amount for cheque ${reg.chequeNumber} must equal the cheque value (${formatCurrency(reg.amount)})`);
+          toast.error(`Payment amount for cheque ${reg.chequeNumber} must equal the cheque value (${formatCurrency(reg.amount)})`);
           return;
         }
       }
     }
 
     if (paymentExceedsShipment) {
-      alert('Payment total cannot exceed this shipment value');
+      toast.error('Payment total cannot exceed this shipment value');
       return;
     }
 
@@ -749,7 +753,7 @@ export function PurchaseOrdersClientPage({
       .filter((p) => p.method === 'CASH')
       .reduce((sum, p) => sum + p.amount, 0);
     if (cashTotal > 0 && mainCashBalance != null && cashTotal > mainCashBalance + 0.01) {
-      alert(
+      toast.error(
         `Cash payment (${formatCurrency(cashTotal)}) exceeds Main Cash available (${formatCurrency(mainCashBalance)}). Add cash under Settings → Main Cash first.`
       );
       return;
@@ -800,10 +804,10 @@ export function PurchaseOrdersClientPage({
         showNotification(`Received ${data.order.poNumber} — inventory updated`);
         setReceivePo(null);
       } else {
-        alert(data.error || 'Failed to receive shipment');
+        toast.error(data.error || 'Failed to receive shipment');
       }
     } catch (err: any) {
-      alert('Error receiving shipment: ' + err.message);
+      toast.error('Error receiving shipment: ' + err.message);
     } finally {
       setReceivingId(null);
     }
@@ -828,13 +832,13 @@ export function PurchaseOrdersClientPage({
       />
 
       {suppliers.length === 0 && (
-        <Card className="p-4 text-sm text-text-secondary bg-accent-soft border border-border">
+        <Card className="p-4 text-sm text-text-secondary bg-canvas">
           Add a supplier first before creating purchase orders.
         </Card>
       )}
 
       {toastMessage && (
-        <div className="bg-success-soft border border-success-soft-border text-success text-xs font-semibold px-4 py-3 rounded-sm flex items-center gap-2">
+        <div className="bg-surface border border-border border-l-[3px] border-l-ok text-text-primary text-xs font-semibold px-4 py-3 rounded-md flex items-center gap-2 [&>svg]:text-ok">
           <CheckCircle className="w-4 h-4 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -924,7 +928,7 @@ export function PurchaseOrdersClientPage({
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm text-left">
+                  <table className="data-table w-full text-sm text-left">
                     <thead className="bg-canvas text-text-secondary text-xs border-b border-border">
                       <tr>
                         <th className="py-2.5 px-4 font-medium">Type</th>
@@ -950,23 +954,23 @@ export function PurchaseOrdersClientPage({
 
                         return (
                           <tr key={item.id} className="hover:bg-surface-hover transition-colors">
-                            <td className="py-2.5 px-4">
+                            <td data-label="Type" className="py-2.5 px-4">
                               <Badge variant={isMaterial ? 'warning' : 'neutral'}>
                                 {isMaterial ? 'Material' : 'Product'}
                               </Badge>
                             </td>
-                            <td className="py-2.5 px-4 font-mono text-xs text-text-secondary">{code || '—'}</td>
-                            <td className="py-2.5 px-4 font-medium text-text-primary">{name || '—'}</td>
-                            <td className="py-2.5 px-4 text-center tabular-nums text-text-primary">
+                            <td data-label="Code / SKU" className="py-2.5 px-4 font-mono text-xs text-text-secondary">{code || '—'}</td>
+                            <td data-label="Item" className="py-2.5 px-4 font-medium text-text-primary">{name || '—'}</td>
+                            <td data-label="Ordered" className="py-2.5 px-4 text-center tabular-nums text-text-primary">
                               {formatQty(item.orderedQty, unit)}
                             </td>
-                            <td className="py-2.5 px-4 text-center tabular-nums text-text-primary">
+                            <td data-label="Received" className="py-2.5 px-4 text-center tabular-nums text-text-primary">
                               {formatQty(item.receivedQty, unit)}
                             </td>
-                            <td className="py-2.5 px-4 text-right tabular-nums text-text-secondary">
+                            <td data-label="Unit cost" className="py-2.5 px-4 text-right tabular-nums text-text-secondary">
                               {formatCurrency(item.unitCost)}
                             </td>
-                            <td className="py-2.5 px-4 text-right tabular-nums font-medium text-text-primary">
+                            <td data-label="Line total" className="py-2.5 px-4 text-right tabular-nums font-medium text-text-primary">
                               {formatCurrency(item.totalCost)}
                             </td>
                           </tr>
@@ -1002,9 +1006,9 @@ export function PurchaseOrdersClientPage({
       )}
 
       {receivePo && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <Card className="w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col rounded-lg shadow-float">
-            <div className="p-5 border-b border-border flex items-center justify-between shrink-0">
+        <ModalFrame title="Receive shipment" onClose={() => setReceivePo(null)} className="md:max-w-2xl">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3 md:px-5">
               <div>
                 <h2 className="text-base font-semibold text-text-primary flex items-center gap-2">
                   <PackageCheck className="w-5 h-5 text-accent" /> Receive shipment
@@ -1016,7 +1020,7 @@ export function PurchaseOrdersClientPage({
               <button
                 type="button"
                 onClick={() => setReceivePo(null)}
-                className="text-text-tertiary hover:text-text-primary"
+                className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1460,14 +1464,14 @@ export function PurchaseOrdersClientPage({
                 </div>
               </div>
             </form>
-          </Card>
-        </div>
+          </div>
+        </ModalFrame>
       )}
 
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <Card className="w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col rounded-lg shadow-float">
-            <div className="p-5 border-b border-border flex items-center justify-between shrink-0">
+        <ModalFrame title="Purchase order" onClose={() => { setShowCreateModal(false); resetCreateForm(); }} className="md:max-w-3xl">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3 md:px-5">
               <h2 className="text-base font-semibold text-text-primary">
                 {editingPoId ? 'Edit purchase order' : 'Create purchase order'}
               </h2>
@@ -1477,7 +1481,7 @@ export function PurchaseOrdersClientPage({
                   setShowCreateModal(false);
                   resetCreateForm();
                 }}
-                className="text-text-tertiary hover:text-text-primary"
+                className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1654,8 +1658,8 @@ export function PurchaseOrdersClientPage({
                 </div>
               </div>
             </form>
-          </Card>
-        </div>
+          </div>
+        </ModalFrame>
       )}
     </div>
   );

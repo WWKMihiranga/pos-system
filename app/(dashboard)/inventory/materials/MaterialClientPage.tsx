@@ -33,6 +33,9 @@ import { MaterialRecipesSection } from '@/components/inventory/MaterialRecipesSe
 import { INVENTORY_LAYERS } from '@/lib/inventory-labels';
 import type { MaterialRecipe } from '@/types';
 
+import { toast } from '@/lib/toast';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
+import { ModalFrame } from '@/components/ui/ModalFrame';
 interface MaterialClientPageProps {
   initialMaterials: MaterialItem[];
   initialMaterialTypes: MaterialType[];
@@ -44,6 +47,7 @@ export function MaterialClientPage({
   initialMaterialTypes = [],
   initialRecipes = [],
 }: MaterialClientPageProps) {
+  const confirmAction = useConfirm();
   const [materials, setMaterials] = useState<MaterialItem[]>(initialMaterials);
   const [materialTypes, setMaterialTypes] = useState<MaterialType[]>(initialMaterialTypes);
 
@@ -192,19 +196,17 @@ export function MaterialClientPage({
         setRecipeRefreshKey((key) => key + 1);
         showNotification(`Updated raw material ${data.material.code}`);
       } else {
-        alert(data.error || 'Failed to update material');
+        toast.error(data.error || 'Failed to update material');
       }
     } catch (err: any) {
-      alert('Error updating material: ' + err.message);
+      toast.error('Error updating material: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDeleteMaterial = async (material: MaterialItem) => {
-    const confirmed = window.confirm(
-      `Delete raw material "${material.code}" (${material.name})? This cannot be undone.`
-    );
+    const confirmed = await confirmAction({ title: `Delete raw material "${material.code}" (${material.name})? This cannot be undone.`, tone: 'danger', confirmLabel: 'Delete' });
     if (!confirmed) return;
 
     setIsSubmitting(true);
@@ -219,10 +221,10 @@ export function MaterialClientPage({
         setRecipeRefreshKey((key) => key + 1);
         showNotification(`Deleted material ${material.code}`);
       } else {
-        alert(data.error || 'Failed to delete material');
+        toast.error(data.error || 'Failed to delete material');
       }
     } catch (err: any) {
-      alert('Error deleting material: ' + err.message);
+      toast.error('Error deleting material: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -231,15 +233,13 @@ export function MaterialClientPage({
   const handleDeleteMaterialType = async (type: MaterialType) => {
     const inUse = materials.some((m) => m.category === type.code);
     if (inUse) {
-      alert(
+      toast.error(
         `Cannot delete "${type.name}" — materials are still assigned to type ${type.code}. Reassign or delete those materials first.`
       );
       return;
     }
 
-    const confirmed = window.confirm(
-      `Delete material type "${type.name}" (${type.code})? This cannot be undone.`
-    );
+    const confirmed = await confirmAction({ title: `Delete material type "${type.name}" (${type.code})? This cannot be undone.`, tone: 'danger', confirmLabel: 'Delete' });
     if (!confirmed) return;
 
     setIsSubmitting(true);
@@ -256,10 +256,10 @@ export function MaterialClientPage({
         }
         showNotification(`Deleted material type ${type.code}`);
       } else {
-        alert(data.error || 'Failed to delete material type');
+        toast.error(data.error || 'Failed to delete material type');
       }
     } catch (err: any) {
-      alert('Error deleting material type: ' + err.message);
+      toast.error('Error deleting material type: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -334,10 +334,10 @@ export function MaterialClientPage({
             : `Added material type ${updated.name} (${updated.code})`
         );
       } else {
-        alert(data.error || 'Failed to save material type');
+        toast.error(data.error || 'Failed to save material type');
       }
     } catch (err: any) {
-      alert('Error saving material type: ' + err.message);
+      toast.error('Error saving material type: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -358,7 +358,7 @@ export function MaterialClientPage({
       <InventoryFlowLegend compact />
 
       {toastMessage && (
-        <div className="bg-success-soft border border-success-soft-border text-success text-xs font-semibold px-4 py-3 rounded-sm flex items-center gap-2 animate-fadeIn">
+        <div className="bg-surface border border-border border-l-[3px] border-l-ok text-text-primary text-xs font-semibold px-4 py-3 rounded-md flex items-center gap-2 [&>svg]:text-ok animate-fadeIn">
           <CheckCircle className="w-4 h-4 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -465,7 +465,7 @@ export function MaterialClientPage({
       {/* Material Table */}
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="data-table w-full text-left text-xs">
             <thead className="bg-surface-hover border-b border-border text-text-tertiary font-medium uppercase tracking-wider text-3xs">
               <tr>
                 <th className="p-3">Material Code</th>
@@ -500,21 +500,21 @@ export function MaterialClientPage({
                       // onClick={() => handleOpenEditModal(material)}
                       // title="Click to edit material"
                     >
-                      <td className="p-3 font-mono font-semibold text-text-primary">
+                      <td data-label="Material Code" className="p-3 font-mono font-semibold text-text-primary">
                         {material.code}
                       </td>
-                      <td className="p-3">
+                      <td data-label="Material Description" className="p-3">
                         <div className="font-medium text-text-primary">{material.name}</div>
                         {material.notes && (
                           <p className="text-2xs text-text-tertiary line-clamp-1">{material.notes}</p>
                         )}
                       </td>
-                      <td className="p-3">
+                      <td data-label="Material Type" className="p-3">
                         <Badge variant="neutral" className="font-mono text-3xs">
                           {typeObj ? typeObj.name : material.category === 'FINISHED' ? 'Finished' : material.category}
                         </Badge>
                       </td>
-                      <td className="p-3">
+                      <td data-label="Stock Level" className="p-3">
                         <div className="flex items-center gap-2">
                           <span
                             className={cn(
@@ -531,13 +531,13 @@ export function MaterialClientPage({
                           )}
                         </div>
                       </td>
-                      <td className="p-3 text-right font-medium text-text-secondary tabular-nums">
+                      <td data-label="Unit Cost" className="p-3 text-right font-medium text-text-secondary tabular-nums">
                         {formatCurrency(material.unitCost)} / {material.unit}
                       </td>
-                      <td className="p-3 text-right font-semibold text-text-primary tabular-nums">
+                      <td data-label="Total Valuation" className="p-3 text-right font-semibold text-text-primary tabular-nums">
                         {formatCurrency(lineValuation)}
                       </td>
-                      <td className="p-3 text-text-secondary">
+                      <td data-label="Supplier" className="p-3 text-text-secondary">
                         {material.supplierName?.trim() || '—'}
                       </td>
                     </tr>
@@ -561,9 +561,9 @@ export function MaterialClientPage({
 
       {/* MATERIAL TYPES MODAL */}
       {showTypesModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-lg w-full max-w-lg max-h-[90vh] overflow-hidden shadow-float flex flex-col">
-            <div className="p-4 border-b border-border flex items-center justify-between shrink-0">
+        <ModalFrame title="Material types" onClose={() => { resetTypeForm(); setShowTypesModal(false); }} className="md:max-w-lg">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3">
               <div className="flex items-center gap-2">
                 <Tag className="w-4 h-4 text-accent" />
                 <h2 className="text-sm font-semibold text-text-primary">Material types</h2>
@@ -574,7 +574,7 @@ export function MaterialClientPage({
                   resetTypeForm();
                   setShowTypesModal(false);
                 }}
-                className="text-text-tertiary hover:text-text-primary"
+                className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -587,7 +587,7 @@ export function MaterialClientPage({
                 </p>
               ) : (
                 <div className="border border-border rounded-sm overflow-hidden">
-                  <table className="w-full text-left text-xs">
+                  <table className="data-table w-full text-left text-xs">
                     <thead className="bg-surface-hover text-text-tertiary text-3xs uppercase">
                       <tr>
                         <th className="px-3 py-2 font-medium">Name</th>
@@ -602,19 +602,19 @@ export function MaterialClientPage({
                         const usageCount = materials.filter((m) => m.category === type.code).length;
                         return (
                           <tr key={type.id} className="hover:bg-surface-hover/50">
-                            <td className="px-3 py-2.5 font-medium text-text-primary">{type.name}</td>
-                            <td className="px-3 py-2.5 font-mono text-text-secondary">{type.code}</td>
-                            <td className="px-3 py-2.5 text-text-secondary">{type.defaultUnit}</td>
-                            <td className="px-3 py-2.5 text-right tabular-nums text-text-secondary">
+                            <td data-label="Name" className="px-3 py-2.5 font-medium text-text-primary">{type.name}</td>
+                            <td data-label="Code" className="px-3 py-2.5 font-mono text-text-secondary">{type.code}</td>
+                            <td data-label="Unit" className="px-3 py-2.5 text-text-secondary">{type.defaultUnit}</td>
+                            <td data-label="Materials" className="px-3 py-2.5 text-right tabular-nums text-text-secondary">
                               {usageCount}
                             </td>
-                            <td className="px-3 py-2.5 text-right">
+                            <td data-label="" data-cell="actions" className="px-3 py-2.5 text-right">
                               <div className="flex items-center justify-end gap-0.5">
                                 <button
                                   type="button"
                                   disabled={isSubmitting}
                                   onClick={() => handleOpenEditType(type)}
-                                  className="p-1.5 rounded-sm hover:bg-surface-hover text-text-secondary"
+                                  className="inline-flex size-9 items-center justify-center rounded-md hover:bg-surface-hover text-text-secondary"
                                   title="Edit type"
                                 >
                                   <Edit className="w-3.5 h-3.5" />
@@ -623,7 +623,7 @@ export function MaterialClientPage({
                                   type="button"
                                   disabled={isSubmitting || usageCount > 0}
                                   onClick={() => handleDeleteMaterialType(type)}
-                                  className="p-1.5 rounded-sm hover:bg-danger-soft text-text-secondary hover:text-danger disabled:opacity-30 disabled:cursor-not-allowed"
+                                  className="inline-flex size-9 items-center justify-center rounded-md hover:bg-danger-soft text-text-secondary hover:text-danger disabled:opacity-30 disabled:cursor-not-allowed"
                                   title={
                                     usageCount > 0
                                       ? 'Remove or reassign materials first'
@@ -720,20 +720,20 @@ export function MaterialClientPage({
               </div>
             </div>
           </div>
-        </div>
+        </ModalFrame>
       )}
 
       {/* EDIT MATERIAL MODAL — disabled for now
       {activeEditMaterial && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-lg w-full max-w-lg overflow-hidden shadow-float">
-            <div className="p-4 border-b border-border flex items-center justify-between">
+        <ModalFrame title="Edit material" onClose={() => setActiveEditMaterial(null)} className="md:max-w-lg">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3">
               <h2 className="text-sm font-semibold text-text-primary">
                 Edit Material: {activeEditMaterial.code}
               </h2>
               <button
                 onClick={() => setActiveEditMaterial(null)}
-                className="text-text-tertiary hover:text-text-primary"
+                className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -855,7 +855,7 @@ export function MaterialClientPage({
               </div>
             </form>
           </div>
-        </div>
+        </ModalFrame>
       )}
       */}
     </div>

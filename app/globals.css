@@ -308,6 +308,9 @@ summary:focus-visible,
   :where(button, [role="button"], select, summary) {
     min-height: 2.5rem;
   }
+  :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="color"]), textarea) {
+    min-height: 2.75rem;
+  }
 }
 
 /* Page transitions (PLAN.md §10.2-5): only the page area animates; the shell
@@ -521,5 +524,99 @@ summary:focus-visible,
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Responsive data tables (Phase 4)
+   <table className="data-table …"> + data-label="Column" on each <td>.
+   ≥768px: normal table. <768px: each row becomes a card.
+   Unlayered on purpose so it wins over the cells' utility classes.
+------------------------------------------------------------------- */
+@media (max-width: 767.98px) {
+  table.data-table,
+  table.data-table > tbody {
+    display: block;
+    width: 100%;
+  }
+  table.data-table > thead {
+    display: none;
+  }
+  table.data-table > tbody > tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.625rem 1rem;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+  table.data-table > tbody > tr:hover > td {
+    background: transparent;
+  }
+  table.data-table > tbody > tr > td:not(.hidden):not(.sr-only) {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 0.875rem;
+  }
+  table.data-table > tbody > tr > td[data-label]:not([data-label=''])::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--color-text-tertiary);
+  }
+  /* First cell = card title, full width, no label. */
+  table.data-table > tbody > tr > td:first-child {
+    grid-column: 1 / -1;
+    font-size: 0.9375rem;
+  }
+  table.data-table > tbody > tr > td:first-child::before {
+    display: none !important;
+  }
+  table.data-table > tbody > tr > td[colspan],
+  table.data-table > tbody > tr > td[data-cell='wide'] {
+    grid-column: 1 / -1;
+  }
+  /* Actions: full-width button row at the bottom of the card. */
+  table.data-table > tbody > tr > td[data-cell='actions'] {
+    grid-column: 1 / -1;
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: flex-start;
+    padding-top: 0.25rem !important;
+  }
+  table.data-table > tbody > tr > td[data-cell='actions'] > * {
+    justify-content: flex-start;
+  }
+  table.data-table > tbody > tr > td[data-cell='actions']::before {
+    display: none !important;
+  }
+  /* A cell that is noise on a card (e.g. a tiny thumbnail). */
+  table.data-table > tbody > tr > td[data-cell='hide-mobile'] {
+    display: none !important;
+  }
+  /* Use when the card title is not the first cell. */
+  table.data-table > tbody > tr > td[data-cell='title'] {
+    grid-column: 1 / -1;
+    font-size: 0.9375rem;
+  }
+  table.data-table > tbody > tr > td[data-cell='title']::before {
+    display: none !important;
+  }
+  table.data-table > tfoot {
+    display: block;
+  }
+  table.data-table > tfoot > tr {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
   }
 }

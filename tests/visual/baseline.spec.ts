@@ -118,6 +118,29 @@ async function settle(page: Page) {
   await page.waitForTimeout(800);
 }
 
+/**
+ * The app scrolls inside <main> (h-screen shell), so Playwright's fullPage only
+ * sees one viewport. Grow the viewport to the content height, shoot, restore.
+ */
+async function shoot(page: Page, file: string, vp: { width: number; height: number }) {
+  await page
+    .addStyleTag({ content: 'nextjs-portal{display:none!important}' })
+    .catch(() => undefined);
+  const contentHeight = await page.evaluate(() => {
+    const main = document.querySelector('main');
+    if (!main) return document.documentElement.scrollHeight;
+    const top = main.getBoundingClientRect().top + window.scrollY;
+    return Math.ceil(top + main.scrollHeight);
+  });
+  const height = Math.min(Math.max(vp.height, contentHeight), 12_000);
+  if (height !== vp.height) {
+    await page.setViewportSize({ width: vp.width, height });
+    await page.waitForTimeout(300);
+  }
+  await page.screenshot({ path: file, fullPage: true });
+  if (height !== vp.height) await page.setViewportSize({ width: vp.width, height: vp.height });
+}
+
 test.describe.configure({ mode: 'serial' });
 
 test('login screen', async ({ page }) => {
@@ -125,7 +148,7 @@ test('login screen', async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto('/login');
     await settle(page);
-    await page.screenshot({ path: path.join(OUT, 'public', vp.name, 'login.png'), fullPage: true });
+    await shoot(page, path.join(OUT, 'public', vp.name, 'login.png'), vp);
   }
 });
 
@@ -146,10 +169,7 @@ for (const role of ROLES) {
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.goto(route);
         await settle(page);
-        await page.screenshot({
-          path: path.join(OUT, role.key, vp.name, fileNameFor(raw)),
-          fullPage: true,
-        });
+        await shoot(page, path.join(OUT, role.key, vp.name, fileNameFor(raw)), vp);
       }
     }
   });

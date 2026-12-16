@@ -10,7 +10,7 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/visual',
   outputDir: './tests/visual/.results',
-  timeout: 120_000,
+  timeout: 600_000,
   fullyParallel: false,
   workers: 1,
   reporter: [['list']],

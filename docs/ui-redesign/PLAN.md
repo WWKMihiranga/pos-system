@@ -202,10 +202,19 @@ All text and background pairs must meet WCAG AA (4.5:1 for body text, 3:1 for la
 
 Each phase goes to the Vercel preview first. Production deploys happen outside shop hours, and rollback means re-promoting the previous Vercel deployment.
 
-## 9. Decisions needed before starting
+## 9. Decisions log
 
-1. **Version control.** The project folder isn't a git repository. Phase 0 starts with `git init` and a private remote. Is there a repository on GitHub or GitLab we should connect to instead?
-2. **Palette and fonts.** Approve the "Workshop Chrome" direction (§3). In Phase 1 we'll produce a visual style tile for the client.
-3. **Dark mode.** The brand suits dark well. Should we offer a dark theme for the POS tills now (cheap once tokens exist), or later?
-4. **three.js login helmet.** Include it (needs a licensed model), or skip?
-5. **New POS shortcuts** (e.g. F2 = Pay). OK to add, as long as they only trigger existing actions?
+| # | Topic | Decision | Date |
+|---|-------|----------|------|
+| 1 | Version control | GitHub repo `pos-system`; `main` = production. One branch per phase (`redesign/phase-N-…`), merged by PR after client approval. | 2026-12-16 |
+| 2 | Palette and fonts | **Approved**: "Workshop Chrome" (§3) | 2026-12-16 |
+| 3 | Dark mode | Open. Tokens are built so a dark theme can be added later without rework. | — |
+| 4 | three.js login helmet | **Skipped.** The login screen uses brand photography instead (§5.3 no longer applies). | 2026-12-16 |
+| 5 | New POS shortcuts | Open. To be decided in Phase 3. | — |
+
+## 10. Phase status
+
+| Phase | Status | Notes |
+|-------|--------|-------|
+| 0 — Safety net | ✅ Done | Branch `redesign/phase-0-safety-net`. Playwright baseline harness (`npm run baseline`, 114 screenshots across 3 roles × 3 viewports). Workflow checklist in `WORKFLOW-CHECKLIST.md`. **Vercel preview per branch must be confirmed by the team.** |
+| 1 — Design system | In progress | Branch `redesign/phase-1-design-system` |

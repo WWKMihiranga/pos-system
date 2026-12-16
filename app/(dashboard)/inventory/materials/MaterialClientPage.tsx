@@ -443,11 +443,13 @@ export function MaterialClientPage({
           </div>
 
           {materialKind !== 'FINISHED' && (
-            <select
+            <Select
               value={selectedCategory}
               onChange={(e) => handleCategorySelect(e.target.value)}
               aria-label="Material type"
-              className="bg-surface border border-border rounded-sm px-2.5 h-8 text-xs text-text-primary outline-none focus:border-accent cursor-pointer shrink-0 sm:max-w-[220px]"
+              density="compact"
+              searchPlaceholder="Find type…"
+              className="w-full shrink-0 sm:w-56"
             >
               <option value="ALL">All types</option>
               {materialTypes.map((type) => (
@@ -455,7 +457,7 @@ export function MaterialClientPage({
                   {type.name}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </div>
       </Card>

@@ -212,9 +212,76 @@ Each phase goes to the Vercel preview first. Production deploys happen outside s
 | 4 | three.js login helmet | **Skipped.** The login screen uses brand photography instead (§5.3 no longer applies). | 2026-12-16 |
 | 5 | New POS shortcuts | Open. To be decided in Phase 3. | — |
 
-## 10. Phase status
+## 10. Phase 2 detailed plan: app shell and client feedback
+
+Client feedback on Phase 1 (2026-12-16): (a) clickable elements should be larger, and (b) dropdowns look too basic. Both are folded into Phase 2.
+
+### 10.1 Research findings
+- **Navigation.** All nav logic lives in `Sidebar.tsx`: role-dependent labels ("Retail Inventory" vs "Product Inventory"), query-string items (`/pos/cash-drawer?tray=…`), and one hidden item (User Management, `allowed: false`).
+  - POS till routes hide the sidebar for a full-screen till.
+  - Admins get no POS link in the nav today; this stays as is (parity).
+- **Header (`TopHeader`).**
+  - The cash-tray pills, POS shortcut links and the back link to stock depend on role and route.
+  - The low-stock alert is hidden below 1024 px.
+  - The clock re-renders every second.
+- **Navigation loader.** It shows a full overlay card after 60 ms on every navigation, which is heavy and distracting.
+- **Dropdowns.** 46 `<Select>` plus 7 raw `<select>`, all with an identical contract:
+  - `value` + `onChange(e)` reading only `e.target.value`
+  - plain `<option>` children (38 mapped), 30 with a `value=""` placeholder
+  - no `multiple`, optgroups, disabled options or form `name`
+- **Buttons.** `size="sm"` (32 px) is used 93×, the default 40 px 76×, plus 116 hand-written `<button>`s.
+- **Page transitions.** React `<ViewTransition>` is typed and exported in this Next/React. Layouts persist, so the wrapper needs `key={pathname}`. A `template.tsx` only re-keys its own segment, so it would miss sibling pages.
+
+### 10.2 Decisions
+1. **One navigation model** (`lib/navigation.ts`), extracted verbatim from the sidebar: same labels, hrefs and permission checks. Sidebar, mobile menu, bottom tabs and command palette all read it, so the set of destinations per role can't drift (checklist §A).
+2. **Responsive shell**
+
+   | Width | Navigation |
+   |---|---|
+   | Phone (< 768) | Bottom tab bar with 4 role-based shortcuts + **Menu**, which opens the full menu as a sheet |
+   | Tablet (768–1279) | Icon rail with tooltips, expandable |
+   | Desktop (≥ 1280) | Full sidebar, collapsible to the rail (remembered). Replaces the mouse-only drag resize. |
+
+   - POS tills keep a full-screen layout. They get a **Menu** button in the header instead of a bar.
+   - Tabs only use destinations that already exist for that role.
+3. **Header**
+   - Page title on phones.
+   - Cash-tray pills restyled with channel colours; on phones they move to a scrollable strip under the header.
+   - The low-stock bell becomes visible at every size.
+   - A search button / Ctrl-K opens the command palette.
+   - User menu (name, friendly role name, Sign out).
+   - The clock ticks per minute.
+4. **Command palette.** Ctrl/⌘ K jumps to any page the role can open. It contains the same list as the nav and nothing new. Product, customer and invoice search waits for Phase 4, because those pages aren't URL-addressable yet.
+5. **Page transitions.** A 180 ms fade-and-rise of the page area via `<ViewTransition key={pathname}>`. The shell never animates. Reduced motion turns it off. The loading overlay card is replaced by a thin brand-red progress bar plus layout-shaped skeletons (`loading.tsx`, with a separate POS skeleton).
+6. **Larger click targets (client feedback a)**
+
+   | Shared size | Today | New |
+   |---|---|---|
+   | Button `sm` | 32 px | 36 px |
+   | Button `md` | 40 px | 44 px |
+   | Button `lg` | 48 px | 52 px |
+   | Button `xl` | 56 px | 60 px |
+   | Fields | — | at least 40 px (44 px on touch) |
+
+   - On touch screens, every `button`, `select` and `[role=button]` gets at least 40 px height through a zero-specificity rule; `min-h-0` opts out.
+   - The shell's own controls are 44 px or more.
+7. **Better dropdowns (client feedback b)**
+   - A new `Select` with the **same API**. It always renders the real native `<select>` underneath, so `value`, `onChange(e.target.value)` and `ref` behave exactly as before.
+   - On mouse/keyboard devices a styled list appears: chevron, check mark on the selected item, keyboard navigation and type-ahead. Lists with more than 8 options get a **search box**.
+   - On touch devices the native picker stays: the iOS/Android wheel or sheet is faster and more accessible than any custom list. The closed field has the same new look.
+   - Picking an option sets the native select and fires a real `change` event, so React runs each screen's existing `onChange` unchanged.
+   - The 7 raw `<select>`s move to the shared component with identical props.
+8. **`PageHeader`** restyled: display-font title, actions that wrap on phones. It's used by 23 pages.
+
+### 10.3 Out of scope for Phase 2 (stays as is)
+- Page contents: tables, forms and modals inside pages (Phases 3–4).
+- POS till internals (Phase 3).
+- No routes, permissions, API or business logic change.
+
+## 11. Phase status
 
 | Phase | Status | Notes |
 |-------|--------|-------|
 | 0 — Safety net | ✅ Done | Branch `redesign/phase-0-safety-net`. Playwright baseline harness (`npm run baseline`, 114 screenshots across 3 roles × 3 viewports). Workflow checklist in `WORKFLOW-CHECKLIST.md`. **Vercel preview per branch must be confirmed by the team.** |
-| 1 — Design system | ✅ Built, **awaiting client approval** | Branch `redesign/phase-1-design-system`. Tokens with legacy aliases (the whole app is re-skinned with no markup changes); self-hosted fonts; shadcn (new-york, in `components/shadcn`); rebuilt Button/Badge/Card/Input with unchanged APIs; ResponsiveDialog, useConfirm, toast, ChannelTag, motion helpers. Client reviews the `/design-system` page. Guide: `DESIGN-SYSTEM.md`. Production build passes. |
+| 1 — Design system | ✅ Approved and merged (client feedback folded into Phase 2) | Branch `redesign/phase-1-design-system`. Tokens with legacy aliases (the whole app is re-skinned with no markup changes); self-hosted fonts; shadcn (new-york, in `components/shadcn`); rebuilt Button/Badge/Card/Input with unchanged APIs; ResponsiveDialog, useConfirm, toast, ChannelTag, motion helpers. Client reviews the `/design-system` page. Guide: `DESIGN-SYSTEM.md`. Production build passes. |
+| 2 — App shell | ✅ Built, awaiting review (not committed — the team commits manually) | Section 10. Sidebar → rail/collapsible; phone tab bar + menu sheet; Ctrl+K search; new header; channel-edged cash pills; thin loader; skeletons; view transitions. Client feedback done: bigger buttons/fields (44 px default, 48 px on touch) and the new dropdown on every dropdown in the app (the 6 hand-built ones converted too). Nav parity with the old sidebar verified entry by entry. 117 screenshots (`SHOT_LABEL=phase-2`, phone/tablet as touch devices); interactive checks of dropdown, search, collapse, menu and tabs; tsc, lint on changed files, production build all pass. |

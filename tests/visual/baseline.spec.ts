@@ -14,10 +14,12 @@ import path from 'node:path';
 const LABEL = process.env.SHOT_LABEL || 'baseline';
 const OUT = path.join(__dirname, 'screenshots', LABEL);
 
+// Phone and tablet run as touch devices so coarse-pointer styles (bigger targets,
+// native pickers) are what gets captured — like the real devices in the shop.
 const VIEWPORTS = [
-  { name: 'phone-360', width: 360, height: 780 },
-  { name: 'tablet-768', width: 768, height: 1024 },
-  { name: 'desktop-1440', width: 1440, height: 900 },
+  { name: 'phone-360', width: 360, height: 780, touch: true },
+  { name: 'tablet-768', width: 768, height: 1024, touch: true },
+  { name: 'desktop-1440', width: 1440, height: 900, touch: false },
 ] as const;
 
 type Role = {
@@ -149,31 +151,37 @@ test('login screen', async ({ page }) => {
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto('/login');
-  await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle');
     await settle(page);
     await shoot(page, path.join(OUT, 'public', vp.name, 'login.png'), vp);
   }
 });
 
 for (const role of ROLES) {
-  test(`role: ${role.key}`, async ({ page }) => {
-    await login(page, role);
-    const ids = await resolveIds(page);
+  test(`role: ${role.key}`, async ({ browser, baseURL }) => {
+    for (const vp of VIEWPORTS) {
+      const context = await browser.newContext({
+        baseURL,
+        viewport: { width: vp.width, height: vp.height },
+        hasTouch: vp.touch,
+        isMobile: vp.touch,
+      });
+      const page = await context.newPage();
+      await login(page, role);
+      const ids = await resolveIds(page);
 
-    for (const raw of role.routes) {
-      const missing = [...raw.matchAll(/:(\w+)/g)].map((m) => m[1]).filter((k) => !ids[k]);
-      if (missing.length) {
-        console.warn(`skip ${raw}: no data for ${missing.join(', ')}`);
-        continue;
-      }
-      const route = raw.replace(/:(\w+)/g, (_, k: string) => ids[k]);
-
-      for (const vp of VIEWPORTS) {
-        await page.setViewportSize({ width: vp.width, height: vp.height });
+      for (const raw of role.routes) {
+        const missing = [...raw.matchAll(/:(\w+)/g)].map((m) => m[1]).filter((k) => !ids[k]);
+        if (missing.length) {
+          console.warn(`skip ${raw}: no data for ${missing.join(', ')}`);
+          continue;
+        }
+        const route = raw.replace(/:(\w+)/g, (_, k: string) => ids[k]);
         await page.goto(route);
         await settle(page);
         await shoot(page, path.join(OUT, role.key, vp.name, fileNameFor(raw)), vp);
       }
+      await context.close();
     }
   });
 }

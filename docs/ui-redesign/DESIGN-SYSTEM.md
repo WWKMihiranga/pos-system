@@ -34,15 +34,26 @@ An icon must **never** share a colour family with the background it sits on.
 
 | Need | Use | Notes |
 |---|---|---|
-| Button | `components/ui/Button` | `variant`: primary, secondary, ghost, danger. `size`: sm, md, lg, xl, icon, icon-sm. `asChild` to style a `<Link>`. Touch devices automatically get taller hit areas. |
+| Button | `components/ui/Button` | `variant`: primary, secondary, ghost, danger. `size`: sm (36 px), md (44 px, default), lg (52 px), xl (60 px), icon (44 px), icon-sm (36 px). On touch screens sm/md/icon grow to 44–48 px. `asChild` to style a `<Link>`. Any plain `<button>`/`<select>` is at least 40 px tall on touch (globals.css). |
 | Status pill | `components/ui/Badge` | success, warning, danger, neutral. Shows a dot, or tints the badge's own icon. |
 | Retail / Wholesale / Central / Main | `components/ui/ChannelTag` | Use it everywhere a channel, pool or tray is named. |
-| Text field / select | `components/ui/Input` (`Input`, `Select`) | Set `aria-invalid` for error state. 16 px text on touch, so iOS doesn't zoom. |
+| Text field | `components/ui/Input` (`Input`) | 40 px tall (44 px on touch). Set `aria-invalid` for error state. 16 px text on touch, so iOS doesn't zoom. |
+| Dropdown | `Select` from `components/ui/Input` (code in `components/ui/SelectField.tsx`) | **Same API as a native `<select>`**: `value`, `onChange={(e) => …e.target.value}`, `<option>` children. Mouse/keyboard: styled list with check mark; lists over 8 options get a search box (`searchPlaceholder`). Touch: the phone's own picker, restyled. `density="compact"` for filter bars. Never use a raw `<select>`. |
+| Navigation entries | `lib/navigation.ts` | One list feeds the sidebar, phone menu, tab bar and Ctrl+K search. Add a screen here once, with its permission check. |
 | Modal / form popup | `components/ui/ResponsiveDialog` | Dialog on ≥768 px, swipe-down sheet on phones. Pass `footer` for the actions. `dismissible={false}` while saving. **Replaces hand-built `fixed inset-0` modals.** |
 | `window.confirm()` | `useConfirm()` from `components/ui/ConfirmDialog` | `if (!(await confirm('…'))) return;`. Use `tone: 'danger'` for delete, reset or restore. Cancel is focused by default. |
 | `window.alert()` | `toast` from `lib/toast` | **Keep the same message text.** Errors that block a checkout step must *also* be shown inline. |
 | Loading placeholder | `Skeleton` from `components/shadcn/skeleton` | Match the shape of the real content. |
 | Raw shadcn primitives | `components/shadcn/*` | Vendor code; restyle through tokens, not per-use classes. Add more with `npx shadcn@latest add <name>` (output goes to `components/shadcn`). |
+
+## App shell (Phase 2)
+
+- **Phones (<768 px):** bottom tab bar (4 role-specific screens + Menu); Menu opens the full list as a left sheet. The bar is hidden on the two tills.
+- **Tablets (768–1279 px):** icon rail with tooltips.
+- **Desktop (≥1280 px):** full sidebar; "Collapse" folds it to the rail (remembered per device).
+- **Header:** page title on phones, cash trays (channel-coloured edge) on desktop or as a swipeable strip under the header on smaller screens, Ctrl+K search, minute clock, low-stock bell, account menu with sign out.
+- **POS screens** keep the sidebar hidden at every size; the header's menu button opens the sheet.
+- Page changes use a short React View Transition (fade out, rise in); the loader is a thin brand-red bar at the top.
 
 ## Motion
 

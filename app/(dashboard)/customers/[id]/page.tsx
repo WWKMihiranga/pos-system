@@ -25,7 +25,7 @@ import {
 import { A4Invoice, type A4InvoiceProps } from '@/components/print/A4Invoice';
 import { mapSaleToA4Invoice } from '@/lib/map-sale-for-print';
 import { SaleInvoiceViewModal } from '@/components/sales/SaleInvoiceViewModal';
-import { Input } from '@/components/ui/Input';
+import { Input, Select } from '@/components/ui/Input';
 import { ChequeBankNameFields } from '@/components/cheques/ChequeBankNameFields';
 import { resolveChequeBankName } from '@/lib/cheque-banks';
 import { formatCurrency } from '@/lib/pricing-engine';
@@ -692,7 +692,7 @@ export default function CustomerLedgerPage() {
                   <label className="text-2xs font-medium text-text-secondary block">
                     Apply payment to invoice (optional)
                   </label>
-                  <select
+                  <Select
                     value={selectedInvoiceId}
                     onChange={(e) => {
                       const invId = e.target.value;
@@ -705,7 +705,7 @@ export default function CustomerLedgerPage() {
                         }
                       }
                     }}
-                    className="w-full text-xs rounded-sm border border-border bg-surface px-2.5 py-2 text-text-primary focus:border-accent focus:outline-none"
+                    searchPlaceholder="Find invoice…"
                   >
                     <option value="">General payment on account (no specific invoice)</option>
                     {openInvoices.map((inv) => (
@@ -713,7 +713,7 @@ export default function CustomerLedgerPage() {
                         {inv.invoiceNumber} · Balance due: {formatCurrency(inv.remainingAmount)} (Total: {formatCurrency(inv.grandTotal)})
                       </option>
                     ))}
-                  </select>
+                  </Select>
                   {selectedInvoiceId && (
                     <p className="text-2xs text-accent">
                       ✓ Will update invoice balance &amp; print updated A5 invoice.

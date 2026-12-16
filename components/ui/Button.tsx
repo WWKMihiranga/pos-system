@@ -28,13 +28,14 @@ export const buttonVariants = cva(
         ghost: 'text-text-secondary hover:bg-surface-hover hover:text-text-primary',
         danger: 'bg-danger text-white shadow-raise hover:bg-danger/90',
       },
+      // Sizes raised in Phase 2 (client: "clickable elements should be larger").
       size: {
-        sm: 'h-8 gap-1.5 rounded-sm px-3 text-xs pointer-coarse:h-10 pointer-coarse:px-3.5',
-        md: 'h-10 gap-2 rounded-md px-4 text-sm pointer-coarse:h-11',
-        lg: 'h-12 gap-2 rounded-md px-5 text-base',
-        xl: 'h-14 gap-2.5 rounded-md px-6 text-base',
-        icon: 'size-10 rounded-md pointer-coarse:size-11',
-        'icon-sm': 'size-8 rounded-sm pointer-coarse:size-10',
+        sm: 'h-9 gap-1.5 rounded-sm px-3.5 text-sm pointer-coarse:h-11 pointer-coarse:px-4',
+        md: 'h-11 gap-2 rounded-md px-4.5 text-sm pointer-coarse:h-12',
+        lg: 'h-13 gap-2 rounded-md px-6 text-base',
+        xl: 'h-15 gap-2.5 rounded-md px-7 text-lg',
+        icon: 'size-11 rounded-md pointer-coarse:size-12',
+        'icon-sm': 'size-9 rounded-sm pointer-coarse:size-11',
       },
     },
     defaultVariants: {

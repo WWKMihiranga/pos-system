@@ -8,7 +8,6 @@ export function PageLoadingScreen() {
   const searchParams = useSearchParams();
 
   const [isLoading, setIsLoading] = useState(false);
-  const [showOverlay, setShowOverlay] = useState(false);
   const [progress, setProgress] = useState(0);
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -25,7 +24,6 @@ export function PageLoadingScreen() {
 
     setTimeout(() => {
       setIsLoading(false);
-      setShowOverlay(false);
       setProgress(0);
     }, 150);
   }, []);
@@ -37,11 +35,6 @@ export function PageLoadingScreen() {
 
     setIsLoading(true);
     setProgress(20);
-
-    // Show overlay after a tiny 60ms delay so instant transitions don't flicker
-    timerRef.current = setTimeout(() => {
-      setShowOverlay(true);
-    }, 60);
 
     progressIntervalRef.current = setInterval(() => {
       setProgress((prev) => {
@@ -122,46 +115,20 @@ export function PageLoadingScreen() {
     return null;
   }
 
+  // A thin brand-red bar along the very top — no overlay, the page stays usable.
   return (
-    <div className="absolute inset-0 z-40 pointer-events-none select-none">
-      {/* Top progress bar for main content area */}
+    <div
+      role="progressbar"
+      aria-label="Loading page"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={progress}
+      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px] select-none print:hidden"
+    >
       <div
-        className="absolute top-0 left-0 right-0 h-[3px] bg-accent z-50 transition-all duration-250 ease-out"
-        style={{
-          width: `${progress}%`,
-          boxShadow: '0 0 8px rgba(37, 99, 235, 0.7), 0 0 3px rgba(37, 99, 235, 0.5)',
-        }}
+        className="h-full origin-left bg-brand transition-[width] duration-200 ease-out motion-reduce:transition-none"
+        style={{ width: `${progress}%` }}
       />
-
-      {/* Scoped Page Loading Overlay: only covers the main content area, leaves sidebar and header untouched */}
-      {showOverlay && (
-        <div className="absolute inset-0 flex items-center justify-center bg-canvas/75 backdrop-blur-[2px] transition-opacity duration-150 animate-in fade-in">
-          <div className="bg-surface/95 border border-border rounded-lg shadow-float p-6 flex flex-col items-center gap-3.5 min-w-[240px] max-w-sm text-center">
-            {/* Spinning Brand Ring */}
-            <div className="relative flex items-center justify-center w-11 h-11">
-              <div className="absolute inset-0 rounded-full border-2 border-border border-t-accent animate-spin" />
-              <div className="w-7 h-7 rounded-full bg-accent-soft flex items-center justify-center">
-                <span className="font-semibold text-xs text-accent font-mono">P</span>
-              </div>
-            </div>
-
-            {/* Status Label */}
-            <div className="space-y-0.5">
-              <p className="text-sm font-semibold text-text-primary tracking-tight">
-                Loading page
-              </p>
-              <p className="text-xs text-text-secondary">
-                Fetching data...
-              </p>
-            </div>
-
-            {/* Indeterminate animated bar */}
-            <div className="w-40 h-1 bg-border/60 rounded-full overflow-hidden mt-0.5">
-              <div className="h-full bg-accent rounded-full animate-indeterminate-bar" />
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

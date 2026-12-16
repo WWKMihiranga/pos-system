@@ -32,6 +32,8 @@
   /* Brand red — identity only (logo, active marker, highlights). Never "delete". */
   --brand: #b0121b;
   --brand-soft: #fbedee;
+  /* Brand red lifted for legibility on the ink plate (logo tile, dark surfaces). */
+  --brand-on-ink: #f0464c;
 
   /* Sales channels — "clear identification" */
   --retail: #0e7c74;
@@ -94,6 +96,7 @@
   --color-chrome-900: var(--chrome-900);
   --color-brand: var(--brand);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-on-ink: var(--brand-on-ink);
 
   --color-retail: var(--retail);
   --color-retail-soft: var(--retail-soft);
@@ -261,6 +264,51 @@ summary:focus-visible,
   }
 }
 
+/* Native <select> on touch devices: same look as the custom dropdown trigger
+   (chevron, padding) while keeping the OS picker. */
+.select-native {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23737c8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1.125rem;
+  padding-right: 2.5rem;
+  text-overflow: ellipsis;
+}
+
+/* Larger click targets on touch screens (client feedback, Phase 2).
+   :where() = zero specificity, so a screen can still opt out with `min-h-0`. */
+@media (pointer: coarse) {
+  :where(button, [role="button"], select, summary) {
+    min-height: 2.5rem;
+  }
+}
+
+/* Page transitions (PLAN.md §10.2-5): only the page area animates; the shell
+   (sidebar, header, tab bar) swaps instantly so it never flickers. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(.page-exit) {
+  animation: 120ms ease-in both page-fade-out;
+}
+::view-transition-new(.page-enter) {
+  animation: 200ms var(--ease-out-quint) 40ms both page-rise-in;
+}
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 /* Reduced motion: drop decorative motion, keep spinners so loading stays visible. */
 @media (prefers-reduced-motion: reduce) {
   *:not(.animate-spin),
@@ -270,6 +318,11 @@ summary:focus-visible,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 
@@ -436,4 +489,12 @@ summary:focus-visible,
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s ease-in-out infinite;
+}
+
+/* Horizontal strips (cash pills on phones) scroll without a visible bar. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

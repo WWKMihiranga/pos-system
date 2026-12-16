@@ -1,21 +1,53 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import { AuthProvider } from "@/components/providers/AuthProvider";
+import { UiProviders } from "@/components/providers/UiProviders";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// Fonts are committed in app/fonts (OFL-1.1, from Fontsource; licences alongside).
+// Local files mean no Google request at build or runtime, and immutable caching.
+const plexSans = localFont({
+  variable: "--font-plex-sans",
+  display: "swap",
+  src: [
+    { path: "./fonts/ibm-plex-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const plexMono = localFont({
+  variable: "--font-plex-mono",
+  display: "swap",
+  preload: false,
+  src: [
+    { path: "./fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/ibm-plex-mono-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
+});
+
+const saira = localFont({
+  variable: "--font-saira",
+  display: "swap",
+  src: [
+    { path: "./fonts/saira-semi-condensed-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/saira-semi-condensed-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/saira-semi-condensed-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
 });
 
 export const metadata: Metadata = {
   title: "Paradent POS | Inventory & Sales System",
   description: "Modern production-ready POS and inventory management system for Paradent POS.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#16171a",
 };
 
 export default function RootLayout({
@@ -26,10 +58,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${plexSans.variable} ${plexMono.variable} ${saira.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <UiProviders>{children}</UiProviders>
+        </AuthProvider>
       </body>
     </html>
   );

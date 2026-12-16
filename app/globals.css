@@ -1,57 +1,216 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-@theme {
-  /* Neutral surfaces */
-  --color-canvas: #f7f7f8;
-  --color-surface: #ffffff;
-  --color-surface-hover: #f4f4f5;
-  --color-border: #e4e4e7;
-  --color-border-strong: #d4d4d8;
+/* ==========================================================================
+   Paradent POS — "Workshop Chrome" design tokens (docs/ui-redesign/PLAN.md §3)
 
-  /* Text */
-  --color-text-primary: #18181b;
-  --color-text-secondary: #71717a;
-  --color-text-tertiary: #a1a1aa;
-  --color-text-inverse: #ffffff;
-
-  /* Brand accent — single bright blue used only for primary actions & focus */
-  --color-accent: #2563eb;
-  --color-accent-hover: #1d4ed8;
-  --color-accent-soft: #eff6ff;
-  --color-accent-soft-border: #bfdbfe;
-
-  /* Semantic — success / danger only */
-  --color-success: #15803d;
-  --color-success-soft: #f0fdf4;
-  --color-success-soft-border: #bbf7d0;
-  --color-danger: #b91c1c;
-  --color-danger-soft: #fef2f2;
-  --color-danger-soft-border: #fecaca;
-
-  /* Small label sizes used for badges, table headers, and micro-copy */
-  --text-3xs: 0.625rem;
-  --text-3xs--line-height: 0.875rem;
-  --text-2xs: 0.6875rem;
-  --text-2xs--line-height: 1rem;
-
-  /* Radius scale — pick one of three everywhere */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 1rem;
-
-  /* Single elevation for floating surfaces (modals, dropdowns) */
-  --shadow-float: 0 8px 24px -6px rgb(0 0 0 / 0.12);
-
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
-}
+   1. Raw palette (:root)        — the only place hex values live.
+   2. shadcn semantic variables   — consumed by components/shadcn/*.
+   3. @theme inline               — Tailwind utilities. Legacy names (accent,
+                                    text-secondary, success-soft, …) are kept as
+                                    aliases so every existing screen re-skins
+                                    consistently without markup changes.
+   ========================================================================== */
 
 :root {
   color-scheme: light;
+
+  /* Ink + chrome neutrals (cool steel, from the logo's chrome wordmark) */
+  --ink: #16171a;
+  --chrome-50: #f5f6f8;
+  --chrome-100: #eceef1;
+  --chrome-200: #dfe2e7;
+  --chrome-300: #c9ced6;
+  --chrome-400: #a3aab5;
+  --chrome-500: #737c8a;
+  --chrome-600: #5b6370;
+  --chrome-700: #434a55;
+  --chrome-800: #2c3139;
+  --chrome-900: #1e2228;
+  --white: #ffffff;
+
+  /* Brand red — identity only (logo, active marker, highlights). Never "delete". */
+  --brand: #b0121b;
+  --brand-soft: #fbedee;
+
+  /* Sales channels — "clear identification" */
+  --retail: #0e7c74;
+  --retail-soft: #e7f4f2;
+  --retail-border: #b5ddd8;
+  --wholesale: #a2650f;
+  --wholesale-soft: #fbf2e3;
+  --wholesale-border: #ebcf9f;
+  --central: #3f4a8a;
+  --central-soft: #eceef8;
+  --central-border: #c5cae8;
+
+  /* Status */
+  --ok: #1e7f45;
+  --ok-soft: #eaf5ee;
+  --ok-border: #bfdfcb;
+  --warn: #965800;
+  --warn-dot: #d48806;
+  --warn-soft: #fdf4e2;
+  --warn-border: #f0d49b;
+  --danger: #c4321a;
+  --danger-soft: #fdeeea;
+  --danger-border: #f5c6b9;
+
+  /* shadcn semantic variables */
+  --radius: 0.625rem;
+  --background: var(--white);
+  --foreground: var(--ink);
+  --card: var(--white);
+  --card-foreground: var(--ink);
+  --popover: var(--white);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--white);
+  --secondary: var(--chrome-100);
+  --secondary-foreground: var(--ink);
+  --muted: var(--chrome-100);
+  --muted-foreground: var(--chrome-600);
+  --destructive: var(--danger);
+  --input: var(--chrome-300);
+  --ring: var(--ink);
+
+  /* Motion */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@theme inline {
+  /* --- Brand palette ---------------------------------------------------- */
+  --color-ink: var(--ink);
+  --color-chrome-50: var(--chrome-50);
+  --color-chrome-100: var(--chrome-100);
+  --color-chrome-200: var(--chrome-200);
+  --color-chrome-300: var(--chrome-300);
+  --color-chrome-400: var(--chrome-400);
+  --color-chrome-500: var(--chrome-500);
+  --color-chrome-600: var(--chrome-600);
+  --color-chrome-700: var(--chrome-700);
+  --color-chrome-800: var(--chrome-800);
+  --color-chrome-900: var(--chrome-900);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+
+  --color-retail: var(--retail);
+  --color-retail-soft: var(--retail-soft);
+  --color-retail-border: var(--retail-border);
+  --color-wholesale: var(--wholesale);
+  --color-wholesale-soft: var(--wholesale-soft);
+  --color-wholesale-border: var(--wholesale-border);
+  --color-central: var(--central);
+  --color-central-soft: var(--central-soft);
+  --color-central-border: var(--central-border);
+
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-ok-border: var(--ok-border);
+  --color-warn: var(--warn);
+  --color-warn-dot: var(--warn-dot);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-border: var(--warn-border);
+
+  /* --- Legacy aliases (used across the existing app; keep names stable) --- */
+  --color-canvas: var(--chrome-50);
+  --color-surface: var(--white);
+  --color-surface-hover: var(--chrome-100);
+  --color-border: var(--chrome-200);
+  --color-border-strong: var(--chrome-300);
+
+  --color-text-primary: var(--ink);
+  --color-text-secondary: var(--chrome-600);
+  --color-text-tertiary: var(--chrome-500);
+  --color-text-inverse: var(--white);
+
+  /* Was "bright blue" — primary actions are now ink. Brand red is NOT the accent. */
+  --color-accent: var(--ink);
+  --color-accent-hover: var(--chrome-800);
+  --color-accent-soft: var(--chrome-100);
+  --color-accent-soft-border: var(--chrome-300);
+
+  --color-success: var(--ok);
+  --color-success-soft: var(--ok-soft);
+  --color-success-soft-border: var(--ok-border);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-soft-border: var(--danger-border);
+
+  /* --- shadcn semantic utilities ------------------------------------------ */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* --- Type --------------------------------------------------------------- */
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-saira), var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Micro sizes raised for legibility (were 10px / 11px). */
+  --text-3xs: 0.6875rem;
+  --text-3xs--line-height: 1rem;
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1rem;
+
+  /* --- Shape & depth -------------------------------------------------------- */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+
+  --shadow-float: 0 16px 36px -14px rgb(22 23 26 / 0.28), 0 2px 6px -2px rgb(22 23 26 / 0.08);
+  --shadow-raise: 0 1px 2px rgb(22 23 26 / 0.06);
+
+  /* --- Motion ------------------------------------------------------------- */
+  --ease-out-quint: var(--ease-out-quint);
+  --animate-fadeIn: fade-in-up 180ms var(--ease-out-quint) both;
+  --animate-pop: pop-in 220ms var(--ease-out-quint) both;
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 * {
   border-color: var(--color-border);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
 }
 
 body {
@@ -59,6 +218,59 @@ body {
   color: var(--color-text-primary);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--brand-soft);
+  color: var(--ink);
+}
+
+/* Tap-friendly controls: pointer cursor, no grey tap flash, no double-tap zoom delay. */
+button,
+[role="button"],
+a,
+label,
+summary,
+select {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+summary,
+select:not(:disabled) {
+  cursor: pointer;
+}
+
+/* Keyboard focus — one consistent ink outline where a component has no own ring. */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* iOS Safari zooms into inputs under 16px — keep text 16px on touch devices. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* Reduced motion: drop decorative motion, keep spinners so loading stays visible. */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Thin, quiet scrollbars */

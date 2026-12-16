@@ -44,3 +44,8 @@ next-env.d.ts
 
 # Local SQLite backups (admin panel)
 /backups/
+
+# Visual baseline output (regenerate with `npm run baseline`)
+/tests/visual/screenshots/
+/tests/visual/.results/
+/playwright-report/

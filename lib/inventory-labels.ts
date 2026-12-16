@@ -11,7 +11,7 @@ export const INVENTORY_LAYERS = {
     step: 1,
     colorClass: 'text-text-primary',
     bgClass: 'bg-surface border-border border-l-[3px] border-l-border-strong',
-    dotClass: 'bg-text-secondary',
+    softClass: 'bg-chrome-100 border-border',
   },
   CENTRAL: {
     id: 'CENTRAL' as const,
@@ -21,7 +21,7 @@ export const INVENTORY_LAYERS = {
     step: 2,
     colorClass: 'text-central',
     bgClass: 'bg-surface border-border border-l-[3px] border-l-central',
-    dotClass: 'bg-central',
+    softClass: 'bg-central-soft border-central-border',
   },
   RETAIL: {
     id: 'RETAIL' as const,
@@ -31,7 +31,7 @@ export const INVENTORY_LAYERS = {
     step: 3,
     colorClass: 'text-retail',
     bgClass: 'bg-surface border-border border-l-[3px] border-l-retail',
-    dotClass: 'bg-retail',
+    softClass: 'bg-retail-soft border-retail-border',
   },
   WHOLESALE: {
     id: 'WHOLESALE' as const,
@@ -41,7 +41,7 @@ export const INVENTORY_LAYERS = {
     step: 3,
     colorClass: 'text-wholesale',
     bgClass: 'bg-surface border-border border-l-[3px] border-l-wholesale',
-    dotClass: 'bg-wholesale',
+    softClass: 'bg-wholesale-soft border-wholesale-border',
   },
 } as const;
 

@@ -335,11 +335,11 @@ export default function CustomersPage() {
                               {!c.phone && !c.email && <span className="text-text-tertiary">—</span>}
                             </div>
                           </td>
-                          <td data-label="Location" className="p-3 text-text-secondary max-w-[200px] truncate">
+                          <td data-label="Location" className="p-3 text-text-secondary">
                             {c.address ? (
-                              <div className="flex items-center gap-1.5 truncate">
-                                <MapPin className="w-3 h-3 text-text-tertiary shrink-0" />
-                                <span className="truncate">{c.address}</span>
+                              <div className="flex items-start gap-1.5 md:min-w-40 md:max-w-56" title={c.address}>
+                                <MapPin className="mt-0.5 w-3 h-3 text-text-tertiary shrink-0" />
+                                <span className="md:line-clamp-2">{c.address}</span>
                               </div>
                             ) : (
                               <span className="text-text-tertiary">—</span>

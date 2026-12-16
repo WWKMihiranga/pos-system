@@ -260,14 +260,15 @@ export function VariantSelectorModal({
                   <span className="mt-1 flex items-center justify-between gap-2">
                     <span
                       className={cn(
-                        'flex items-center gap-1.5 text-xs font-semibold',
-                        isOut ? 'text-danger' : 'text-text-secondary'
+                        'text-xs font-semibold',
+                        isOut || isLow
+                          ? cn(
+                              'rounded-sm border px-1.5 text-text-primary',
+                              isOut ? 'border-danger-soft-border bg-danger-soft' : 'border-warn-border bg-warn-soft'
+                            )
+                          : 'text-text-secondary'
                       )}
                     >
-                      <span
-                        aria-hidden
-                        className={cn('size-1.5 rounded-full', isOut ? 'bg-danger' : isLow ? 'bg-warn-dot' : 'bg-ok')}
-                      />
                       {isOut ? 'Out of stock' : `${v.stockQuantity} in stock`}
                     </span>
                   </span>

@@ -222,8 +222,7 @@ export default function PurchaseLedgerPage() {
             <table className="data-table w-full text-sm text-left">
               <thead className="bg-canvas text-text-secondary text-xs border-b border-border">
                 <tr>
-                  <th className="py-2.5 px-4 font-medium">PO #</th>
-                  <th className="py-2.5 px-4 font-medium">Created</th>
+                  <th className="py-2.5 px-4 font-medium">PO / created</th>
                   <th className="py-2.5 px-4 font-medium">Supplier</th>
                   <th className="py-2.5 px-4 font-medium text-center">Kind</th>
                   <th className="py-2.5 px-4 font-medium text-center">Status</th>
@@ -235,12 +234,12 @@ export default function PurchaseLedgerPage() {
               <tbody className="divide-y divide-border">
                 {paginatedPurchases.map((row) => (
                   <tr key={row.id} className="hover:bg-surface-hover transition-colors">
-                    <td data-label="PO #" className="py-2.5 px-4 font-mono text-xs text-text-primary">{row.poNumber}</td>
-                    <td data-label="Created" className="py-2.5 px-4 text-text-secondary whitespace-nowrap text-xs">
-                      {formatDateTime(row.createdAt)}
+                    <td data-label="PO / created" className="py-2.5 px-4">
+                      <div className="font-mono text-xs text-text-primary">{row.poNumber}</div>
+                      <div className="mt-0.5 whitespace-nowrap text-xs font-normal text-text-tertiary">{formatDateTime(row.createdAt)}</div>
                     </td>
-                    <td data-label="Supplier" className="py-2.5 px-4 text-text-secondary text-xs max-w-[180px] truncate">
-                      {row.supplierName}
+                    <td data-label="Supplier" className="py-2.5 px-4 text-text-secondary text-xs">
+                      <div className="md:line-clamp-2 md:min-w-44 md:max-w-64" title={row.supplierName}>{row.supplierName}</div>
                     </td>
                     <td data-label="Kind" className="py-2.5 px-4 text-center">
                       <Badge variant="neutral">{purchaseKind(row)}</Badge>

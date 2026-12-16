@@ -27,7 +27,8 @@ Phase 1 output. The live reference is the **`/design-system`** page (Admin/Manag
 ## The colour rule (non-negotiable)
 
 An icon must **never** share a colour family with the background it sits on.
-- Tinted chip → ink icon/text, with the colour in a dot or edge.
+- Tinted chip → ink icon/text; the colour fills the whole label (soft tint + matching border). **No dots before words** (owner, 17 Dec 2026).
+- On photos or dark backgrounds → solid colour with white text.
 - Solid colour button → white icon/text.
 - `Badge` and `ChannelTag` already follow this rule. Use them instead of hand-made pills.
 
@@ -36,7 +37,7 @@ An icon must **never** share a colour family with the background it sits on.
 | Need | Use | Notes |
 |---|---|---|
 | Button | `components/ui/Button` | `variant`: primary, secondary, ghost, danger. `size`: sm (36 px), md (44 px, default), lg (52 px), xl (60 px), icon (44 px), icon-sm (36 px). On touch screens sm/md/icon grow to 44–48 px. `asChild` to style a `<Link>`. Any plain `<button>`/`<select>` is at least 40 px tall on touch (globals.css). |
-| Status pill | `components/ui/Badge` | success, warning, danger, neutral. Shows a dot, or tints the badge's own icon. |
+| Status pill | `components/ui/Badge` | success, warning, danger, neutral. Soft tint + matching border, ink text and icon. |
 | Retail / Wholesale / Central / Main | `components/ui/ChannelTag` | Use it everywhere a channel, pool or tray is named. |
 | Text field | `components/ui/Input` (`Input`) | 40 px tall (44 px on touch). Set `aria-invalid` for error state. 16 px text on touch, so iOS doesn't zoom. |
 | Dropdown | `Select` from `components/ui/Input` (code in `components/ui/SelectField.tsx`) | **Same API as a native `<select>`**: `value`, `onChange={(e) => …e.target.value}`, `<option>` children. Mouse/keyboard: styled list with check mark; lists over 8 options get a search box (`searchPlaceholder`). Touch: the phone's own picker, restyled. `density="compact"` for filter bars. Never use a raw `<select>`. |
@@ -67,6 +68,12 @@ An icon must **never** share a colour family with the background it sits on.
 - **Tables on phones:** add `data-table` to the `<table>` and `data-label="Column"` to each `<td>`. Below 768 px each row becomes a card: first cell is the title, the rest form a 2-column grid with the label above the value.
   - `data-cell="actions"`: full-width button row at the bottom of the card (use `data-label=""`).
   - `data-cell="wide"`: full-width value. `data-cell="title"`: card title when it isn't the first cell. `data-cell="hide-mobile"`: hidden on cards (e.g. tiny thumbnails).
+- **Tables on tablet/desktop (≥768 px):** shared rules in `app/globals.css` set the padding (12 × 16 px, 20 px at the outer edges), the header style (12 px, sentence case, never wraps) and stop IDs, money, dates, chips and buttons from wrapping. Don't fight them with per-cell padding.
+  - Money columns: right-align the header **and** the cells.
+  - Free text (reasons, notes, addresses): wrap it in `<div className="md:line-clamp-2 md:min-w-36 md:max-w-52" title={text}>`. Never `max-w-* truncate` on a `<td>`: table cells ignore `max-width`, so the column grows to the full sentence.
+  - Keep tables to about 7 columns at 1280 px: put the date under the ID, secondary facts (customer, payment method, refund method) under the main value in the same cell.
+  - Wider tables scroll inside their card; soft edge shadows show there is more.
+  - Channel in a cell: `ChannelTag`, never coloured text.
 - **Modals:** wrap forms in `ModalFrame` (`components/ui/ModalFrame.tsx`): bottom sheet on phones, centred from `md`, outside clicks don't close it (forms keep their data), Esc and the close button do. Keep the header `sticky top-0` with a `size-10` close button.
 - **Printing modals are the exception:** anything containing a `#printable-*` element keeps its own fixed overlay (see POS section).
 - **Feedback:** `toast.error()` / `toast.success()` instead of `alert()`; `await confirmAction({ title, tone: 'danger', confirmLabel })` from `useConfirm()` instead of `confirm()`. Keep the original wording.

@@ -571,7 +571,7 @@ export function ProductionClientPage({
                           <span className="text-text-tertiary italic">No outputs</span>
                         )}
                       </td>
-                      <td data-label="Materials" className="p-3 text-2xs text-text-secondary">
+                      <td data-label="Materials" className="p-3 text-2xs text-text-secondary md:whitespace-nowrap">
                         {line.items.length} material{line.items.length !== 1 ? 's' : ''} in BOM
                       </td>
                       <td data-label="Status" className="p-3">

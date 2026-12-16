@@ -13,9 +13,9 @@ import { getDefaultRouteForRole, isValidRole } from '@/lib/route-access';
 import heroArt from '@/public/paradent-logo-dark.jpg';
 
 const CHANNELS = [
-  { label: 'Retail', dot: 'bg-retail' },
-  { label: 'Wholesale', dot: 'bg-wholesale' },
-  { label: 'Production', dot: 'bg-central' },
+  { label: 'Retail', fill: 'bg-retail' },
+  { label: 'Wholesale', fill: 'bg-wholesale' },
+  { label: 'Production', fill: 'bg-central' },
 ] as const;
 
 export default function LoginPage() {
@@ -91,9 +91,8 @@ export default function LoginPage() {
             {CHANNELS.map((c) => (
               <li
                 key={c.label}
-                className="inline-flex h-8 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-medium text-chrome-200 backdrop-blur-sm"
+                className={`inline-flex h-8 items-center rounded-full px-3.5 text-xs font-semibold text-white ${c.fill}`}
               >
-                <span className={`size-2 rounded-full ${c.dot}`} aria-hidden />
                 {c.label}
               </li>
             ))}
@@ -183,8 +182,8 @@ export default function LoginPage() {
                 </button>
               </div>
               {capsLock && (
-                <p id="login-caps" className="mt-1.5 flex items-center gap-1.5 text-xs text-text-secondary">
-                  <span className="size-1.5 rounded-full bg-warn-dot" aria-hidden /> Caps Lock is on
+                <p id="login-caps" className="mt-1.5 inline-block rounded-sm border border-warn-border bg-warn-soft px-1.5 py-0.5 text-xs font-medium text-text-primary">
+                  Caps Lock is on
                 </p>
               )}
             </div>

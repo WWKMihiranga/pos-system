@@ -57,6 +57,42 @@ const TOOLTIP_STYLE = {
 };
 const LEGEND_STYLE = { fontSize: 12, color: 'var(--chrome-600)' };
 
+/** Light series fills take ink text; every other fill is dark enough for white. */
+const LIGHT_FILLS = new Set<string>([CHART.muted, CHART.neutral]);
+
+/**
+ * Legend as labels filled with their series colour (no swatch dot before the word).
+ * Text is white on dark fills and ink on light ones, never the fill's own colour family.
+ */
+function LegendLabels({ items }: { items: Array<{ value: string; color?: string }> }) {
+  if (items.length === 0) return null;
+  return (
+    <ul className="flex flex-wrap justify-center gap-1.5 pt-2">
+      {items.map((item) => (
+        <li
+          key={item.value}
+          className="rounded-sm px-2 py-0.5 text-2xs font-semibold"
+          style={{
+            background: item.color,
+            color: item.color && LIGHT_FILLS.has(item.color) ? 'var(--ink)' : '#fff',
+          }}
+        >
+          {item.value}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const legend = (
+  <Legend
+    wrapperStyle={LEGEND_STYLE}
+    content={({ payload }) => (
+      <LegendLabels items={(payload ?? []).map((p) => ({ value: String(p.value), color: p.color }))} />
+    )}
+  />
+);
+
 /** Compact axis label that stays readable for small and negative values. */
 function compactAmount(value: number): string {
   const abs = Math.abs(value);
@@ -87,7 +123,7 @@ export function TrendChart({
             return row?.date ?? '';
           }}
         />
-        <Legend wrapperStyle={LEGEND_STYLE} iconType="circle" iconSize={8} />
+        {legend}
         <Line isAnimationActive={ANIMATE} type="monotone" dataKey="retail" name="Retail" stroke={CHART.retail} strokeWidth={2.25} dot={false} activeDot={{ r: 4 }} />
         <Line isAnimationActive={ANIMATE} type="monotone" dataKey="wholesale" name="Wholesale" stroke={CHART.wholesale} strokeWidth={2.25} dot={false} activeDot={{ r: 4 }} />
       </LineChart>
@@ -105,7 +141,7 @@ export function ChannelMixChart({ data }: { data: Array<{ name: string; value: n
           ))}
         </Pie>
         <Tooltip {...TOOLTIP_STYLE} formatter={money} />
-        <Legend wrapperStyle={LEGEND_STYLE} iconType="circle" iconSize={8} />
+        {legend}
       </PieChart>
     </ResponsiveContainer>
   );
@@ -162,7 +198,7 @@ export function MarginChart({
         <XAxis dataKey="channel" tick={{ ...AXIS_TICK, fontSize: 11 }} tickLine={false} axisLine={{ stroke: CHART.grid }} />
         <YAxis tick={AXIS_TICK} tickFormatter={(v) => compactAmount(Number(v))} tickLine={false} axisLine={false} width={44} />
         <Tooltip {...TOOLTIP_STYLE} formatter={money} />
-        <Legend wrapperStyle={LEGEND_STYLE} iconType="circle" iconSize={8} />
+        {legend}
         <Bar isAnimationActive={ANIMATE} dataKey="revenue" name="Revenue" fill={CHART.ink} radius={[4, 4, 0, 0]} maxBarSize={44} />
         <Bar isAnimationActive={ANIMATE} dataKey="cogs" name="COGS" fill={CHART.cogs} radius={[4, 4, 0, 0]} maxBarSize={44} />
         <Bar isAnimationActive={ANIMATE} dataKey="profit" name="Gross profit" fill={CHART.profit} radius={[4, 4, 0, 0]} maxBarSize={44} />
@@ -226,7 +262,7 @@ export function DealerBalanceChart({
         <XAxis dataKey="name" tick={{ ...AXIS_TICK, fontSize: 9 }} interval={0} angle={-20} textAnchor="end" height={64} tickLine={false} axisLine={{ stroke: CHART.grid }} />
         <YAxis tick={AXIS_TICK} tickFormatter={(v) => compactAmount(Number(v))} tickLine={false} axisLine={false} width={44} />
         <Tooltip {...TOOLTIP_STYLE} formatter={money} />
-        <Legend wrapperStyle={LEGEND_STYLE} iconType="circle" iconSize={8} />
+        {legend}
         <Bar isAnimationActive={ANIMATE} dataKey="balance" name="Outstanding" fill={CHART.wholesale} radius={[4, 4, 0, 0]} maxBarSize={40} />
         <Bar isAnimationActive={ANIMATE} dataKey="limit" name="Credit limit" fill={CHART.muted} radius={[4, 4, 0, 0]} maxBarSize={40} />
       </BarChart>

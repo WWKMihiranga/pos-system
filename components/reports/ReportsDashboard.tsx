@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import {
-  TrendingUp,
+  ReceiptText,
+  Gauge,
   DollarSign,
   Package,
   CreditCard,
@@ -459,7 +460,7 @@ export function ReportsDashboard() {
   }, [period]);
 
   const tabs = [
-    { id: 'SALES' as const, name: 'Sales', icon: TrendingUp },
+    { id: 'SALES' as const, name: 'Sales', icon: ReceiptText },
     { id: 'PROFIT' as const, name: 'Margins', icon: DollarSign },
     { id: 'INVENTORY' as const, name: 'Inventory', icon: Package },
     { id: 'PRODUCTION' as const, name: 'Production', icon: Factory },
@@ -598,7 +599,7 @@ export function ReportsDashboard() {
               label={`Net revenue · ${periodLabel}`}
               value={formatCurrency(summary?.totalRevenue ?? 0)}
               subValue={`${summary?.totalOrders ?? 0} invoices · ${formatCurrency(summary?.totalReturns ?? 0)} returned`}
-              icon={TrendingUp}
+              icon={ReceiptText}
             />
             <StatCard
               label={`Gross profit · ${periodLabel}`}
@@ -610,14 +611,14 @@ export function ReportsDashboard() {
               label="Finished goods (cost value)"
               value={formatCurrency(analytics.inventoryPools.finishedGoodsValuation)}
               subValue={
-                <span className="inline-flex items-center gap-1.5">
-                  <span
-                    className={cn(
-                      'size-1.5 shrink-0 rounded-full',
-                      analytics.inventoryPools.lowStockVariantPools > 0 ? 'bg-danger' : 'bg-ok'
-                    )}
-                    aria-hidden
-                  />
+                <span
+                  className={cn(
+                    'inline-block rounded-sm border px-1.5 py-0.5 text-text-primary',
+                    analytics.inventoryPools.lowStockVariantPools > 0
+                      ? 'border-danger-soft-border bg-danger-soft'
+                      : 'border-ok-border bg-ok-soft'
+                  )}
+                >
                   Low stock alerts: {analytics.inventoryPools.lowStockVariantPools} pool lines
                 </span>
               }
@@ -755,7 +756,7 @@ export function ReportsDashboard() {
           {activeReportTab === 'PROFIT' && (
             <div key="PROFIT" className="stagger-rise space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
-                <StatCard label="Revenue" value={formatCurrency(summary?.totalRevenue ?? 0)} icon={TrendingUp} />
+                <StatCard label="Revenue" value={formatCurrency(summary?.totalRevenue ?? 0)} icon={ReceiptText} />
                 <StatCard label="COGS" value={formatCurrency(summary?.totalCogs ?? 0)} icon={DollarSign} tone="danger" />
                 <StatCard
                   label="Gross profit"
@@ -923,7 +924,7 @@ export function ReportsDashboard() {
                   value={formatCurrency(
                     Math.max(0, analytics.credit.totalCreditLimit - analytics.credit.totalOutstanding)
                   )}
-                  icon={TrendingUp}
+                  icon={Gauge}
                   tone="success"
                 />
               </div>

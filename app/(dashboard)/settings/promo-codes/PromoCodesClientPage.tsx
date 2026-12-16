@@ -271,10 +271,10 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
                         <div className="text-2xs text-text-secondary mt-0.5">{promo.description}</div>
                       )}
                     </td>
-                    <td data-label="Discount" className="px-4 py-3 text-text-primary">
+                    <td data-label="Discount" className="px-4 py-3 text-text-primary md:whitespace-nowrap">
                       {formatPromoLabel(promo)}
                     </td>
-                    <td data-label="Validity" className="px-4 py-3 text-text-secondary">
+                    <td data-label="Validity" className="px-4 py-3 text-text-secondary md:whitespace-nowrap">
                       {promo.validFrom || promo.validUntil ? (
                         <>
                           {formatDate(promo.validFrom)} → {formatDate(promo.validUntil)}
@@ -299,7 +299,7 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
                         )}
                       </button>
                     </td>
-                    <td data-label="" data-cell="actions" className="px-4 py-3">
+                    <td data-label="" data-cell="actions" className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => openEditModal(promo)}

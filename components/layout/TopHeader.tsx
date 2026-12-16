@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
-import { ArrowLeft, Bell, Building2, LogOut, Menu, Search, ShoppingCart } from 'lucide-react';
+import { Bell, Building2, LogOut, Menu, Search, ShoppingCart } from 'lucide-react';
 
 import { CashDrawerPill } from '@/components/pos/CashDrawerPill';
 import type { TrayType } from '@/lib/cash-drawer-types';
@@ -41,7 +41,8 @@ export function TopHeader() {
   const [timeString, setTimeString] = useState('');
   const [lowStockCount, setLowStockCount] = useState<number | null>(null);
   const isDesktop = useMediaQuery('(min-width: 1024px)', true);
-  const isPosRoute = pathname.startsWith('/pos');
+  // Till header (menu, back link, POS label) only on the two tills, not on /pos/cash-drawer.
+  const isPosRoute = pathname.startsWith('/pos/retail') || pathname.startsWith('/pos/wholesale');
 
   const isRetailStaff =
     role != null &&
@@ -125,12 +126,6 @@ export function TopHeader() {
     ? '/inventory?pool=WHOLESALE'
     : '/inventory';
 
-  const backHref = isRetailPos
-    ? '/inventory?pool=RETAIL'
-    : isWholesalePos
-    ? '/inventory?pool=WHOLESALE'
-    : '/inventory';
-  const backLabel = isRetailPos ? 'Retail stock' : isWholesalePos ? 'Wholesale stock' : 'Stock overview';
   const posLabel = isWholesalePos ? 'Wholesale POS' : isRetailPos ? 'Retail POS' : 'POS';
 
   const navItems = getVisibleNavItems(role);
@@ -169,24 +164,17 @@ export function TopHeader() {
         <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3">
           {isPosRoute ? (
             <>
+              {/* Phones only: the tills hide the bottom tab bar (room for the cart bar),
+                  so the menu opens from here. Tablets and desktops have the sidebar. */}
               <button
                 type="button"
                 onClick={() => setMenuOpen(true)}
                 aria-label="Open menu"
-                className={iconButton}
+                className={cn(iconButton, 'md:hidden')}
               >
                 <Menu aria-hidden className="size-5" />
               </button>
-              <Link
-                href={backHref}
-                aria-label={`Back to ${backLabel.toLowerCase()}`}
-                className="flex h-10 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-text-secondary transition-colors hover:bg-chrome-100 hover:text-text-primary pointer-coarse:h-11"
-              >
-                <ArrowLeft aria-hidden className="size-4" />
-                <span className="hidden sm:inline">{backLabel}</span>
-              </Link>
-              <span aria-hidden className="hidden h-5 w-px bg-border sm:block" />
-              <span className="hidden truncate font-display text-base font-semibold tracking-wide text-ink sm:inline">
+              <span className="hidden truncate px-1 font-display text-base font-semibold tracking-wide text-ink sm:inline md:px-0">
                 {posLabel}
               </span>
               {traysInHeader && trays.length > 0 && (

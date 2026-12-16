@@ -142,10 +142,11 @@ export function CategoryChips({
 
 export type StockTone = 'ok' | 'low' | 'out';
 
-const STOCK_DOT: Record<StockTone, string> = {
-  ok: 'bg-ok',
-  low: 'bg-warn-dot',
-  out: 'bg-danger',
+/** Stock chip over the photo: plain when fine; solid amber or red, white text, when it matters. */
+const STOCK_CHIP: Record<StockTone, string> = {
+  ok: 'bg-surface/95 text-text-primary',
+  low: 'bg-warn text-white',
+  out: 'bg-danger text-white',
 };
 
 export function ProductTile({
@@ -193,8 +194,7 @@ export function ProductTile({
           iconClassName="size-9 sm:size-10"
         />
         {flag && <span className="absolute top-2 left-2">{flag}</span>}
-        <span className="absolute right-2 bottom-2 flex items-center gap-1.5 rounded-full bg-surface/95 px-2 py-0.5 text-2xs font-semibold text-text-primary shadow-xs">
-          <span aria-hidden className={cn('size-1.5 rounded-full', STOCK_DOT[stockTone])} />
+        <span className={cn('absolute right-2 bottom-2 rounded-full px-2 py-0.5 text-2xs font-semibold shadow-xs', STOCK_CHIP[stockTone])}>
           {stockLabel}
         </span>
       </div>
@@ -226,8 +226,12 @@ export function ProductGrid({ children, empty }: { children: React.ReactNode; em
     );
   }
   return (
-    <div className="grid grid-cols-2 content-start gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-3 2xl:grid-cols-4">
-      {children}
+    // Columns follow the space the grid actually has (container query), not the window:
+    // the sidebar or rail takes a different share at each size. Tiles stay at least ~180 px.
+    <div className="@container">
+      <div className="grid grid-cols-2 content-start gap-2.5 sm:gap-3 @xl:grid-cols-3 @4xl:grid-cols-4">
+        {children}
+      </div>
     </div>
   );
 }

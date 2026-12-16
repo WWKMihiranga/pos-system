@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Building2, Trash2, Plus, CheckCircle, Sparkles, RotateCcw, X } from 'lucide-react';
+import { Building2, Trash2, Plus, CheckCircle, Layers3, RotateCcw, X } from 'lucide-react';
 import { CartItem, PaymentMethod, SalePaymentLine } from '@/types';
 import { formatPaymentBreakdown } from '@/lib/sale-payment-lines';
 import { productCatalogImageUrl } from '@/lib/product-catalog-image';
@@ -545,7 +545,7 @@ export function WholesalePosTerminal({
                   {hasTierApplied && (
                     <div className="flex items-center justify-between gap-2 rounded-md border border-warn-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary">
                       <span className="flex items-center gap-1.5">
-                        <Sparkles aria-hidden className="size-3.5 text-warn" /> Volume tier applied
+                        <Layers3 aria-hidden className="size-3.5 text-warn" /> Volume tier applied
                       </span>
                       <span className="tabular-nums">
                         {item.appliedTier?.minQuantity}+ @ {formatCurrency(item.effectiveUnitPrice)}
@@ -681,7 +681,8 @@ export function WholesalePosTerminal({
               const wholesalePriceLabel =
                 minWholesale === maxWholesale
                   ? formatCurrency(minWholesale)
-                  : `${formatCurrency(minWholesale)} – ${formatCurrency(maxWholesale)}`;
+                  : // Non-breaking spaces keep each price whole, so a narrow tile breaks at the dash.
+                    `${formatCurrency(minWholesale).replace(/ /g, '\u00a0')} – ${formatCurrency(maxWholesale).replace(/ /g, '\u00a0')}`;
               return (
                 <ProductTile
                   key={product.id}
@@ -695,7 +696,7 @@ export function WholesalePosTerminal({
                   flag={
                     hasTiers ? (
                       <span className="flex items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-2xs font-semibold text-white">
-                        <Sparkles aria-hidden className="size-3 text-warn-dot" /> Tiers
+                        <Layers3 aria-hidden className="size-3 text-warn-dot" /> Tiers
                       </span>
                     ) : undefined
                   }

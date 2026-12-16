@@ -30,7 +30,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { role, isLoading, isAuthenticated } = useAppRole();
 
-  const isPosRoute = pathname.startsWith('/pos');
+  // The two tills fill the content area edge to edge and hide the phone tab bar
+  // (their cart bar sits there). They keep the sidebar like every other screen.
   const isPosTerminal =
     pathname.startsWith('/pos/retail') || pathname.startsWith('/pos/wholesale');
 
@@ -58,11 +59,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <ShellProvider>
       <div className="flex h-dvh bg-canvas text-text-primary overflow-hidden">
-        {!isPosRoute && (
-          <React.Suspense fallback={null}>
-            <Sidebar currentRole={role} />
-          </React.Suspense>
-        )}
+        {/* Every screen, tills included, keeps the sidebar (icon rail on tablets; hidden on phones). */}
+        <React.Suspense fallback={null}>
+          <Sidebar currentRole={role} />
+        </React.Suspense>
 
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           <React.Suspense fallback={<div className="h-14 shrink-0 border-b border-border bg-surface md:h-16" />}>
@@ -73,8 +73,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               'relative flex-1 min-h-0',
               isPosTerminal
                 ? 'overflow-hidden'
-                : isPosRoute
-                ? 'overflow-y-auto'
                 : 'overflow-y-auto px-3 py-4 sm:px-4 md:p-6 xl:px-8',
               // Room for the phone tab bar (not shown on the tills).
               !isPosTerminal && 'max-md:pb-[calc(5rem+env(safe-area-inset-bottom))]'

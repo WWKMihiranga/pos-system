@@ -13,7 +13,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Input, Select } from '@/components/ui/Input';
-import { ModalPortal } from '@/components/ui/ModalPortal';
+import { ModalFrame } from '@/components/ui/ModalFrame';
 import { Pagination } from '@/components/ui/Pagination';
 import { usePagination } from '@/hooks/use-pagination';
 import { formatDateOnly } from '@/lib/datetime';
@@ -370,24 +370,22 @@ export default function SupplierLedgerPage() {
       </div>
 
       {paymentToast && (
-        <div className="bg-success-soft border border-success-soft-border text-success text-xs font-semibold px-4 py-3 rounded-sm flex items-center gap-2">
+        <div className="bg-surface border border-border border-l-[3px] border-l-ok text-text-primary text-xs font-semibold px-4 py-3 rounded-md flex items-center gap-2 [&>svg]:text-ok">
           <CheckCircle className="w-4 h-4 shrink-0" />
           <span>{paymentToast}</span>
         </div>
       )}
 
-      <ModalPortal open={showPaymentModal}>
-        <div className="fixed inset-0 z-[100] flex min-h-[100dvh] w-screen items-center justify-center p-4">
-          <button
-            type="button"
-            aria-label="Close pay supplier dialog"
-            className="absolute inset-0 bg-black/40"
-            onClick={() => {
-              setShowPaymentModal(false);
-              setPaymentFormError(null);
-            }}
-          />
-          <Card className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4 rounded-lg shadow-float">
+      {showPaymentModal && (
+        <ModalFrame
+          title="Pay supplier"
+          onClose={() => {
+            setShowPaymentModal(false);
+            setPaymentFormError(null);
+          }}
+          className="md:max-w-lg"
+        >
+          <div className="p-4 md:p-6 space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold text-text-primary">Pay supplier</h2>
@@ -649,9 +647,9 @@ export default function SupplierLedgerPage() {
                 </Button>
               </div>
             </form>
-          </Card>
-        </div>
-      </ModalPortal>
+          </div>
+        </ModalFrame>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <StatCard
@@ -697,7 +695,7 @@ export default function SupplierLedgerPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
+          <table className="data-table w-full text-sm text-left">
             <thead className="bg-canvas text-text-secondary text-xs border-b border-border">
               <tr>
                 <th className="py-2.5 px-4 font-medium">Date</th>
@@ -727,21 +725,21 @@ export default function SupplierLedgerPage() {
               ) : (
                 paginatedLedgerEntries.map((l) => (
                   <tr key={l.id} className="hover:bg-surface-hover transition-colors">
-                    <td className="py-2.5 px-4 text-text-secondary whitespace-nowrap">
+                    <td data-label="Date" className="py-2.5 px-4 text-text-secondary whitespace-nowrap">
                       {formatDateOnly(l.date)}
                     </td>
-                    <td className="py-2.5 px-4">
+                    <td data-label="Type" className="py-2.5 px-4">
                       <Badge variant={l.type === 'RECEIPT' ? 'neutral' : 'success'}>{l.type}</Badge>
                     </td>
-                    <td className="py-2.5 px-4 font-mono text-text-primary">{l.refNo}</td>
-                    <td className="py-2.5 px-4 text-text-primary">{l.description}</td>
-                    <td className="py-2.5 px-4 text-right tabular-nums text-danger">
+                    <td data-label="Ref #" className="py-2.5 px-4 font-mono text-text-primary">{l.refNo}</td>
+                    <td data-label="Description" className="py-2.5 px-4 text-text-primary">{l.description}</td>
+                    <td data-label="Debit (received)" className="py-2.5 px-4 text-right tabular-nums text-danger">
                       {l.debit > 0 ? formatCurrency(l.debit) : '—'}
                     </td>
-                    <td className="py-2.5 px-4 text-right tabular-nums text-success">
+                    <td data-label="Credit (paid)" className="py-2.5 px-4 text-right tabular-nums text-success">
                       {l.credit > 0 ? formatCurrency(l.credit) : '—'}
                     </td>
-                    <td className="py-2.5 px-4 text-right tabular-nums font-semibold text-text-primary">
+                    <td data-label="Balance to pay" className="py-2.5 px-4 text-right tabular-nums font-semibold text-text-primary">
                       {formatCurrency(l.balance)}
                     </td>
                   </tr>

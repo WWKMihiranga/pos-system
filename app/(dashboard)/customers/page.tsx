@@ -283,7 +283,7 @@ export default function CustomersPage() {
           ) : (
             <Card className="overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="data-table w-full text-left text-xs">
                   <thead className="bg-surface-hover border-b border-border text-text-tertiary font-medium uppercase tracking-wider text-3xs">
                     <tr>
                       <th className="p-3">Dealer / Business</th>
@@ -303,7 +303,7 @@ export default function CustomersPage() {
                       const balanceOwed = Math.max(0, c.currentBalance ?? 0);
                       return (
                         <tr key={c.id} className="hover:bg-surface-hover/50 transition-colors">
-                          <td className="p-3">
+                          <td data-label="Dealer / Business" className="p-3">
                             <div className="flex items-center gap-2">
                               <Building2 className="w-4 h-4 text-accent shrink-0" />
                               <div>
@@ -318,7 +318,7 @@ export default function CustomersPage() {
                               </div>
                             </div>
                           </td>
-                          <td className="p-3 text-text-secondary">
+                          <td data-label="Contact" className="p-3 text-text-secondary">
                             <div className="space-y-0.5">
                               {c.phone && (
                                 <div className="flex items-center gap-1.5">
@@ -335,7 +335,7 @@ export default function CustomersPage() {
                               {!c.phone && !c.email && <span className="text-text-tertiary">—</span>}
                             </div>
                           </td>
-                          <td className="p-3 text-text-secondary max-w-[200px] truncate">
+                          <td data-label="Location" className="p-3 text-text-secondary max-w-[200px] truncate">
                             {c.address ? (
                               <div className="flex items-center gap-1.5 truncate">
                                 <MapPin className="w-3 h-3 text-text-tertiary shrink-0" />
@@ -347,15 +347,15 @@ export default function CustomersPage() {
                           </td>
                           {showCreditSummary && (
                             <>
-                              <td className="p-3 text-right font-medium text-accent tabular-nums">
+                              <td data-label="Discount" className="p-3 text-right font-medium text-accent tabular-nums">
                                 {(c.wholesaleDiscountPercent ?? 0).toFixed(1)}%
                               </td>
-                              <td className="p-3 text-right font-semibold text-text-primary tabular-nums">
+                              <td data-label="Balance Owed" className="p-3 text-right font-semibold text-text-primary tabular-nums">
                                 {formatCurrency(balanceOwed)}
                               </td>
                             </>
                           )}
-                          <td className="p-3 text-right">
+                          <td data-label="" data-cell="actions" className="p-3 text-right">
                             <div className="flex items-center justify-end gap-1.5">
                               {canManageDealers && (
                                 <Button

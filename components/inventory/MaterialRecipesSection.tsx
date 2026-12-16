@@ -11,6 +11,9 @@ import { refreshCashDrawerCache } from '@/lib/cash-drawer';
 import { formatCurrency } from '@/lib/pricing-engine';
 import type { MaterialItem, MaterialRecipe } from '@/types';
 
+import { toast } from '@/lib/toast';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
+import { ModalFrame } from '@/components/ui/ModalFrame';
 const UNITS = ['PCS', 'KG', 'METERS', 'YARD', 'SET', 'LITERS'] as const;
 
 type DraftLine = {
@@ -54,7 +57,7 @@ function CostBreakdown({
 }) {
   return (
     <div className="border border-border rounded-sm overflow-hidden">
-      <table className="w-full text-left text-xs">
+      <table className="data-table w-full text-left text-xs">
         <thead className="bg-surface-hover text-text-tertiary text-3xs uppercase">
           <tr>
             <th className="px-3 py-2 font-medium">Raw material</th>
@@ -76,17 +79,17 @@ function CostBreakdown({
               const short = (line.stockQuantity ?? 0) + 1e-9 < line.quantity;
               return (
                 <tr key={line.materialId} className={short && showStock ? 'text-danger' : undefined}>
-                  <td className="px-3 py-2">
+                  <td data-label="Raw material" className="px-3 py-2">
                     <span className="font-mono font-semibold">{line.code}</span>
                     <span className="text-text-tertiary"> · {line.name}</span>
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums">
+                  <td data-label="Qty" className="px-3 py-2 text-right tabular-nums">
                     {formatQty(line.quantity)} {line.unit}
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{formatCurrency(line.unitCost)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums font-medium">{formatCurrency(line.lineCost)}</td>
+                  <td data-label="Unit cost" className="px-3 py-2 text-right tabular-nums">{formatCurrency(line.unitCost)}</td>
+                  <td data-label="Line cost" className="px-3 py-2 text-right tabular-nums font-medium">{formatCurrency(line.lineCost)}</td>
                   {showStock && (
-                    <td className="px-3 py-2 text-right tabular-nums">
+                    <td data-label="In stock" className="px-3 py-2 text-right tabular-nums">
                       {formatQty(line.stockQuantity ?? 0)} {line.unit}
                       {short ? ' · short' : ''}
                     </td>
@@ -128,6 +131,7 @@ export function MaterialRecipesSection({
   onInventoryChanged,
   onNotify,
 }: MaterialRecipesSectionProps) {
+  const confirmAction = useConfirm();
   const [recipes, setRecipes] = useState<MaterialRecipe[]>(initialRecipes);
   const [catalog, setCatalog] = useState<MaterialItem[]>(initialMaterials);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -241,7 +245,7 @@ export function MaterialRecipesSection({
 
   const openCreate = () => {
     if (catalog.length === 0) {
-      alert('Add raw materials before creating a recipe.');
+      toast.error('Add raw materials before creating a recipe.');
       return;
     }
     setEditingId(null);
@@ -301,7 +305,7 @@ export function MaterialRecipesSection({
         items: lines.map((line) => ({ materialId: line.materialId, quantity: line.quantity })),
       });
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Check the recipe and try again');
+      toast.error(error instanceof Error ? error.message : 'Check the recipe and try again');
       return;
     }
 
@@ -314,7 +318,7 @@ export function MaterialRecipesSection({
       });
       const data = await res.json();
       if (!data.success) {
-        alert(data.error || 'Failed to save recipe');
+        toast.error(data.error || 'Failed to save recipe');
         return;
       }
       setRecipes((prev) => {
@@ -327,30 +331,28 @@ export function MaterialRecipesSection({
       onInventoryChanged();
       onNotify(editingId ? `Updated recipe ${data.recipe.code}` : `Saved recipe ${data.recipe.code}`);
     } catch (error) {
-      alert('Error saving recipe: ' + (error instanceof Error ? error.message : String(error)));
+      toast.error('Error saving recipe: ' + (error instanceof Error ? error.message : String(error)));
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDelete = async (recipe: MaterialRecipe) => {
-    const confirmed = window.confirm(
-      `Delete recipe "${recipe.code}"? Stock already produced stays in inventory. This cannot be undone.`
-    );
+    const confirmed = await confirmAction({ title: `Delete recipe "${recipe.code}"? Stock already produced stays in inventory. This cannot be undone.`, tone: 'danger', confirmLabel: 'Delete' });
     if (!confirmed) return;
     setIsSubmitting(true);
     try {
       const res = await fetch(`/api/material-recipes/${recipe.id}`, { method: 'DELETE' });
       const data = await res.json();
       if (!data.success) {
-        alert(data.error || 'Failed to delete recipe');
+        toast.error(data.error || 'Failed to delete recipe');
         return;
       }
       setRecipes((prev) => prev.filter((item) => item.id !== recipe.id));
       if (editingId === recipe.id) resetEditor();
       onNotify(`Deleted recipe ${recipe.code}`);
     } catch (error) {
-      alert('Error deleting recipe: ' + (error instanceof Error ? error.message : String(error)));
+      toast.error('Error deleting recipe: ' + (error instanceof Error ? error.message : String(error)));
     } finally {
       setIsSubmitting(false);
     }
@@ -379,11 +381,11 @@ export function MaterialRecipesSection({
     if (!runRecipe || !runPreview) return;
     const short = runPreview.lines.find((line) => (line.stockQuantity ?? 0) + 1e-9 < line.quantity);
     if (short) {
-      alert(`Not enough ${short.code} in stock for this run.`);
+      toast.error(`Not enough ${short.code} in stock for this run.`);
       return;
     }
     if (runPreview.lines.length === 0 || runPreview.outputQuantity <= 0) {
-      alert('Enter the output quantity and at least one raw material for this run.');
+      toast.error('Enter the output quantity and at least one raw material for this run.');
       return;
     }
 
@@ -403,7 +405,7 @@ export function MaterialRecipesSection({
       });
       const data = await res.json();
       if (!data.success) {
-        alert(data.error || 'Failed to produce from recipe');
+        toast.error(data.error || 'Failed to produce from recipe');
         return;
       }
       if (Array.isArray(data.materials)) {
@@ -429,7 +431,7 @@ export function MaterialRecipesSection({
         }`
       );
     } catch (error) {
-      alert('Error producing recipe: ' + (error instanceof Error ? error.message : String(error)));
+      toast.error('Error producing recipe: ' + (error instanceof Error ? error.message : String(error)));
     } finally {
       setIsSubmitting(false);
     }
@@ -458,7 +460,7 @@ export function MaterialRecipesSection({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="data-table w-full text-left text-xs">
             <thead className="bg-surface-hover border-b border-border text-text-tertiary font-medium uppercase tracking-wider text-3xs">
               <tr>
                 <th className="p-3">Recipe</th>
@@ -505,7 +507,7 @@ export function MaterialRecipesSection({
                       onClick={() => openEdit(recipe)}
                       title="Click to edit recipe"
                     >
-                      <td className="p-3">
+                      <td data-label="Recipe" className="p-3">
                         <div className="font-mono font-semibold text-text-primary">{recipe.code}</div>
                         <div className="text-text-secondary">{recipe.name}</div>
                         <div className="text-3xs text-text-tertiary">
@@ -513,17 +515,17 @@ export function MaterialRecipesSection({
                           {formatQty(recipe.outputQuantity)} {recipe.outputUnit}
                         </div>
                       </td>
-                      <td className="p-3 text-text-secondary">{outputLabel}</td>
-                      <td className="p-3 text-right tabular-nums text-text-secondary">
+                      <td data-label="Finished material" className="p-3 text-text-secondary">{outputLabel}</td>
+                      <td data-label="Labour / batch" className="p-3 text-right tabular-nums text-text-secondary">
                         {formatCurrency(recipe.labourCost)}
                       </td>
-                      <td className="p-3 text-right tabular-nums font-medium text-text-primary">
+                      <td data-label="Batch cost" className="p-3 text-right tabular-nums font-medium text-text-primary">
                         {formatCurrency(estimate.totalCost)}
                       </td>
-                      <td className="p-3 text-right tabular-nums font-semibold text-text-primary">
+                      <td data-label="Unit cost" className="p-3 text-right tabular-nums font-semibold text-text-primary">
                         {formatCurrency(estimate.unitCost)}
                       </td>
-                      <td className="p-3 text-right">
+                      <td data-label="" data-cell="actions" className="p-3 text-right">
                         <div className="flex items-center justify-end gap-0.5">
                           <button
                             type="button"
@@ -533,7 +535,7 @@ export function MaterialRecipesSection({
                               event.stopPropagation();
                               openRun(recipe);
                             }}
-                            className="p-1.5 rounded-sm hover:bg-surface-hover text-text-secondary"
+                            className="inline-flex size-9 items-center justify-center rounded-md hover:bg-surface-hover text-text-secondary"
                           >
                             <Play className="w-3.5 h-3.5" />
                           </button>
@@ -545,7 +547,7 @@ export function MaterialRecipesSection({
                               event.stopPropagation();
                               openEdit(recipe);
                             }}
-                            className="p-1.5 rounded-sm hover:bg-surface-hover text-text-secondary"
+                            className="inline-flex size-9 items-center justify-center rounded-md hover:bg-surface-hover text-text-secondary"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -557,7 +559,7 @@ export function MaterialRecipesSection({
                               event.stopPropagation();
                               void handleDelete(recipe);
                             }}
-                            className="p-1.5 rounded-sm hover:bg-danger-soft text-text-secondary hover:text-danger"
+                            className="inline-flex size-9 items-center justify-center rounded-md hover:bg-danger-soft text-text-secondary hover:text-danger"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -573,13 +575,13 @@ export function MaterialRecipesSection({
       </Card>
 
       {editorOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-lg w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-float flex flex-col">
-            <div className="p-4 border-b border-border flex items-center justify-between shrink-0">
+        <ModalFrame title="Recipe" onClose={resetEditor} className="md:max-w-2xl">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3">
               <h2 className="text-sm font-semibold text-text-primary">
                 {editingId ? `Edit recipe: ${code}` : 'New recipe'}
               </h2>
-              <button type="button" onClick={resetEditor} className="text-text-tertiary hover:text-text-primary">
+              <button type="button" onClick={resetEditor} className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -657,7 +659,7 @@ export function MaterialRecipesSection({
                     onClick={() => {
                       const materialId = unusedMaterialId();
                       if (!materialId) {
-                        alert('Every raw material is already on this recipe.');
+                        toast.error('Every raw material is already on this recipe.');
                         return;
                       }
                       setLines((prev) => [...prev, { key: lineKey(), materialId, quantity: '1' }]);
@@ -750,7 +752,7 @@ export function MaterialRecipesSection({
                 <div className="space-y-2">
                   <h3 className="text-xs font-semibold text-text-primary">Recent runs</h3>
                   <div className="border border-border rounded-sm overflow-hidden">
-                    <table className="w-full text-left text-xs">
+                    <table className="data-table w-full text-left text-xs">
                       <thead className="bg-surface-hover text-text-tertiary text-3xs uppercase">
                         <tr>
                           <th className="px-3 py-2 font-medium">When</th>
@@ -764,12 +766,12 @@ export function MaterialRecipesSection({
                       <tbody className="divide-y divide-border">
                         {editingRecipe.runs.map((run) => (
                           <tr key={run.id}>
-                            <td className="px-3 py-2 text-text-secondary">{formatDateTime(run.createdAt)}</td>
-                            <td className="px-3 py-2 text-right tabular-nums">{formatQty(run.batches)}</td>
-                            <td className="px-3 py-2 text-right tabular-nums">{formatCurrency(run.materialCost)}</td>
-                            <td className="px-3 py-2 text-right tabular-nums">{formatCurrency(run.labourCost)}</td>
-                            <td className="px-3 py-2 text-right tabular-nums font-medium">{formatCurrency(run.totalCost)}</td>
-                            <td className="px-3 py-2 text-right tabular-nums font-semibold">
+                            <td data-label="When" className="px-3 py-2 text-text-secondary">{formatDateTime(run.createdAt)}</td>
+                            <td data-label="Batches" className="px-3 py-2 text-right tabular-nums">{formatQty(run.batches)}</td>
+                            <td data-label="Materials" className="px-3 py-2 text-right tabular-nums">{formatCurrency(run.materialCost)}</td>
+                            <td data-label="Labour" className="px-3 py-2 text-right tabular-nums">{formatCurrency(run.labourCost)}</td>
+                            <td data-label="Total" className="px-3 py-2 text-right tabular-nums font-medium">{formatCurrency(run.totalCost)}</td>
+                            <td data-label="Unit cost" className="px-3 py-2 text-right tabular-nums font-semibold">
                               {formatCurrency(run.unitCost)}
                             </td>
                           </tr>
@@ -808,18 +810,18 @@ export function MaterialRecipesSection({
               </div>
             </form>
           </div>
-        </div>
+        </ModalFrame>
       )}
 
       {runRecipe && runPreview && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-lg w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-float flex flex-col">
-            <div className="p-4 border-b border-border flex items-center justify-between shrink-0">
+        <ModalFrame title="Produce from recipe" onClose={closeRun} className="md:max-w-2xl">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3">
               <h2 className="text-sm font-semibold text-text-primary">Produce: {runRecipe.code}</h2>
               <button
                 type="button"
                 onClick={closeRun}
-                className="text-text-tertiary hover:text-text-primary"
+                className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -871,7 +873,7 @@ export function MaterialRecipesSection({
                         (item) => !used.has(item.id) && item.id !== output?.id
                       )?.id;
                       if (!materialId) {
-                        alert('Every raw material is already on this run.');
+                        toast.error('Every raw material is already on this run.');
                         return;
                       }
                       setRunLines((prev) => [...prev, { key: lineKey(), materialId, quantity: '1' }]);
@@ -949,7 +951,7 @@ export function MaterialRecipesSection({
               </div>
             </form>
           </div>
-        </div>
+        </ModalFrame>
       )}
     </>
   );

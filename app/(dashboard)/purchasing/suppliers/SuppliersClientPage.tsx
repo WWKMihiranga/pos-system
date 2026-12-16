@@ -28,6 +28,9 @@ import { Pagination } from '@/components/ui/Pagination';
 import { usePagination } from '@/hooks/use-pagination';
 import { ServerSearchBar } from '@/components/ui/ServerSearchBar';
 
+import { toast } from '@/lib/toast';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
+import { ModalFrame } from '@/components/ui/ModalFrame';
 export interface SupplierItem {
   id: string;
   name: string;
@@ -49,6 +52,7 @@ interface SuppliersClientPageProps {
 }
 
 export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPageProps) {
+  const confirmAction = useConfirm();
   const [suppliers, setSuppliers] = useState<SupplierItem[]>(initialSuppliers);
   const [search, setSearch] = useState('');
   const [isSearching, setIsSearching] = useState(false);
@@ -192,10 +196,10 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
         }
         closeFormModal();
       } else {
-        alert(data.error || `Failed to ${editingSupplier ? 'update' : 'add'} supplier`);
+        toast.error(data.error || `Failed to ${editingSupplier ? 'update' : 'add'} supplier`);
       }
     } catch (err: unknown) {
-      alert(
+      toast.error(
         `Error ${editingSupplier ? 'updating' : 'adding'} supplier: ` +
           (err instanceof Error ? err.message : 'Unknown error')
       );
@@ -205,9 +209,7 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
   };
 
   const handleDeleteSupplier = async (supplier: SupplierItem) => {
-    const confirmed = window.confirm(
-      `Delete supplier "${supplier.name}"? This cannot be undone.`
-    );
+    const confirmed = await confirmAction({ title: `Delete supplier "${supplier.name}"? This cannot be undone.`, tone: 'danger', confirmLabel: 'Delete' });
     if (!confirmed) return;
 
     setIsSubmitting(true);
@@ -219,10 +221,10 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
         setSuppliers((prev) => prev.filter((s) => s.id !== supplier.id));
         showNotification(`Deleted supplier "${supplier.name}"`);
       } else {
-        alert(data.error || 'Failed to delete supplier');
+        toast.error(data.error || 'Failed to delete supplier');
       }
     } catch (err: unknown) {
-      alert(
+      toast.error(
         'Error deleting supplier: ' + (err instanceof Error ? err.message : 'Unknown error')
       );
     } finally {
@@ -243,7 +245,7 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
       />
 
       {toastMessage && (
-        <div className="bg-success-soft border border-success-soft-border text-success text-xs font-semibold px-4 py-3 rounded-sm flex items-center gap-2">
+        <div className="bg-surface border border-border border-l-[3px] border-l-ok text-text-primary text-xs font-semibold px-4 py-3 rounded-md flex items-center gap-2 [&>svg]:text-ok">
           <CheckCircle className="w-4 h-4 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -266,7 +268,7 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
             type="button"
             onClick={() => setViewMode('grid')}
             className={cn(
-              'p-1.5 rounded-xs transition-colors',
+              'inline-flex size-9 items-center justify-center rounded-xs transition-colors',
               viewMode === 'grid'
                 ? 'bg-surface text-text-primary shadow-xs font-medium'
                 : 'text-text-tertiary hover:text-text-secondary'
@@ -280,7 +282,7 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
             type="button"
             onClick={() => setViewMode('list')}
             className={cn(
-              'p-1.5 rounded-xs transition-colors',
+              'inline-flex size-9 items-center justify-center rounded-xs transition-colors',
               viewMode === 'list'
                 ? 'bg-surface text-text-primary shadow-xs font-medium'
                 : 'text-text-tertiary hover:text-text-secondary'
@@ -324,7 +326,7 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
                     <button
                       type="button"
                       onClick={() => openEditModal(sup)}
-                      className="p-1.5 rounded-sm hover:bg-surface-hover text-text-secondary"
+                      className="inline-flex size-9 items-center justify-center rounded-md hover:bg-surface-hover text-text-secondary"
                       title="Edit supplier"
                       disabled={isSubmitting}
                     >
@@ -333,7 +335,7 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
                     <button
                       type="button"
                       onClick={() => handleDeleteSupplier(sup)}
-                      className="p-1.5 rounded-sm hover:bg-surface-hover text-text-secondary hover:text-danger"
+                      className="inline-flex size-9 items-center justify-center rounded-md hover:bg-surface-hover text-text-secondary hover:text-danger"
                       title="Delete supplier"
                       disabled={isSubmitting}
                     >
@@ -409,7 +411,7 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
         ) : (
           <Card className="overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="data-table w-full text-left text-xs">
                 <thead className="bg-surface-hover border-b border-border text-text-tertiary font-medium uppercase tracking-wider text-3xs">
                   <tr>
                     <th className="p-3">Supplier</th>
@@ -425,13 +427,13 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
                 <tbody className="divide-y divide-border">
                   {paginatedSuppliers.map((sup) => (
                     <tr key={sup.id} className="hover:bg-surface-hover/50 transition-colors">
-                      <td className="p-3">
+                      <td data-label="Supplier" className="p-3">
                         <span className="font-semibold text-text-primary block">{sup.name}</span>
                         {sup.contactPerson && (
                           <span className="text-2xs text-text-secondary">Contact: {sup.contactPerson}</span>
                         )}
                       </td>
-                      <td className="p-3 text-text-secondary">
+                      <td data-label="Contact Details" className="p-3 text-text-secondary">
                         <div className="space-y-0.5">
                           {sup.phone && (
                             <div className="flex items-center gap-1.5">
@@ -448,7 +450,7 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
                           {!sup.phone && !sup.email && <span className="text-text-tertiary">—</span>}
                         </div>
                       </td>
-                      <td className="p-3">
+                      <td data-label="Tax / Reg ID" className="p-3">
                         {sup.taxId ? (
                           <Badge variant="neutral" className="font-mono text-2xs">
                             {sup.taxId}
@@ -457,13 +459,13 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
                           <span className="text-text-tertiary">—</span>
                         )}
                       </td>
-                      <td className="p-3 text-right font-medium text-text-primary tabular-nums">
+                      <td data-label="POs Placed" className="p-3 text-right font-medium text-text-primary tabular-nums">
                         {sup.totalOrders}
                       </td>
-                      <td className="p-3 text-right font-semibold text-text-primary tabular-nums">
+                      <td data-label="PO Order Value" className="p-3 text-right font-semibold text-text-primary tabular-nums">
                         {formatCurrency(sup.totalSpend)}
                       </td>
-                      <td className="p-3 text-right">
+                      <td data-label="Amount to Pay" className="p-3 text-right">
                         <span
                           className={`font-semibold tabular-nums ${
                             (sup.balanceToPay ?? 0) > 0.01 ? 'text-danger' : 'text-text-primary'
@@ -472,15 +474,15 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
                           {formatCurrency(sup.balanceToPay ?? 0)}
                         </span>
                       </td>
-                      <td className="p-3 text-right text-text-secondary tabular-nums whitespace-nowrap">
+                      <td data-label="Received / Paid" className="p-3 text-right text-text-secondary tabular-nums whitespace-nowrap">
                         {formatCurrency(sup.totalReceived ?? 0)} / {formatCurrency(sup.totalPaid ?? 0)}
                       </td>
-                      <td className="p-3 text-right">
+                      <td data-label="" data-cell="actions" className="p-3 text-right">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             type="button"
                             onClick={() => openEditModal(sup)}
-                            className="p-1.5 rounded-sm hover:bg-surface-hover text-text-secondary"
+                            className="inline-flex size-9 items-center justify-center rounded-md hover:bg-surface-hover text-text-secondary"
                             title="Edit supplier"
                             disabled={isSubmitting}
                           >
@@ -489,7 +491,7 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
                           <button
                             type="button"
                             onClick={() => handleDeleteSupplier(sup)}
-                            className="p-1.5 rounded-sm hover:bg-surface-hover text-text-secondary hover:text-danger"
+                            className="inline-flex size-9 items-center justify-center rounded-md hover:bg-surface-hover text-text-secondary hover:text-danger"
                             title="Delete supplier"
                             disabled={isSubmitting}
                           >
@@ -533,8 +535,8 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
     )}
 
       {showFormModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <Card className="w-full max-w-lg p-6 space-y-4 rounded-lg shadow-float">
+        <ModalFrame title="Supplier" onClose={closeFormModal} className="md:max-w-lg">
+          <div className="p-4 md:p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-text-primary">
                 {editingSupplier ? 'Edit supplier' : 'Add supplier'}
@@ -542,7 +544,7 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
               <button
                 type="button"
                 onClick={closeFormModal}
-                className="text-text-tertiary hover:text-text-primary"
+                className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -591,8 +593,8 @@ export function SuppliersClientPage({ initialSuppliers }: SuppliersClientPagePro
                 </Button>
               </div>
             </form>
-          </Card>
-        </div>
+          </div>
+        </ModalFrame>
       )}
     </div>
   );

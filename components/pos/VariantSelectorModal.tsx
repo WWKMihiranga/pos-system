@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { X, Check, Package, AlertCircle } from 'lucide-react';
+import { Check, Minus, Package, Plus, AlertCircle } from 'lucide-react';
 import { CartItem } from '@/types';
 import { formatCurrency } from '@/lib/pricing-engine';
 import { variantCatalogPrice, variantWholesalePrice } from '@/lib/variant-catalog-price';
-import { Badge } from '@/components/ui/Badge';
+import { ResponsiveDialog } from '@/components/ui/ResponsiveDialog';
 import { Button } from '@/components/ui/Button';
 import { ProductThumb } from '@/components/ui/ProductThumb';
 import { cn } from '@/lib/utils';
@@ -161,167 +161,164 @@ export function VariantSelectorModal({
     onClose();
   };
 
+  const lineTotal = activeUnitPrice * (parseInt(quantityInput, 10) || quantity || 1);
+  const stepBtn =
+    'flex size-12 items-center justify-center rounded-md border border-border-strong bg-surface text-text-primary transition-colors hover:bg-chrome-50 active:bg-chrome-100 disabled:cursor-not-allowed disabled:opacity-40';
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-      <div className="bg-surface border border-border rounded-lg w-full max-w-xl overflow-hidden shadow-float">
-        {/* Header */}
-        <div className="p-4 border-b border-border flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <ProductThumb
-              categoryName={product.category.name}
-              imageUrl={displayImageUrl}
-              alt={product.name}
-              className="w-12 h-12 rounded-sm shrink-0"
-              iconClassName="w-5 h-5"
-            />
-            <div className="min-w-0">
-              <Badge variant="neutral">
-                {product.brand.name} • {product.category.name}
-              </Badge>
-              <h2 className="text-base font-semibold text-text-primary mt-1.5 truncate">
-                {product.name}
-              </h2>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 rounded-sm hover:bg-surface-hover text-text-tertiary hover:text-text-primary flex items-center justify-center transition-colors shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
-          {inStockVariants.length === 0 && (
-            <div className="p-3.5 rounded-md bg-danger-soft border border-danger/20 text-danger text-xs font-medium flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>All variants of this product are currently out of stock.</span>
-            </div>
-          )}
-
-          {/* Variant Selection Grid */}
-          <div>
-            <label className="text-xs font-medium text-text-secondary block mb-2">
-              Color &amp; size
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              {product.variants.map((v) => {
-                const isOut = v.stockQuantity <= 0;
-                const isSelected = v.id === selectedVariantId && !isOut;
-                const isLow = !isOut && v.stockQuantity < 5;
-                const price =
-                  mode === 'WHOLESALE'
-                    ? variantWholesalePrice(v)
-                    : variantCatalogPrice(v);
-
-                return (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onClick={() => handleSelectVariant(v.id)}
-                    disabled={isOut}
-                    className={cn(
-                      'p-3 rounded-sm border text-left flex flex-col justify-between transition-colors',
-                      isOut
-                        ? 'border-border text-text-tertiary opacity-50 cursor-not-allowed bg-canvas'
-                        : isSelected
-                        ? 'bg-accent-soft border-accent ring-1 ring-accent'
-                        : 'border-border hover:border-text-tertiary bg-surface'
-                    )}
-                  >
-                    <div className="flex items-center justify-between w-full">
-                      <span className="font-medium text-sm text-text-primary">
-                        {v.color} / {v.size}
-                      </span>
-                      {isSelected && <Check className="w-4 h-4 text-accent shrink-0" />}
-                    </div>
-                    <div className="text-2xs text-text-secondary flex items-center justify-between mt-2">
-                      <span className="font-mono">{v.sku}</span>
-                      <span
-                        className={cn(
-                          'font-medium',
-                          isOut ? 'text-danger' : isLow ? 'text-accent' : 'text-success'
-                        )}
-                      >
-                        {isOut ? 'Out of stock' : `${v.stockQuantity} in stock`}
-                      </span>
-                    </div>
-                    <div className="mt-2 text-sm font-semibold text-text-primary tabular-nums">
-                      {formatCurrency(price)}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Quantity Selector */}
-          {activeVariant && (
-            <div className="bg-canvas p-3.5 rounded-md border border-border space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-medium text-text-secondary block">Quantity</span>
-                  <span className="text-2xs text-text-tertiary">
-                    Available: {maxStock} in stock
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleDecrement}
-                    disabled={quantity <= 1}
-                    className="w-8 h-8 rounded-sm border border-border hover:bg-surface-hover text-text-primary font-medium flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    −
-                  </button>
-                  <input
-                    type="number"
-                    min={1}
-                    max={maxStock}
-                    value={quantityInput}
-                    onChange={handleQuantityInputChange}
-                    onBlur={handleQuantityInputBlur}
-                    className="w-16 text-center font-semibold text-sm bg-surface border border-border text-text-primary rounded-sm py-1.5 outline-none focus:border-accent tabular-nums"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleIncrement}
-                    disabled={quantity >= maxStock}
-                    className="w-8 h-8 rounded-sm border border-border hover:bg-surface-hover text-text-primary font-medium flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              {/* Price Calculation Summary */}
-              <div className="pt-2.5 border-t border-border flex items-center justify-between text-xs">
-                <span className="text-text-secondary">Line total</span>
-                <span className="text-base font-semibold text-text-primary tabular-nums">
-                  {formatCurrency(activeUnitPrice * (parseInt(quantityInput, 10) || quantity || 1))}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="p-4 border-t border-border flex items-center justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>
+    <ResponsiveDialog
+      open
+      onOpenChange={(next) => !next && onClose()}
+      size="md"
+      title={product.name}
+      description={`${product.brand.name} • ${product.category.name}`}
+      leading={
+        <ProductThumb
+          categoryName={product.category.name}
+          imageUrl={displayImageUrl}
+          alt={product.name}
+          className="size-14 shrink-0 overflow-hidden rounded-md"
+          iconClassName="size-6"
+        />
+      }
+      footer={
+        <>
+          <Button type="button" variant="ghost" onClick={onClose} className="max-md:hidden">
             Cancel
           </Button>
           <Button
             type="button"
+            size="lg"
             onClick={handleConfirm}
             disabled={!activeVariant || activeVariant.stockQuantity <= 0}
+            className="md:min-w-56"
           >
-            <Package className="w-4 h-4" />
-            Add to cart
+            <Package aria-hidden className="size-5 text-chrome-300" />
+            <span>Add to cart</span>
+            {activeVariant && (
+              <span className="ml-1 border-l border-white/25 pl-2.5 tabular-nums">{formatCurrency(lineTotal)}</span>
+            )}
           </Button>
-        </div>
+        </>
+      }
+    >
+      <div className="space-y-5">
+        {inStockVariants.length === 0 && (
+          <div
+            role="alert"
+            className="flex items-center gap-2.5 rounded-md border border-danger-soft-border bg-danger-soft p-3.5 text-sm font-medium text-danger"
+          >
+            <AlertCircle aria-hidden className="size-4.5 shrink-0" />
+            <span>All variants of this product are currently out of stock.</span>
+          </div>
+        )}
+
+        {/* Variant choice */}
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium text-text-secondary">Color &amp; size</legend>
+          <div className="grid grid-cols-2 gap-2.5">
+            {product.variants.map((v) => {
+              const isOut = v.stockQuantity <= 0;
+              const isSelected = v.id === selectedVariantId && !isOut;
+              const isLow = !isOut && v.stockQuantity < 5;
+              const price = mode === 'WHOLESALE' ? variantWholesalePrice(v) : variantCatalogPrice(v);
+
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => handleSelectVariant(v.id)}
+                  disabled={isOut}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    'relative flex min-h-24 flex-col justify-between rounded-lg border p-3 text-left transition-[border-color,box-shadow,background-color] duration-150',
+                    isOut
+                      ? 'cursor-not-allowed border-dashed border-border bg-canvas text-text-tertiary'
+                      : isSelected
+                      ? 'border-ink bg-surface ring-2 ring-ink'
+                      : 'border-border bg-surface hover:border-chrome-400 active:bg-chrome-50'
+                  )}
+                >
+                  <span className="flex w-full items-start justify-between gap-2">
+                    <span
+                      className={cn(
+                        'text-[0.9375rem] leading-snug font-semibold',
+                        isOut ? 'text-text-tertiary line-through decoration-1' : 'text-text-primary'
+                      )}
+                    >
+                      {v.color} / {v.size}
+                    </span>
+                    {isSelected && (
+                      <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-ink">
+                        <Check aria-hidden className="size-3.5 text-white" strokeWidth={3} />
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-2 block text-[0.9375rem] font-bold tabular-nums text-ink">
+                    {formatCurrency(price)}
+                  </span>
+                  <span className="mt-1 flex items-center justify-between gap-2">
+                    <span
+                      className={cn(
+                        'flex items-center gap-1.5 text-xs font-semibold',
+                        isOut ? 'text-danger' : 'text-text-secondary'
+                      )}
+                    >
+                      <span
+                        aria-hidden
+                        className={cn('size-1.5 rounded-full', isOut ? 'bg-danger' : isLow ? 'bg-warn-dot' : 'bg-ok')}
+                      />
+                      {isOut ? 'Out of stock' : `${v.stockQuantity} in stock`}
+                    </span>
+                  </span>
+                  <span className="mt-1 truncate font-mono text-3xs text-text-tertiary">{v.sku}</span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        {/* Quantity */}
+        {activeVariant && (
+          <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-chrome-50 p-3.5">
+            <div>
+              <span className="block text-sm font-medium text-text-primary">Quantity</span>
+              <span className="text-xs text-text-secondary">Available: {maxStock} in stock</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleDecrement}
+                disabled={quantity <= 1}
+                aria-label="Decrease quantity"
+                className={stepBtn}
+              >
+                <Minus aria-hidden className="size-5" />
+              </button>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={maxStock}
+                value={quantityInput}
+                onChange={handleQuantityInputChange}
+                onBlur={handleQuantityInputBlur}
+                aria-label="Quantity"
+                className="h-12 w-16 rounded-md border border-border-strong bg-surface text-center text-lg font-bold tabular-nums text-text-primary outline-none focus:border-ink focus:ring-3 focus:ring-ink/10"
+              />
+              <button
+                type="button"
+                onClick={handleIncrement}
+                disabled={quantity >= maxStock}
+                aria-label="Increase quantity"
+                className={stepBtn}
+              >
+                <Plus aria-hidden className="size-5" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
-    </div>
+    </ResponsiveDialog>
   );
 }

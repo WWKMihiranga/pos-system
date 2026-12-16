@@ -16,6 +16,9 @@ export const toast = {
   success: (message: string, description?: string) => sonnerToast.success(message, { description }),
   error: (message: string, description?: string) =>
     sonnerToast.error(message, { description, duration: 7000 }),
+  /** Till errors that stop a sale: stays until the cashier closes it (like the old alert). */
+  blocking: (message: string, description?: string) =>
+    sonnerToast.error(message, { description, duration: Infinity, closeButton: true }),
   warning: (message: string, description?: string) =>
     sonnerToast.warning(message, { description, duration: 6000 }),
   info: (message: string, description?: string) => sonnerToast.info(message, { description }),

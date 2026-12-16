@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { X, Building2, PlusCircle, Save } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { ModalPortal } from '@/components/ui/ModalPortal';
+import { ModalFrame } from '@/components/ui/ModalFrame';
 
 export interface WholesaleDealerRecord {
   id: string;
@@ -128,15 +128,12 @@ export function DealerAccountModal({
   };
 
   return (
-    <ModalPortal open>
-      <div className="fixed inset-0 z-[100] flex min-h-[100dvh] w-screen items-center justify-center p-4">
-        <button
-          type="button"
-          aria-label="Close"
-          className="absolute inset-0 bg-black/40"
-          onClick={onClose}
-        />
-        <div className="relative z-10 bg-surface border border-border rounded-lg w-full max-w-lg overflow-hidden shadow-float max-h-[90vh] flex flex-col">
+    <ModalFrame
+      title={isEdit ? 'Edit wholesale dealer' : 'Add wholesale dealer account'}
+      onClose={onClose}
+      className="md:max-w-lg"
+    >
+        <div className="flex min-h-0 flex-col">
           <div className="p-4 border-b border-border flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
               <Building2 className="w-5 h-5 text-accent" />
@@ -170,7 +167,7 @@ export function DealerAccountModal({
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
                 placeholder="e.g. Apex Motors (Pvt) Ltd"
-                className="w-full bg-canvas border border-border text-sm text-text-primary px-3 py-2 rounded-sm outline-none focus:border-accent"
+                className="w-full rounded-md border border-border-strong bg-surface px-3 py-2.5 text-sm text-text-primary outline-none focus:border-ink focus:ring-3 focus:ring-ink/10"
               />
             </div>
 
@@ -183,7 +180,7 @@ export function DealerAccountModal({
                   type="text"
                   value={contactPerson}
                   onChange={(e) => setContactPerson(e.target.value)}
-                  className="w-full bg-canvas border border-border text-xs text-text-primary px-3 py-2 rounded-sm outline-none focus:border-accent"
+                  className="w-full rounded-md border border-border-strong bg-surface px-3 py-2.5 text-sm text-text-primary outline-none focus:border-ink focus:ring-3 focus:ring-ink/10"
                 />
               </div>
               <div>
@@ -192,7 +189,7 @@ export function DealerAccountModal({
                   type="text"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full bg-canvas border border-border text-xs text-text-primary px-3 py-2 rounded-sm outline-none focus:border-accent"
+                  className="w-full rounded-md border border-border-strong bg-surface px-3 py-2.5 text-sm text-text-primary outline-none focus:border-ink focus:ring-3 focus:ring-ink/10"
                 />
               </div>
             </div>
@@ -204,7 +201,7 @@ export function DealerAccountModal({
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-canvas border border-border text-xs text-text-primary px-3 py-2 rounded-sm outline-none focus:border-accent"
+                  className="w-full rounded-md border border-border-strong bg-surface px-3 py-2.5 text-sm text-text-primary outline-none focus:border-ink focus:ring-3 focus:ring-ink/10"
                 />
               </div>
               <div>
@@ -213,7 +210,7 @@ export function DealerAccountModal({
                   type="text"
                   value={taxId}
                   onChange={(e) => setTaxId(e.target.value)}
-                  className="w-full bg-canvas border border-border text-xs text-text-primary px-3 py-2 rounded-sm outline-none focus:border-accent"
+                  className="w-full rounded-md border border-border-strong bg-surface px-3 py-2.5 text-sm text-text-primary outline-none focus:border-ink focus:ring-3 focus:ring-ink/10"
                 />
               </div>
             </div>
@@ -224,7 +221,7 @@ export function DealerAccountModal({
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className="w-full bg-canvas border border-border text-xs text-text-primary px-3 py-2 rounded-sm outline-none focus:border-accent"
+                className="w-full rounded-md border border-border-strong bg-surface px-3 py-2.5 text-sm text-text-primary outline-none focus:border-ink focus:ring-3 focus:ring-ink/10"
               />
             </div>
 
@@ -267,7 +264,7 @@ export function DealerAccountModal({
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full bg-canvas border border-border text-xs text-text-primary px-3 py-2 rounded-sm outline-none focus:border-accent"
+                className="w-full rounded-md border border-border-strong bg-surface px-3 py-2.5 text-sm text-text-primary outline-none focus:border-ink focus:ring-3 focus:ring-ink/10"
               />
             </div>
 
@@ -282,7 +279,6 @@ export function DealerAccountModal({
             </div>
           </form>
         </div>
-      </div>
-    </ModalPortal>
+    </ModalFrame>
   );
 }

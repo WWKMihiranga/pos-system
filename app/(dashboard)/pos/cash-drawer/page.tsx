@@ -81,10 +81,10 @@ function TrayCard({
           <div
             className={`p-2 rounded ${
               isMain
-                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                ? 'border border-central-border bg-surface text-central'
                 : isRetail
-                ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
-                : 'bg-purple-500/10 text-purple-600 dark:text-purple-400'
+                ? 'border border-retail-border bg-surface text-retail'
+                : 'border border-wholesale-border bg-surface text-wholesale'
             }`}
           >
             <Icon className="w-5 h-5" />
@@ -99,19 +99,19 @@ function TrayCard({
         <button
           type="button"
           onClick={onManage}
-          className="text-xs font-semibold px-3 py-1.5 rounded bg-accent text-white hover:bg-accent/90 transition-colors flex items-center gap-1"
+          className="flex h-10 items-center gap-2 rounded-md bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-chrome-800 pointer-coarse:h-11"
         >
-          <Wallet className="w-3.5 h-3.5" /> {isMain ? 'Manage' : 'Manage Tray'}
+          <Wallet className="w-4 h-4 text-chrome-300" /> {isMain ? 'Manage' : 'Manage Tray'}
         </button>
       </div>
 
       <div
         className={`p-3 rounded text-center border ${
           isMain
-            ? 'bg-emerald-500/5 border-emerald-500/20'
+            ? 'border-central-border bg-central-soft/40'
             : isRetail
-            ? 'bg-blue-500/5 border-blue-500/20'
-            : 'bg-purple-500/5 border-purple-500/20'
+            ? 'border-retail-border bg-retail-soft/40'
+            : 'border-wholesale-border bg-wholesale-soft/40'
         }`}
       >
         <span className="text-xs text-text-secondary block font-medium">
@@ -123,10 +123,10 @@ function TrayCard({
           <span
             className={`text-2xl font-bold tabular-nums ${
               isMain
-                ? 'text-emerald-700 dark:text-emerald-400'
+                ? 'text-ink'
                 : isRetail
-                ? 'text-blue-600 dark:text-blue-400'
-                : 'text-purple-600 dark:text-purple-400'
+                ? 'text-ink'
+                : 'text-ink'
             }`}
           >
             {formatCurrency(total)}
@@ -272,7 +272,7 @@ export default function CashDrawerLogsPage() {
         );
       case 'MANUAL_ADD':
         return (
-          <Badge variant="neutral" className="flex items-center gap-1 font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20">
+          <Badge variant="neutral" className="flex items-center gap-1 font-semibold border-retail-border">
             <PlusCircle className="w-3 h-3" /> Cash Added
           </Badge>
         );
@@ -476,7 +476,7 @@ export default function CashDrawerLogsPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
+          <table className="data-table w-full text-xs text-left border-collapse">
             <thead className="bg-surface-hover border-b border-border text-text-tertiary font-semibold uppercase tracking-wider text-3xs">
               <tr>
                 <th className="p-3">Log ID</th>
@@ -525,8 +525,8 @@ export default function CashDrawerLogsPage() {
                     log.type === 'TRANSFER_IN';
                   return (
                     <tr key={log.id} className="hover:bg-surface-hover transition-colors">
-                      <td className="p-3 font-mono font-semibold text-text-primary">{log.id}</td>
-                      <td className="p-3 text-text-secondary whitespace-nowrap">
+                      <td data-label="Log ID" className="p-3 font-mono font-semibold text-text-primary">{log.id}</td>
+                      <td data-label="Date & Time" className="p-3 text-text-secondary whitespace-nowrap">
                         {new Date(log.timestamp).toLocaleString('en-US', {
                           month: 'short',
                           day: '2-digit',
@@ -536,16 +536,16 @@ export default function CashDrawerLogsPage() {
                           second: '2-digit',
                         })}
                       </td>
-                      <td className="p-3 whitespace-nowrap">{getLogTypeBadge(log.type)}</td>
+                      <td data-label="Event Type" className="p-3 whitespace-nowrap">{getLogTypeBadge(log.type)}</td>
                       {viewScope === 'ALL' && (
-                        <td className="p-3">
+                        <td data-label="Cash Tray" className="p-3">
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded-2xs text-3xs font-mono font-bold ${
                               log.terminal === 'MAIN'
-                                ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20'
+                                ? 'bg-surface text-central border border-central-border'
                                 : log.terminal === 'RETAIL'
-                                ? 'bg-blue-500/10 text-blue-600 border border-blue-500/20'
-                                : 'bg-purple-500/10 text-purple-600 border border-purple-500/20'
+                                ? 'bg-surface text-retail border border-retail-border'
+                                : 'bg-surface text-wholesale border border-wholesale-border'
                             }`}
                           >
                             {log.terminal === 'MAIN'
@@ -556,7 +556,7 @@ export default function CashDrawerLogsPage() {
                           </span>
                         </td>
                       )}
-                      <td
+                      <td data-label="Amount"
                         className={`p-3 text-right font-semibold tabular-nums whitespace-nowrap ${
                           log.type === 'CASH_DROP'
                             ? 'text-danger'
@@ -568,10 +568,10 @@ export default function CashDrawerLogsPage() {
                         {log.type === 'CASH_DROP' || log.type === 'TRANSFER_OUT' ? '-' : isPositive ? '+' : ''}
                         {formatCurrency(log.amount)}
                       </td>
-                      <td className="p-3 text-right font-bold text-text-primary tabular-nums whitespace-nowrap">
+                      <td data-label="Tray Balance After" className="p-3 text-right font-bold text-text-primary tabular-nums whitespace-nowrap">
                         {formatCurrency(log.balanceAfter)}
                       </td>
-                      <td className="p-3 text-text-secondary max-w-xs truncate">{log.note || '—'}</td>
+                      <td data-label="Notes & Details" className="p-3 text-text-secondary max-w-xs truncate">{log.note || '—'}</td>
                     </tr>
                   );
                 })

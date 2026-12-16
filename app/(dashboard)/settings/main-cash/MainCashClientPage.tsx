@@ -185,7 +185,7 @@ export function MainCashClientPage() {
         <div className="space-y-4">
           <Card className="p-5">
             <p className="text-xs text-text-secondary mb-1">Main Cash (physical cash)</p>
-            <p className="text-3xl font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+            <p className="text-3xl font-bold tabular-nums text-text-primary">
               {formatCurrency(cashBalance)}
             </p>
             <p className="text-2xs text-text-tertiary mt-1">
@@ -294,9 +294,9 @@ export function MainCashClientPage() {
               type="button"
               onClick={() => setHistoryFilter('transfers')}
               className={cn(
-                'px-2.5 py-1 rounded-sm text-xs font-medium border',
+                'h-9 px-3 rounded-md text-xs font-medium border',
                 historyFilter === 'transfers'
-                  ? 'bg-accent-soft border-accent-soft-border text-accent'
+                  ? 'bg-ink border-ink text-white'
                   : 'border-border text-text-secondary'
               )}
             >
@@ -306,9 +306,9 @@ export function MainCashClientPage() {
               type="button"
               onClick={() => setHistoryFilter('main')}
               className={cn(
-                'px-2.5 py-1 rounded-sm text-xs font-medium border',
+                'h-9 px-3 rounded-md text-xs font-medium border',
                 historyFilter === 'main'
-                  ? 'bg-accent-soft border-accent-soft-border text-accent'
+                  ? 'bg-ink border-ink text-white'
                   : 'border-border text-text-secondary'
               )}
             >

@@ -55,6 +55,22 @@ An icon must **never** share a colour family with the background it sits on.
 - **POS screens** keep the sidebar hidden at every size; the header's menu button opens the sheet.
 - Page changes use a short React View Transition (fade out, rise in); the loader is a thin brand-red bar at the top.
 
+## POS tills (Phase 3)
+
+- Shared pieces live in `components/pos/PosParts.tsx`: `PosSearchField`, `CategoryChips`, `ProductTile`, `ProductGrid`, `QtyStepper`, `CartSurface` (column ≥1024 px; bottom sheet on phones; slide-over on tablets) and `CartBar`. They hold no sale state.
+- **Never move `ThermalReceipt` / `A4Invoice` inside a Radix/vaul dialog** — print uses absolute positioning and a transformed parent shifts it. The sale-complete screen keeps its own fixed overlay for this reason.
+- Till errors use `toast.blocking()` (stays until closed), with the original message text.
+
+## Operations screens (Phase 4)
+
+- **Tables on phones:** add `data-table` to the `<table>` and `data-label="Column"` to each `<td>`. Below 768 px each row becomes a card: first cell is the title, the rest form a 2-column grid with the label above the value.
+  - `data-cell="actions"`: full-width button row at the bottom of the card (use `data-label=""`).
+  - `data-cell="wide"`: full-width value. `data-cell="title"`: card title when it isn't the first cell. `data-cell="hide-mobile"`: hidden on cards (e.g. tiny thumbnails).
+- **Modals:** wrap forms in `ModalFrame` (`components/ui/ModalFrame.tsx`): bottom sheet on phones, centred from `md`, outside clicks don't close it (forms keep their data), Esc and the close button do. Keep the header `sticky top-0` with a `size-10` close button.
+- **Printing modals are the exception:** anything containing a `#printable-*` element keeps its own fixed overlay (see POS section).
+- **Feedback:** `toast.error()` / `toast.success()` instead of `alert()`; `await confirmAction({ title, tone: 'danger', confirmLabel })` from `useConfirm()` instead of `confirm()`. Keep the original wording.
+- **Channels:** Central / Retail / Wholesale use `ChannelTag`, `StatCard tone="central|retail|wholesale"` or `INVENTORY_LAYERS[...]` classes. Never `success`/`accent` for a channel.
+
 ## Motion
 
 - CSS transitions of 150–220 ms on `transform` and `opacity` only. `animate-fadeIn` and `animate-pop` are available.

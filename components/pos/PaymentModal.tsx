@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState, useRef, useEffect } from 'react';
-import { X, Banknote, Printer, CheckCircle, FileCheck, Loader2 } from 'lucide-react';
+import { Banknote, Printer, CheckCircle, FileCheck, Loader2, Check } from 'lucide-react';
 import { PaymentMethod, SalePaymentLine } from '@/types';
 import { formatCurrency } from '@/lib/pricing-engine';
 import {
@@ -11,6 +11,7 @@ import {
   sumPaymentLines,
 } from '@/lib/sale-payment-lines';
 import { Button } from '@/components/ui/Button';
+import { ResponsiveDialog } from '@/components/ui/ResponsiveDialog';
 import { cn } from '@/lib/utils';
 import { ChequeBankNameFields } from '@/components/cheques/ChequeBankNameFields';
 import { resolveChequeBankName } from '@/lib/cheque-banks';
@@ -202,282 +203,337 @@ export function PaymentModal({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-      <div className="bg-surface border border-border rounded-lg w-full max-w-xl overflow-hidden shadow-float relative">
-        {/* Loading overlay with spinner while completing sale / generating invoice */}
-        {isProcessing && (
-          <div className="absolute inset-0 bg-surface/85 backdrop-blur-[2px] z-30 flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-200">
-            <div className="w-12 h-12 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center text-accent mb-3 shadow-sm">
-              <Loader2 className="w-6 h-6 animate-spin" />
-            </div>
-            <h3 className="text-sm font-semibold text-text-primary">
-              {mode === 'WHOLESALE' ? 'Generating wholesale invoice…' : 'Completing retail sale…'}
-            </h3>
-            <p className="text-xs text-text-secondary mt-1 max-w-xs">
-              Recording transaction and preparing invoice preview. Please wait…
-            </p>
-          </div>
-        )}
+  const amountInput =
+    'w-full rounded-md border border-border-strong bg-surface text-text-primary outline-none tabular-nums transition-[border-color,box-shadow] focus:border-ink focus:ring-3 focus:ring-ink/10';
+  const textInput =
+    'h-11 w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-text-primary outline-none focus:border-ink focus:ring-3 focus:ring-ink/10';
 
-        <div className="p-4 border-b border-border flex items-center justify-between">
-          <h2 className="text-base font-semibold text-text-primary">
-            Complete {mode === 'RETAIL' ? 'retail sale' : 'wholesale invoice'}
-          </h2>
-          <button
-            onClick={onClose}
+  return (
+    <ResponsiveDialog
+      open
+      onOpenChange={(next) => !next && onClose()}
+      dismissible={!isProcessing}
+      size="md"
+      title={`Complete ${mode === 'RETAIL' ? 'retail sale' : 'wholesale invoice'}`}
+      bodyClassName="relative"
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="ghost"
             disabled={isProcessing}
-            className="w-8 h-8 rounded-sm hover:bg-surface-hover text-text-tertiary hover:text-text-primary flex items-center justify-center transition-colors shrink-0 disabled:opacity-40 disabled:pointer-events-none"
+            onClick={() => window.print()}
+            className="md:mr-auto max-md:hidden"
           >
-            <X className="w-4 h-4" />
-          </button>
+            <Printer aria-hidden className="size-4.5 text-chrome-500" />
+            Print
+          </Button>
+          <Button variant="secondary" onClick={onClose} disabled={isProcessing} className="max-md:hidden">
+            Cancel
+          </Button>
+          <Button size="lg" onClick={handleConfirm} disabled={isProcessing || !canConfirm} className="md:min-w-48">
+            {isProcessing ? (
+              <>
+                <Loader2 aria-hidden className="size-5 shrink-0 animate-spin text-chrome-300" />
+                <span>{mode === 'WHOLESALE' ? 'Generating invoice…' : 'Completing sale…'}</span>
+              </>
+            ) : (
+              <>
+                <CheckCircle aria-hidden className="size-5 shrink-0 text-chrome-300" />
+                <span>Complete sale</span>
+              </>
+            )}
+          </Button>
+        </>
+      }
+    >
+      {/* Saving overlay: blocks double-submits while the sale is recorded. */}
+      {isProcessing && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="absolute inset-0 z-30 flex animate-in flex-col items-center justify-center bg-surface/90 p-6 text-center backdrop-blur-[2px] fade-in duration-200"
+        >
+          <Loader2 aria-hidden className="mb-3 size-8 animate-spin text-ink" />
+          <h3 className="text-base font-semibold text-text-primary">
+            {mode === 'WHOLESALE' ? 'Generating wholesale invoice…' : 'Completing retail sale…'}
+          </h3>
+          <p className="mt-1 max-w-xs text-sm text-text-secondary">
+            Recording transaction and preparing invoice preview. Please wait…
+          </p>
+        </div>
+      )}
+
+      <div className="space-y-5">
+        {/* Amount to collect */}
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 rounded-lg bg-ink px-4 py-3.5 text-white">
+          <div>
+            <span className="block text-xs font-medium text-chrome-300">Total payable</span>
+            <span className="font-display text-3xl font-bold tracking-wide whitespace-nowrap tabular-nums">
+              {formatCurrency(grandTotal)}
+            </span>
+          </div>
+          {mode === 'WHOLESALE' && customerName && (
+            <div className="min-w-0 sm:text-right">
+              <span className="block text-2xs text-chrome-300">Customer</span>
+              <span className="block truncate text-sm font-semibold">{customerName}</span>
+            </div>
+          )}
         </div>
 
-        <div className="p-5 space-y-5 max-h-[75vh] overflow-y-auto">
-          <div className="bg-accent-soft p-4 rounded-md border border-accent-soft-border flex items-center justify-between">
-            <div>
-              <span className="text-xs font-medium text-text-secondary block">Total payable</span>
-              <span className="text-2xl font-semibold text-accent tabular-nums">
-                {formatCurrency(grandTotal)}
-              </span>
-            </div>
-            {mode === 'WHOLESALE' && customerName && (
-              <div className="text-right">
-                <span className="text-2xs text-text-secondary block">Customer</span>
-                <span className="text-sm font-medium text-text-primary">{customerName}</span>
-              </div>
-            )}
-          </div>
-
-          {mode === 'RETAIL' ? (
-            <>
-              <div className="space-y-2.5">
-                <label className="text-xs font-medium text-text-secondary block">Cash received</label>
+        {mode === 'RETAIL' ? (
+          <>
+            <div className="space-y-3">
+              <label htmlFor="pay-cash-received" className="block text-sm font-medium text-text-secondary">
+                Cash received
+              </label>
+              <div className="relative">
+                <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-lg font-semibold text-text-tertiary">
+                  Rs.
+                </span>
                 <input
+                  id="pay-cash-received"
                   type="number"
+                  inputMode="decimal"
                   value={paidAmount}
                   onChange={(e) => setPaidAmount(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-canvas border border-border text-xl font-semibold text-text-primary px-3.5 py-2.5 rounded-md outline-none focus:border-accent tabular-nums"
+                  onFocus={(e) => e.currentTarget.select()}
+                  className={cn(amountInput, 'h-16 pr-4 pl-14 text-3xl font-bold')}
                 />
-                <div className="flex flex-wrap gap-1.5">
-                  {Array.from(new Set(quickCashPresets)).map((preset, idx) => (
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {Array.from(new Set(quickCashPresets)).map((preset, idx) => {
+                  const active = paidAmount === preset;
+                  return (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setPaidAmount(preset)}
-                      className="px-2.5 py-1.5 rounded-sm bg-surface-hover hover:bg-accent-soft hover:text-accent border border-border text-text-secondary text-xs font-medium tabular-nums transition-colors"
+                      aria-pressed={active}
+                      className={cn(
+                        'flex h-12 flex-col items-center justify-center rounded-md border px-2 text-sm leading-tight font-semibold tabular-nums transition-colors',
+                        active
+                          ? 'border-ink bg-chrome-100 text-ink ring-1 ring-ink'
+                          : 'border-border bg-surface text-text-primary hover:border-chrome-400 active:bg-chrome-100'
+                      )}
                     >
+                      {idx === 0 ? <span className="text-3xs font-medium tracking-wide text-text-secondary uppercase">Exact</span> : null}
                       {formatCurrency(preset)}
                     </button>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
+            </div>
 
-              <div className="grid grid-cols-2 gap-3 p-3.5 rounded-md bg-canvas border border-border">
-                <div>
-                  <span className="text-2xs text-text-secondary block">Change due</span>
-                  <span className="text-lg font-semibold text-text-primary tabular-nums">
-                    {formatCurrency(changeDue)}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-2xs text-text-secondary block">Balance due</span>
-                  <span
-                    className={cn(
-                      'text-lg font-semibold tabular-nums',
-                      balanceDue > 0 ? 'text-danger' : 'text-text-primary'
-                    )}
-                  >
-                    {formatCurrency(balanceDue)}
-                  </span>
-                </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-lg border border-border bg-surface p-3.5">
+                <span className="block text-xs text-text-secondary">Change due</span>
+                <span
+                  className={cn(
+                    'font-display text-2xl font-bold tracking-wide tabular-nums',
+                    changeDue > 0 ? 'text-ok' : 'text-text-primary'
+                  )}
+                >
+                  {formatCurrency(changeDue)}
+                </span>
               </div>
-            </>
-          ) : (
-            <>
-              <div>
-                <label className="text-xs font-medium text-text-secondary block mb-1">
-                  Payment methods
-                </label>
-                <p className="text-2xs text-text-tertiary mb-3 leading-relaxed">
-                  Tick each method the customer uses on this invoice. Only selected methods show an
-                  amount field.
-                </p>
-                <div className="space-y-2">
-                  {WHOLESALE_PAYMENT_METHODS.map((method) => {
-                    const meta = WHOLESALE_METHOD_META[method];
-                    const Icon = meta.icon;
-                    const enabled = enabledWholesaleMethods[method];
-                    const allocatedElsewhere = WHOLESALE_PAYMENT_METHODS.filter(
-                      (m) => m !== method && enabledWholesaleMethods[m]
-                    ).reduce((sum, m) => sum + Math.max(0, wholesaleAmounts[m] || 0), 0);
-                    const remaining = Math.max(0, grandTotal - allocatedElsewhere);
-                    return (
-                      <div
-                        key={method}
-                        className={cn(
-                          'rounded-sm border bg-canvas overflow-hidden',
-                          enabled ? 'border-accent/40' : 'border-border'
-                        )}
-                      >
-                        <label className="flex items-center gap-2.5 p-2.5 cursor-pointer hover:bg-surface-hover/50">
-                          <input
-                            type="checkbox"
-                            checked={enabled}
-                            onChange={(e) => toggleWholesaleMethod(method, e.target.checked)}
-                            className="rounded border-border"
-                          />
-                          <Icon className="w-4 h-4 text-text-tertiary shrink-0" />
-                          <span className="text-xs font-medium text-text-primary">{meta.label}</span>
-                        </label>
-                        {enabled && (
-                          <div className="px-2.5 pb-2.5 pt-0 space-y-2.5 border-t border-border/60">
-                            <div className="flex items-center gap-2 pt-2">
-                              <label className="text-2xs text-text-secondary shrink-0 w-14">Amount</label>
-                              <input
-                                type="number"
-                                min={0}
-                                step="0.01"
-                                value={wholesaleAmounts[method] || ''}
-                                onChange={(e) =>
-                                  setWholesaleMethodAmount(method, parseFloat(e.target.value) || 0)
-                                }
-                                placeholder="0"
-                                className="flex-1 min-w-0 bg-surface border border-border text-sm font-semibold text-text-primary px-2.5 py-1.5 rounded-sm outline-none focus:border-accent tabular-nums"
-                              />
-                              {remaining > 0 && (
-                                <button
-                                  type="button"
-                                  onClick={() => fillRemainingOnMethod(method)}
-                                  className="text-2xs font-semibold text-accent hover:underline shrink-0 whitespace-nowrap"
-                                >
-                                  +{formatCurrency(remaining)}
-                                </button>
-                              )}
-                            </div>
-                            {method === 'CHEQUE' && (
-                              <div className="space-y-2.5 p-2.5 rounded-sm bg-surface border border-border">
-                                <p className="text-2xs font-medium text-text-secondary">
-                                  Cheque details (required when amount &gt; 0)
-                                </p>
-                                <div className="space-y-1.5">
-                                  <label className="text-2xs text-text-secondary block">
-                                    Cheque number <span className="text-danger">*</span>
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={chequeNumber}
-                                    onChange={(e) => setChequeNumber(e.target.value)}
-                                    placeholder="e.g. 102458"
-                                    className="w-full bg-canvas border border-border text-sm text-text-primary px-3 py-2 rounded-sm outline-none focus:border-accent font-mono"
-                                  />
-                                </div>
-                                <div className="space-y-1.5">
-                                  <label className="text-2xs text-text-secondary block">
-                                    Cheque date <span className="text-danger">*</span>
-                                  </label>
-                                  <input
-                                    type="date"
-                                    value={chequeDate}
-                                    onChange={(e) => setChequeDate(e.target.value)}
-                                    className="w-full bg-canvas border border-border text-sm text-text-primary px-3 py-2 rounded-sm outline-none focus:border-accent"
-                                  />
-                                  <p className="text-2xs text-text-tertiary">
-                                    Use a future date for post-dated cheques.
-                                  </p>
-                                </div>
-                                <ChequeBankNameFields
-                                  bankSelect={chequeBankSelect}
-                                  customBankName={chequeBankCustom}
-                                  branchName={chequeBranchName}
-                                  onBankSelectChange={setChequeBankSelect}
-                                  onCustomBankNameChange={setChequeBankCustom}
-                                  onBranchNameChange={setChequeBranchName}
+              <div
+                className={cn(
+                  'rounded-lg border p-3.5',
+                  balanceDue > 0 ? 'border-danger-soft-border bg-danger-soft' : 'border-border bg-surface'
+                )}
+              >
+                <span className="block text-xs text-text-secondary">Balance due</span>
+                <span
+                  className={cn(
+                    'font-display text-2xl font-bold tracking-wide tabular-nums',
+                    balanceDue > 0 ? 'text-danger' : 'text-text-primary'
+                  )}
+                >
+                  {formatCurrency(balanceDue)}
+                </span>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <div>
+              <span className="mb-1 block text-sm font-medium text-text-secondary">Payment methods</span>
+              <p className="mb-3 text-xs leading-relaxed text-text-tertiary">
+                Tick each method the customer uses on this invoice. Only selected methods show an amount
+                field.
+              </p>
+              <div className="space-y-2.5">
+                {WHOLESALE_PAYMENT_METHODS.map((method) => {
+                  const meta = WHOLESALE_METHOD_META[method];
+                  const Icon = meta.icon;
+                  const enabled = enabledWholesaleMethods[method];
+                  const allocatedElsewhere = WHOLESALE_PAYMENT_METHODS.filter(
+                    (m) => m !== method && enabledWholesaleMethods[m]
+                  ).reduce((sum, m) => sum + Math.max(0, wholesaleAmounts[m] || 0), 0);
+                  const remaining = Math.max(0, grandTotal - allocatedElsewhere);
+                  return (
+                    <div
+                      key={method}
+                      className={cn(
+                        'overflow-hidden rounded-lg border bg-surface transition-colors',
+                        enabled ? 'border-ink' : 'border-border'
+                      )}
+                    >
+                      <label className="flex min-h-13 cursor-pointer items-center gap-3 px-3.5 py-2 hover:bg-chrome-50">
+                        <input
+                          type="checkbox"
+                          checked={enabled}
+                          onChange={(e) => toggleWholesaleMethod(method, e.target.checked)}
+                          className="peer sr-only"
+                        />
+                        <span
+                          aria-hidden
+                          className={cn(
+                            'flex size-5.5 shrink-0 items-center justify-center rounded-sm border-2 transition-colors peer-focus-visible:ring-3 peer-focus-visible:ring-ink/20',
+                            enabled ? 'border-ink bg-ink' : 'border-chrome-400 bg-surface'
+                          )}
+                        >
+                          {enabled && <Check className="size-3.5 text-white" strokeWidth={3} />}
+                        </span>
+                        <Icon aria-hidden className="size-5 shrink-0 text-chrome-500" />
+                        <span className="text-sm font-semibold text-text-primary">{meta.label}</span>
+                      </label>
+                      {enabled && (
+                        <div className="space-y-3 border-t border-border px-3.5 pt-3 pb-3.5">
+                          <div className="flex items-center gap-2">
+                            <label htmlFor={`pay-${method}`} className="w-14 shrink-0 text-xs text-text-secondary">
+                              Amount
+                            </label>
+                            <input
+                              id={`pay-${method}`}
+                              type="number"
+                              inputMode="decimal"
+                              min={0}
+                              step="0.01"
+                              value={wholesaleAmounts[method] || ''}
+                              onChange={(e) => setWholesaleMethodAmount(method, parseFloat(e.target.value) || 0)}
+                              placeholder="0"
+                              className={cn(amountInput, 'h-12 min-w-0 flex-1 px-3 text-lg font-bold')}
+                            />
+                          </div>
+                          {remaining > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => fillRemainingOnMethod(method)}
+                              className="flex h-10 w-full items-center justify-center rounded-md border border-dashed border-chrome-400 text-sm font-semibold tabular-nums text-ink hover:bg-chrome-50"
+                            >
+                              +{formatCurrency(remaining)}
+                            </button>
+                          )}
+                          {method === 'CHEQUE' && (
+                            <div className="space-y-3 rounded-md border border-border bg-chrome-50 p-3">
+                              <p className="text-xs font-medium text-text-secondary">
+                                Cheque details (required when amount &gt; 0)
+                              </p>
+                              <div className="space-y-1.5">
+                                <label htmlFor="pay-cheque-no" className="block text-xs text-text-secondary">
+                                  Cheque number <span className="text-danger">*</span>
+                                </label>
+                                <input
+                                  id="pay-cheque-no"
+                                  type="text"
+                                  inputMode="numeric"
+                                  value={chequeNumber}
+                                  onChange={(e) => setChequeNumber(e.target.value)}
+                                  placeholder="e.g. 102458"
+                                  className={cn(textInput, 'font-mono')}
                                 />
                               </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                              <div className="space-y-1.5">
+                                <label htmlFor="pay-cheque-date" className="block text-xs text-text-secondary">
+                                  Cheque date <span className="text-danger">*</span>
+                                </label>
+                                <input
+                                  id="pay-cheque-date"
+                                  type="date"
+                                  value={chequeDate}
+                                  onChange={(e) => setChequeDate(e.target.value)}
+                                  className={textInput}
+                                />
+                                <p className="text-xs text-text-tertiary">Use a future date for post-dated cheques.</p>
+                              </div>
+                              <ChequeBankNameFields
+                                bankSelect={chequeBankSelect}
+                                customBankName={chequeBankCustom}
+                                branchName={chequeBranchName}
+                                onBankSelectChange={setChequeBankSelect}
+                                onCustomBankNameChange={setChequeBankCustom}
+                                onBranchNameChange={setChequeBranchName}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
+            </div>
 
-              <div className="grid grid-cols-2 gap-3 p-3.5 rounded-md bg-canvas border border-border">
-                <div>
-                  <span className="text-2xs text-text-secondary block">Total allocated</span>
-                  <span className="text-lg font-semibold text-text-primary tabular-nums">
-                    {formatCurrency(wholesalePaidTotal)}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-2xs text-text-secondary block">Balance due</span>
-                  <span
-                    className={cn(
-                      'text-lg font-semibold tabular-nums',
-                      wholesaleBalanceDue > 0 ? 'text-danger' : 'text-text-primary'
-                    )}
-                  >
-                    {formatCurrency(wholesaleBalanceDue)}
-                  </span>
-                </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-lg border border-border bg-surface p-3.5">
+                <span className="block text-xs text-text-secondary">Total allocated</span>
+                <span className="font-display text-2xl font-bold tracking-wide tabular-nums text-text-primary">
+                  {formatCurrency(wholesalePaidTotal)}
+                </span>
               </div>
+              <div
+                className={cn(
+                  'rounded-lg border p-3.5',
+                  wholesaleBalanceDue > 0 ? 'border-danger-soft-border bg-danger-soft' : 'border-border bg-surface'
+                )}
+              >
+                <span className="block text-xs text-text-secondary">Balance due</span>
+                <span
+                  className={cn(
+                    'font-display text-2xl font-bold tracking-wide tabular-nums',
+                    wholesaleBalanceDue > 0 ? 'text-danger' : 'text-text-primary'
+                  )}
+                >
+                  {formatCurrency(wholesaleBalanceDue)}
+                </span>
+              </div>
+            </div>
 
-              {wholesalePaidTotal > grandTotal + 0.001 && (
-                <p className="text-xs text-danger font-medium">
-                  Total allocated exceeds invoice total. Reduce one or more amounts.
-                </p>
-              )}
+            {wholesalePaidTotal > grandTotal + 0.001 && (
+              <p role="alert" className="text-sm font-medium text-danger">
+                Total allocated exceeds invoice total. Reduce one or more amounts.
+              </p>
+            )}
+          </>
+        )}
 
-            </>
-          )}
-
-          <div>
-            <label className="text-xs font-medium text-text-secondary block mb-1.5">
-              Notes / reference
-            </label>
-            <input
-              type="text"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Bank slip #TXN-9021"
-              className="w-full bg-canvas border border-border text-sm text-text-primary px-3 py-2 rounded-sm outline-none focus:border-accent"
-            />
-          </div>
+        <div>
+          <label htmlFor="pay-notes" className="mb-1.5 block text-sm font-medium text-text-secondary">
+            Notes / reference
+          </label>
+          <input
+            id="pay-notes"
+            type="text"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="e.g. Bank slip #TXN-9021"
+            className={textInput}
+          />
         </div>
 
-        <div className="p-4 border-t border-border flex items-center justify-between">
-          <button
-            type="button"
-            disabled={isProcessing}
-            onClick={() => window.print()}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-sm hover:bg-surface-hover text-text-secondary text-xs font-medium transition-colors disabled:opacity-40 disabled:pointer-events-none"
-          >
-            <Printer className="w-4 h-4" />
-            Print
-          </button>
-
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={onClose} disabled={isProcessing}>
-              Cancel
-            </Button>
-            <Button onClick={handleConfirm} disabled={isProcessing || !canConfirm}>
-              {isProcessing ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                  <span>{mode === 'WHOLESALE' ? 'Generating invoice…' : 'Completing sale…'}</span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle className="w-4 h-4 shrink-0" />
-                  <span>Complete sale</span>
-                </>
-              )}
-            </Button>
-          </div>
-        </div>
+        {/* Phones: the footer holds only the main action; Print stays reachable here. */}
+        <button
+          type="button"
+          disabled={isProcessing}
+          onClick={() => window.print()}
+          className="flex h-11 items-center gap-2 rounded-md px-2 text-sm font-medium text-text-secondary hover:bg-chrome-100 disabled:opacity-40 md:hidden"
+        >
+          <Printer aria-hidden className="size-4.5 text-chrome-500" />
+          Print
+        </button>
       </div>
-    </div>
+    </ResponsiveDialog>
   );
 }

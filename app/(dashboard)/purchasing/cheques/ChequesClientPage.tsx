@@ -20,6 +20,9 @@ import { ServerSearchBar } from '@/components/ui/ServerSearchBar';
 import { cn } from '@/lib/utils';
 import { refreshCashDrawerCache } from '@/lib/cash-drawer';
 
+import { toast } from '@/lib/toast';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
+import { ModalFrame } from '@/components/ui/ModalFrame';
 export interface ChequePartyOption {
   id: string;
   name: string;
@@ -80,7 +83,7 @@ function statusBadge(status: string, direction?: string) {
     case 'PASSED':
       return <Badge variant="warning">Passed to supplier</Badge>;
     case 'ISSUED':
-      return <Badge variant="neutral" className="bg-purple-500/10 text-purple-600 border-purple-500/20">Issued</Badge>;
+      return <Badge variant="neutral" className="text-text-primary before:block before:bg-central">Issued</Badge>;
     default:
       return <Badge variant="neutral">In hand</Badge>;
   }
@@ -101,6 +104,7 @@ function ChequeTable({
   onEdit?: (cheque: ChequeRecord) => void;
   onDelete?: (cheque: ChequeRecord) => void;
 }) {
+  const confirmAction = useConfirm();
   const {
     paginatedItems,
     currentPage,
@@ -124,7 +128,7 @@ function ChequeTable({
   return (
     <Card className="overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full text-sm text-left">
+        <table className="data-table w-full text-sm text-left">
           <thead className="bg-canvas text-text-secondary text-xs border-b border-border">
             <tr>
               <th className="py-2.5 px-4 font-medium">Cheque #</th>
@@ -164,12 +168,18 @@ function ChequeTable({
               paginatedItems.map((cheque) => (
                 <tr key={cheque.id} className="hover:bg-surface-hover transition-colors">
                   <td className="py-2.5 px-4 font-mono font-semibold text-text-primary">{cheque.chequeNumber}</td>
-                  <td className="py-2.5 px-4 text-text-secondary">
+                  <td
+                    data-label={type === 'CUSTOMER' ? 'Deposit account' : type === 'COMPANY' || type === 'ISSUED' ? 'Company bank account' : 'Bank'}
+                    className="py-2.5 px-4 text-text-secondary"
+                  >
                     {cheque.bankAccount
                       ? formatBankAccountOption(cheque.bankAccount)
                       : cheque.bankName || '—'}
                   </td>
-                  <td className="py-2.5 px-4 font-medium text-text-primary">
+                  <td
+                    data-label={type === 'COMPANY' ? 'Notes' : type === 'CUSTOMER' ? 'Customer' : 'Supplier'}
+                    className="py-2.5 px-4 font-medium text-text-primary"
+                  >
                     {type === 'COMPANY'
                       ? cheque.notes || '—'
                       : type === 'CUSTOMER'
@@ -177,17 +187,17 @@ function ChequeTable({
                         : cheque.supplier?.name || '—'}
                   </td>
                   {(type === 'ISSUED' || type === 'SUPPLIER') && (
-                    <td className="py-2.5 px-4 text-xs text-text-secondary">
+                    <td data-label="From customer cheque" className="py-2.5 px-4 text-xs text-text-secondary">
                       {cheque.sourceCheque
                         ? `${cheque.sourceCheque.chequeNumber} (${cheque.sourceCheque.customer?.businessName || cheque.sourceCheque.customer?.name || 'Customer'})`
                         : '—'}
                     </td>
                   )}
-                  <td className="py-2.5 px-4 text-text-secondary">{formatDate(cheque.chequeDate)}</td>
-                  <td className="py-2.5 px-4 text-right font-semibold tabular-nums">{formatCurrency(cheque.amount)}</td>
-                  <td className="py-2.5 px-4">{statusBadge(cheque.status, cheque.direction)}</td>
+                  <td data-label="Cheque date" className="py-2.5 px-4 text-text-secondary">{formatDate(cheque.chequeDate)}</td>
+                  <td data-label="Amount" className="py-2.5 px-4 text-right font-semibold tabular-nums">{formatCurrency(cheque.amount)}</td>
+                  <td data-label="Status" className="py-2.5 px-4">{statusBadge(cheque.status, cheque.direction)}</td>
                   {showActions && (
-                    <td className="py-2.5 px-4 text-right">
+                    <td data-label="" data-cell="actions" className="py-2.5 px-4 text-right">
                       <div className="flex justify-end gap-1.5 flex-wrap items-center">
                         {type === 'CUSTOMER' && cheque.status === 'IN_HAND' && isChequeMatured(cheque.chequeDate) && (
                           <Button
@@ -206,7 +216,7 @@ function ChequeTable({
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => onEdit(cheque)}
-                                className="h-7 px-2 text-text-secondary hover:text-accent"
+                                className="px-2.5 text-text-secondary hover:text-text-primary"
                                 title="Edit company cheque"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
@@ -218,7 +228,7 @@ function ChequeTable({
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => onDelete(cheque)}
-                                className="h-7 px-2 text-danger hover:bg-danger-soft hover:text-danger"
+                                className="px-2.5 text-danger hover:bg-danger-soft hover:text-danger"
                                 title="Delete company cheque"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -232,8 +242,8 @@ function ChequeTable({
                             size="sm"
                             variant="secondary"
                             disabled={updatingId === cheque.id}
-                            onClick={() => {
-                              if (window.confirm(`Deduct ${formatCurrency(cheque.amount)} from Main Cash for cheque #${cheque.chequeNumber}?`)) {
+                            onClick={async () => {
+                              if (await confirmAction({ title: `Deduct ${formatCurrency(cheque.amount)} from Main Cash for cheque #${cheque.chequeNumber}?`, confirmLabel: 'Deduct' })) {
                                 updateStatus(cheque.id, 'CLEARED');
                               }
                             }}
@@ -277,6 +287,7 @@ export function ChequesClientPage({
   customers,
   suppliers,
 }: ChequesClientPageProps) {
+  const confirmAction = useConfirm();
   const [cheques, setCheques] = useState<ChequeRecord[]>(initialCheques);
   const [bankAccounts, setBankAccounts] = useState<BankAccountLike[]>(initialBankAccounts);
   const [activeTab, setActiveTab] = useState<TabId>('CUSTOMER');
@@ -405,7 +416,7 @@ export function ChequesClientPage({
   };
 
   const handleDeleteCheque = async (cheque: ChequeRecord) => {
-    if (!window.confirm(`Are you sure you want to delete company cheque #${cheque.chequeNumber}?`)) {
+    if (!(await confirmAction({ title: `Are you sure you want to delete company cheque #${cheque.chequeNumber}?`, tone: 'danger', confirmLabel: 'Delete' }))) {
       return;
     }
     try {
@@ -418,10 +429,10 @@ export function ChequesClientPage({
         setCheques((prev) => prev.filter((c) => c.id !== cheque.id));
         showNotification(`Deleted company cheque ${cheque.chequeNumber}`);
       } else {
-        alert(data.error || 'Failed to delete cheque');
+        toast.error(data.error || 'Failed to delete cheque');
       }
     } catch (err: any) {
-      alert('Error deleting cheque: ' + err.message);
+      toast.error('Error deleting cheque: ' + err.message);
     }
   };
 
@@ -475,10 +486,10 @@ export function ChequesClientPage({
         resetBankForm();
         showNotification(`Added bank account "${data.account.label}"`);
       } else {
-        alert(data.error || 'Failed to add bank account');
+        toast.error(data.error || 'Failed to add bank account');
       }
     } catch (err: any) {
-      alert('Error: ' + err.message);
+      toast.error('Error: ' + err.message);
     } finally {
       setIsSavingBank(false);
     }
@@ -529,7 +540,7 @@ export function ChequesClientPage({
           resetForm();
           showNotification(`Updated company cheque ${data.cheque.chequeNumber}`);
         } else {
-          alert(data.error || 'Failed to update cheque');
+          toast.error(data.error || 'Failed to update cheque');
         }
       } else {
         const res = await fetch('/api/cheques', {
@@ -586,11 +597,11 @@ export function ChequesClientPage({
                   : `Issued party cheque to supplier`
           );
         } else {
-          alert(data.error || 'Failed to save cheque');
+          toast.error(data.error || 'Failed to save cheque');
         }
       }
     } catch (err: any) {
-      alert('Error saving cheque: ' + err.message);
+      toast.error('Error saving cheque: ' + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -618,10 +629,10 @@ export function ChequesClientPage({
               : 'Cheque updated'
         );
       } else {
-        alert(data.error || 'Failed to update status');
+        toast.error(data.error || 'Failed to update status');
       }
     } catch (err: any) {
-      alert('Error updating cheque: ' + err.message);
+      toast.error('Error updating cheque: ' + err.message);
     } finally {
       setUpdatingId(null);
     }
@@ -643,7 +654,7 @@ export function ChequesClientPage({
       />
 
       {toastMessage && (
-        <div className="bg-success-soft border border-success-soft-border text-success text-xs font-semibold px-4 py-3 rounded-sm flex items-center gap-2">
+        <div className="bg-surface border border-border border-l-[3px] border-l-ok text-text-primary text-xs font-semibold px-4 py-3 rounded-md flex items-center gap-2 [&>svg]:text-ok">
           <CheckCircle className="w-4 h-4 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -670,7 +681,7 @@ export function ChequesClientPage({
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-xs">
+            <table className="data-table w-full text-xs">
               <thead className="text-text-secondary bg-canvas">
                 <tr>
                   <th className="text-left py-2 px-4 font-medium">Label</th>
@@ -682,10 +693,10 @@ export function ChequesClientPage({
               <tbody className="divide-y divide-border">
                 {bankAccounts.map((a) => (
                   <tr key={a.id} className="hover:bg-surface-hover">
-                    <td className="py-2 px-4 font-medium text-text-primary">{a.label}</td>
-                    <td className="py-2 px-4 text-text-secondary">{a.bankName}</td>
-                    <td className="py-2 px-4 font-mono text-text-secondary">{a.accountNumber || '—'}</td>
-                    <td className="py-2 px-4 text-text-secondary">{a.branchName || '—'}</td>
+                    <td data-label="Label" className="py-2 px-4 font-medium text-text-primary">{a.label}</td>
+                    <td data-label="Bank" className="py-2 px-4 text-text-secondary">{a.bankName}</td>
+                    <td data-label="Account no." className="py-2 px-4 font-mono text-text-secondary">{a.accountNumber || '—'}</td>
+                    <td data-label="Branch" className="py-2 px-4 text-text-secondary">{a.branchName || '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -816,8 +827,8 @@ export function ChequesClientPage({
       )}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <Card className="w-full max-w-lg p-6 space-y-4 rounded-lg shadow-float">
+        <ModalFrame title="Cheque" onClose={() => setShowModal(false)} className="md:max-w-lg">
+          <div className="p-4 md:p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-text-primary flex items-center gap-2">
                 <FileCheck className="w-5 h-5 text-accent" />
@@ -831,7 +842,7 @@ export function ChequesClientPage({
                         ? 'Issue cheque from company bank account'
                         : 'Issue supplier party cheque'}
               </h2>
-              <button type="button" onClick={() => setShowModal(false)} className="text-text-tertiary hover:text-text-primary">
+              <button type="button" onClick={() => setShowModal(false)} className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -966,16 +977,16 @@ export function ChequesClientPage({
                 </Button>
               </div>
             </form>
-          </Card>
-        </div>
+          </div>
+        </ModalFrame>
       )}
 
       {showBankModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <Card className="w-full max-w-md p-0 overflow-hidden shadow-float">
+        <ModalFrame title="Add bank account" onClose={() => setShowBankModal(false)} className="md:max-w-md">
+          <div className="p-0">
             <div className="p-4 border-b border-border flex items-center justify-between">
               <h2 className="text-sm font-semibold text-text-primary">Add bank account</h2>
-              <button type="button" onClick={() => setShowBankModal(false)} className="text-text-tertiary hover:text-text-primary">
+              <button type="button" onClick={() => setShowBankModal(false)} className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-text-primary" aria-label="Close">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -1045,8 +1056,8 @@ export function ChequesClientPage({
                 </Button>
               </div>
             </form>
-          </Card>
-        </div>
+          </div>
+        </ModalFrame>
       )}
     </div>
   );

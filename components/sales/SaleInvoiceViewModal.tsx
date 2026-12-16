@@ -31,11 +31,16 @@ export function SaleInvoiceViewModal({ mode, sale, onClose }: SaleInvoiceViewMod
   };
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4 print:p-0">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={mode === 'WHOLESALE' ? 'Wholesale tax invoice' : 'Retail receipt'}
+      className="fixed inset-0 z-[60] flex items-stretch justify-center bg-ink/55 sm:items-center sm:p-4 print:p-0"
+    >
       <div
         className={cn(
-          'bg-surface border border-border rounded-lg w-full overflow-hidden shadow-float flex flex-col max-h-[90vh] print:max-h-none print:border-0 print:shadow-none print:bg-transparent',
-          mode === 'WHOLESALE' ? 'max-w-4xl' : 'max-w-md'
+          'flex w-full flex-col overflow-hidden bg-surface shadow-float sm:max-h-[90vh] sm:rounded-lg sm:border sm:border-border print:max-h-none print:border-0 print:shadow-none print:bg-transparent',
+          mode === 'WHOLESALE' ? 'sm:max-w-4xl' : 'sm:max-w-md'
         )}
       >
         <div className="p-4 border-b border-border flex items-start justify-between gap-3 shrink-0 print:hidden">
@@ -55,7 +60,7 @@ export function SaleInvoiceViewModal({ mode, sale, onClose }: SaleInvoiceViewMod
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-sm hover:bg-surface-hover text-text-tertiary hover:text-text-primary flex items-center justify-center shrink-0"
+            className="flex size-10 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-chrome-100 hover:text-text-primary"
             aria-label="Close"
           >
             <X className="w-4 h-4" />

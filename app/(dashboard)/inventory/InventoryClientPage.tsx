@@ -155,7 +155,7 @@ export function InventoryClientPage({ initialVariants }: InventoryClientPageProp
       />
 
       {!poolLocked && (
-        <Card className="p-4 bg-accent-soft border-accent-soft-border">
+        <Card className="p-4 bg-canvas">
           <p className="text-xs text-text-secondary">
             <span className="font-semibold text-text-primary">Products &amp; Variants</span> is for defining the catalog only.
             Stock increases from production completion, purchase order receipts, and transfers.
@@ -169,7 +169,7 @@ export function InventoryClientPage({ initialVariants }: InventoryClientPageProp
           value={`${(retailOnly ? totals.retail : totals.wholesale).toLocaleString()} units`}
           subValue={INVENTORY_LAYERS[poolScopeLocked!].description}
           icon={retailOnly ? ShoppingCart : Building2}
-          tone={retailOnly ? 'success' : 'neutral'}
+          tone={retailOnly ? 'retail' : 'wholesale'}
         />
       ) : (
         <>
@@ -188,7 +188,7 @@ export function InventoryClientPage({ initialVariants }: InventoryClientPageProp
                   onClick={() => setPoolFilter(id)}
                   className={cn(
                     'text-left rounded-md transition-colors',
-                    poolFilter === id && 'ring-2 ring-accent ring-offset-2 ring-offset-canvas'
+                    poolFilter === id && 'ring-2 ring-ink ring-offset-2 ring-offset-canvas'
                   )}
                 >
                   <StatCard
@@ -196,7 +196,7 @@ export function InventoryClientPage({ initialVariants }: InventoryClientPageProp
                     value={`${(id === 'CENTRAL' ? totals.central : id === 'RETAIL' ? totals.retail : totals.wholesale).toLocaleString()} units`}
                     subValue={INVENTORY_LAYERS[id].description}
                     icon={Icon}
-                    tone={id === 'CENTRAL' ? 'accent' : id === 'RETAIL' ? 'success' : 'neutral'}
+                    tone={id === 'CENTRAL' ? 'central' : id === 'RETAIL' ? 'retail' : 'wholesale'}
                     className="h-full"
                   />
                 </button>

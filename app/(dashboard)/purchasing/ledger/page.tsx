@@ -219,7 +219,7 @@ export default function PurchaseLedgerPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+            <table className="data-table w-full text-sm text-left">
               <thead className="bg-canvas text-text-secondary text-xs border-b border-border">
                 <tr>
                   <th className="py-2.5 px-4 font-medium">PO #</th>
@@ -235,26 +235,26 @@ export default function PurchaseLedgerPage() {
               <tbody className="divide-y divide-border">
                 {paginatedPurchases.map((row) => (
                   <tr key={row.id} className="hover:bg-surface-hover transition-colors">
-                    <td className="py-2.5 px-4 font-mono text-xs text-text-primary">{row.poNumber}</td>
-                    <td className="py-2.5 px-4 text-text-secondary whitespace-nowrap text-xs">
+                    <td data-label="PO #" className="py-2.5 px-4 font-mono text-xs text-text-primary">{row.poNumber}</td>
+                    <td data-label="Created" className="py-2.5 px-4 text-text-secondary whitespace-nowrap text-xs">
                       {formatDateTime(row.createdAt)}
                     </td>
-                    <td className="py-2.5 px-4 text-text-secondary text-xs max-w-[180px] truncate">
+                    <td data-label="Supplier" className="py-2.5 px-4 text-text-secondary text-xs max-w-[180px] truncate">
                       {row.supplierName}
                     </td>
-                    <td className="py-2.5 px-4 text-center">
+                    <td data-label="Kind" className="py-2.5 px-4 text-center">
                       <Badge variant="neutral">{purchaseKind(row)}</Badge>
                     </td>
-                    <td className="py-2.5 px-4 text-center">
+                    <td data-label="Status" className="py-2.5 px-4 text-center">
                       <Badge variant={statusBadgeVariant(row.status)}>{row.status}</Badge>
                     </td>
-                    <td className="py-2.5 px-4 text-text-secondary text-xs whitespace-nowrap">
+                    <td data-label="Expected" className="py-2.5 px-4 text-text-secondary text-xs whitespace-nowrap">
                       {formatDateOnly(row.expectedDate)}
                     </td>
-                    <td className="py-2.5 px-4 text-text-secondary text-xs whitespace-nowrap">
+                    <td data-label="Received" className="py-2.5 px-4 text-text-secondary text-xs whitespace-nowrap">
                       {row.receivedDate ? formatDateOnly(row.receivedDate) : '—'}
                     </td>
-                    <td className="py-2.5 px-4 text-right tabular-nums font-medium text-text-primary">
+                    <td data-label="Total cost" className="py-2.5 px-4 text-right tabular-nums font-medium text-text-primary">
                       {formatCurrency(row.totalAmount)}
                     </td>
                   </tr>

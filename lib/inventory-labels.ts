@@ -10,7 +10,7 @@ export const INVENTORY_LAYERS = {
     description: 'Inputs consumed on production lines (shells, liners, visors, etc.)',
     step: 1,
     colorClass: 'text-text-primary',
-    bgClass: 'bg-surface-hover border-border',
+    bgClass: 'bg-surface border-border border-l-[3px] border-l-border-strong',
     dotClass: 'bg-text-secondary',
   },
   CENTRAL: {
@@ -19,9 +19,9 @@ export const INVENTORY_LAYERS = {
     label: 'Product Inventory (Central Warehouse)',
     description: 'Finished goods after production — source pool for retail & wholesale transfers',
     step: 2,
-    colorClass: 'text-accent',
-    bgClass: 'bg-accent-soft border-accent-soft-border',
-    dotClass: 'bg-accent',
+    colorClass: 'text-central',
+    bgClass: 'bg-surface border-border border-l-[3px] border-l-central',
+    dotClass: 'bg-central',
   },
   RETAIL: {
     id: 'RETAIL' as const,
@@ -29,9 +29,9 @@ export const INVENTORY_LAYERS = {
     label: 'Retail Store Inventory',
     description: 'Units allocated for walk-in retail POS sales',
     step: 3,
-    colorClass: 'text-success',
-    bgClass: 'bg-success-soft border-success-soft-border',
-    dotClass: 'bg-success',
+    colorClass: 'text-retail',
+    bgClass: 'bg-surface border-border border-l-[3px] border-l-retail',
+    dotClass: 'bg-retail',
   },
   WHOLESALE: {
     id: 'WHOLESALE' as const,
@@ -39,9 +39,9 @@ export const INVENTORY_LAYERS = {
     label: 'Wholesale Dealer Inventory',
     description: 'Units allocated for dealer bulk orders via wholesale POS',
     step: 3,
-    colorClass: 'text-text-primary',
-    bgClass: 'bg-surface-hover border-border',
-    dotClass: 'bg-text-secondary',
+    colorClass: 'text-wholesale',
+    bgClass: 'bg-surface border-border border-l-[3px] border-l-wholesale',
+    dotClass: 'bg-wholesale',
   },
 } as const;
 

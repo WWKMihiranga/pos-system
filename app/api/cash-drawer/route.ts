@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { executeCashDrawerAction, fetchCashDrawerState } from '@/lib/cash-drawer-server';
 import type { CashDrawerActionPayload } from '@/lib/cash-drawer-types';
 import type { TrayType } from '@/lib/cash-drawer-types';
+import { canRunCashDrawerAction, forbidden, getApiRole } from '@/lib/api-auth';
 
 function parseTray(value: unknown): TrayType | undefined {
   if (value === 'RETAIL' || value === 'WHOLESALE' || value === 'MAIN') return value;
@@ -25,6 +26,10 @@ export async function POST(request: Request) {
     const body = (await request.json()) as CashDrawerActionPayload;
     if (!body?.action) {
       return NextResponse.json({ success: false, error: 'Missing action' }, { status: 400 });
+    }
+    const role = await getApiRole(request);
+    if (!role || !canRunCashDrawerAction(role, body)) {
+      return forbidden();
     }
     const result = await executeCashDrawerAction(body);
     if ('success' in result && result.success === false) {

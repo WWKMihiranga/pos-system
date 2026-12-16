@@ -121,7 +121,7 @@ Accessibility: 0 axe issues across 26 pages at phone and desktop sizes. Keyboard
 
 These were found in the first project review. They are **not** UI work and need their own plan, testing and release:
 
-1. **Server-side role checks on API routes.** Today only the middleware gates pages; API routes need their own role checks.
+1. **Server-side role checks on API routes.** Built: see `docs/security/ROLE-CHECKS.md`.
 2. **Data integrity:** cash tray updates as atomic increments, stock transfers inside one transaction, and safe document numbers (invoice, return and transfer numbers can collide).
 3. **Server-side price validation**, and recording the cashier on each sale (`Sale.userId`).
 4. **Cash log retention:** stop deleting history beyond 500 rows.

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { deductPosTrayCashInTx } from '@/lib/cash-drawer-server';
 import { db } from '@/lib/db';
+import { channelMismatchMessage, forbidden, getApiRole, scopedChannel } from '@/lib/api-auth';
 import type { PosTrayType } from '@/lib/cash-drawer-types';
 import { netSaleUnitPrice } from '@/lib/sale-line-value';
 
@@ -34,8 +35,11 @@ export async function GET(request: Request) {
         }
       : undefined;
 
+    // Single-channel roles only see returns of their own channel (the returns screen filters the same way).
+    const role = await getApiRole(request);
+    const scoped = role ? scopedChannel(role) : null;
     const returns = await db.saleReturn.findMany({
-      where,
+      where: scoped ? { ...(where ?? {}), sale: { saleType: scoped } } : where,
       include: {
         sale: {
           include: {
@@ -84,6 +88,16 @@ export async function POST(request: Request) {
     }
 
     const invoice = invoiceNumber.trim().toUpperCase();
+
+    const role = await getApiRole(request);
+    const scoped = role ? scopedChannel(role) : null;
+    if (!role) return forbidden();
+    if (scoped) {
+      const target = await db.sale.findUnique({ where: { invoiceNumber: invoice }, select: { saleType: true } });
+      if (target && target.saleType !== scoped) {
+        return forbidden(channelMismatchMessage(scoped));
+      }
+    }
 
     const saleReturn = await db.$transaction(async (tx) => {
       const sale = await tx.sale.findUnique({

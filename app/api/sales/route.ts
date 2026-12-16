@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { forbidden, getApiRole, scopedChannel, sellableChannels } from '@/lib/api-auth';
 import { resolveChequeBankFields } from '@/lib/bank-account-fields';
 import { mainCashOnIncomingChequeInHand } from '@/lib/cheque-main-cash';
 import { createWholesalePaymentInTx } from '@/lib/wholesale-payment';
@@ -12,7 +13,10 @@ import type { SalePaymentLine } from '@/types';
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const saleType = searchParams.get('saleType');
+    // Single-channel roles only see their own channel (the history screen sends the same filter).
+    const role = await getApiRole(request);
+    const scoped = role ? scopedChannel(role) : null;
+    const saleType = scoped ?? searchParams.get('saleType');
     const search = searchParams.get('search')?.trim();
     const daysParam = parseInt(searchParams.get('days') || '30', 10);
     const days = Number.isFinite(daysParam) && daysParam > 0 ? daysParam : 30;
@@ -81,6 +85,10 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const saleType = body.saleType === 'WHOLESALE' ? 'WHOLESALE' : 'RETAIL';
+    const role = await getApiRole(request);
+    if (!role || !sellableChannels(role).includes(saleType)) {
+      return forbidden();
+    }
     const items = body.items as Array<{
       variantId: string;
       quantity: number;

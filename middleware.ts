@@ -6,6 +6,7 @@ import {
   getDefaultRouteForRole,
   isValidRole,
 } from '@/lib/route-access';
+import { API_FORBIDDEN_MESSAGE, canCallApi } from '@/lib/api-access';
 
 const PUBLIC_PATHS = ['/login'];
 
@@ -38,6 +39,10 @@ export async function middleware(request: NextRequest) {
   if (pathname.startsWith('/api/')) {
     if (!role) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    // Role gate per route and method (docs/security/ROLE-CHECKS.md).
+    if (!canCallApi(role, request.method, pathname)) {
+      return NextResponse.json({ success: false, error: API_FORBIDDEN_MESSAGE }, { status: 403 });
     }
     return NextResponse.next();
   }

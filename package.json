@@ -10,7 +10,8 @@
     "unslop": "unslop-ui",
     "db:push": "prisma db push",
     "baseline": "playwright test baseline",
-    "a11y": "playwright test a11y"
+    "a11y": "playwright test a11y",
+    "test:security": "playwright test security"
   },
   "dependencies": {
     "@prisma/client": "5.22.0",

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { channelMismatchMessage, forbidden, getApiRole, scopedChannel } from '@/lib/api-auth';
 import { netSaleUnitPrice } from '@/lib/sale-line-value';
 
 export async function GET(request: Request) {
@@ -40,6 +41,13 @@ export async function GET(request: Request) {
         { success: false, error: 'This invoice was cancelled and cannot be returned' },
         { status: 400 }
       );
+    }
+
+    const role = await getApiRole(request);
+    const scoped = role ? scopedChannel(role) : null;
+    if (!role) return forbidden();
+    if (scoped && sale.saleType !== scoped) {
+      return forbidden(channelMismatchMessage(scoped));
     }
 
     const customerName =

@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Paradent POS
 
-## Getting Started
+Point of sale and back office for **Paradent Enterprises** (motorbike riding gear, retail and wholesale, with in-house production). Amounts are in Sri Lankan rupees (Rs.).
 
-First, run the development server:
+## What it does
+
+- **Tills:** retail and wholesale point of sale, receipts and A4 invoices, returns.
+- **Cash:** retail, wholesale and main cash trays, with a full log; cheques in and out.
+- **Customers:** dealer accounts, credit limits, balances and payments.
+- **Stock:** products and variants, raw materials, production lines, adjustments and transfers between central, retail and wholesale stock.
+- **Purchasing:** suppliers, purchase orders, receiving (weighted-average cost) and the supplier ledger.
+- **Reports:** dashboard and sales, stock and cash reports.
+- **Settings:** store details, promo codes, main cash, encrypted backups.
+
+## Stack
+
+| Part | Choice |
+| --- | --- |
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS v4, shadcn/Radix components, lucide icons |
+| Data | PostgreSQL with Prisma 5 |
+| Sign-in | NextAuth v4 (credentials, JWT) |
+| Files and backups | UploadThing |
+| Tests | Playwright |
+
+Note: Next 16 differs from older versions. Read the guides in `node_modules/next/dist/docs/` before changing framework code (see `AGENTS.md`).
+
+## Roles
+
+| Login | Role | Sees |
+| --- | --- | --- |
+| admin | Super admin | Everything |
+| retail | Cashier | Retail till, its cash tray, sales, returns, stock view |
+| wholesale | Wholesale staff | Wholesale till, its cash tray, dealers, sales, returns, stock view |
+
+Each role is checked twice: pages and API calls in `proxy.ts` (rules in `lib/route-access.ts` and `lib/api-access.ts`), and inside the API handlers for trays and channels (`lib/api-auth.ts`).
+
+The logins come from environment variables. **Unset values fall back to `admin / Admin@123`, `retail / Retail@123` and `wholesale / Wholesale@123`**, so production must set all six.
+
+## Run it locally
+
+Needs Node 20+ and PostgreSQL.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env        # fill in DATABASE_URL, DIRECT_URL and NEXTAUTH_SECRET at least
+npm run db:push             # create the tables
+npx tsx prisma/seed.ts      # optional sample data (downloads tsx on first run)
+npm run dev                 # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script | What it does |
+| --- | --- |
+| `npm run dev` / `build` / `start` | Develop, build (runs `prisma generate`), serve |
+| `npm run lint` | ESLint |
+| `npm run test:security` | Role checks: API rules, live requests per role, every screen per role (no 403s, no console or hydration errors). Never writes data. |
+| `npm run test:integrity` | Concurrency and money tests. **Writes data**, so it only runs when `DATABASE_URL` names a throwaway database containing `integrity_tmp`. |
+| `npm run baseline` | Screenshots of every screen per role at phone, tablet and desktop sizes |
+| `npm run a11y` | Accessibility scan of every screen |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Set `BASELINE_URL` (for example `http://localhost:3000`) to test a running server; otherwise Playwright starts one on port 3100.
 
-## Learn More
+## Backups
 
-To learn more about Next.js, take a look at the following resources:
+Backups are encrypted (AES-256-GCM, `BACKUP_ENCRYPTION_KEY`) and uploaded to UploadThing. They run on the schedule set in **Settings → Backup**, when an admin opens the app, and from `GET /api/cron/backup` with `Authorization: Bearer <BACKUP_CRON_SECRET>`. The old `?secret=` form still works but logs a warning and will be removed.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+app/(dashboard)/   screens (server layout reads the login, client shell draws menus)
+app/api/           API route handlers
+app/login/         sign-in screen
+components/        UI: pos/, print/ (receipts, invoices: keep layouts unchanged), ui/, layout/ …
+lib/               business logic: cash drawer, pricing, document numbers, access rules …
+prisma/            schema and seed
+tests/             Playwright: security/, integrity/, visual/
+docs/              redesign plan and design system, security and data-integrity notes, release checklist
+```
 
-## Deploy on Vercel
+## Documentation
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `docs/ui-redesign/`: the redesign plan, design system, workflow checklist and release steps.
+- `docs/security/`: role checks, data-integrity fixes and follow-ups.

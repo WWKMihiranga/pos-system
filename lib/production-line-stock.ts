@@ -28,10 +28,17 @@ export async function issueProductionLineMaterialsInTx(
       );
     }
 
-    await tx.material.update({
-      where: { id: item.materialId },
+    // Only deduct if the stock is still there (another run may have used it meanwhile).
+    const issued = await tx.material.updateMany({
+      where: { id: item.materialId, stockQuantity: { gte: qty - 1e-6 } },
       data: { stockQuantity: { decrement: qty } },
     });
+    if (issued.count !== 1) {
+      const fresh = await tx.material.findUnique({ where: { id: item.materialId } });
+      throw new Error(
+        `Insufficient ${material.name} stock. Need ${qty} ${material.unit}, have ${fresh?.stockQuantity ?? 0}`
+      );
+    }
 
     await tx.productionLineItem.update({
       where: { id: item.id },

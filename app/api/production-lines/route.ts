@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { nextSequenceNumber, withUniqueRetry, yearPrefix } from '@/lib/doc-numbers';
 
 export async function GET() {
   try {
@@ -108,11 +109,16 @@ export async function POST(request: Request) {
     });
 
     const overhead = parseFloat(laborOverheadCost) || 0;
-    const count = await db.productionLine.count();
-    const lineCode = `PL-2026-${(count + 1).toString().padStart(3, '0')}`;
     const mainTargetVariantId = targetVariantId || computedOutputs[0].variantId;
 
-    const productionLine = await db.productionLine.create({
+    const productionLine = await withUniqueRetry('lineCode', async () => {
+      const prefix = yearPrefix('PL');
+      const existingNumbers = await db.productionLine.findMany({
+        where: { lineCode: { startsWith: prefix } },
+        select: { lineCode: true },
+      });
+      const lineCode = nextSequenceNumber(prefix, existingNumbers.map((r) => r.lineCode), 3);
+      return db.productionLine.create({
       data: {
         lineCode,
         name: name.trim(),
@@ -135,6 +141,7 @@ export async function POST(request: Request) {
         items: { include: { material: true } },
         outputs: { include: { variant: { include: { product: true } } } },
       },
+    });
     });
 
     return NextResponse.json({ success: true, productionLine }, { status: 201 });

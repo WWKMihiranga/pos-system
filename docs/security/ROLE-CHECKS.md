@@ -4,7 +4,7 @@ Workstream 1 from `docs/ui-redesign/RELEASE.md` §9. For the team building and r
 
 ## 1. The problem
 
-Pages are protected by role in `middleware.ts`, through `canAccessRoute`. **API routes are not.** Middleware only checks that *some* valid login token exists. A cashier who is signed in can therefore call any API directly (browser devtools, curl) and:
+Pages are protected by role in `middleware.ts` (now `proxy.ts`), through `canAccessRoute`. **API routes are not.** Middleware only checks that *some* valid login token exists. A cashier who is signed in can therefore call any API directly (browser devtools, curl) and:
 
 - download, restore or delete database backups (`/api/settings/backup/*`)
 - create, edit or delete products, prices, suppliers, purchase orders, cheques and promo codes
@@ -26,7 +26,7 @@ Only one route checks a role today: deleting a dealer (`DELETE /api/customers/[i
   - **History and returns.** Sales history and returns already limit cashiers to retail and wholesale staff to wholesale, **in the browser only**. The server returns everything.
   - **Cash drawer GET.** It returns all trays, including main cash, to every role. The tills read parts of it. Narrowing it changes the response shape, so it is deferred (§6).
 - **No callers in the app:** `POST /api/inventory/receive`, `POST /api/sales/[id]/payments` and `GET /api/bank-accounts`. They get the permission of the screen family they belong to.
-- **Token secret.** `NEXTAUTH_SECRET` falls back to a constant written in the source (`middleware.ts`, `lib/auth-options.ts`, `app/api/customers/[id]/route.ts`). **If production doesn't set `NEXTAUTH_SECRET`, anyone can forge an admin token, and no role check helps.** Production must be confirmed to have it set. Removing the fallback is a separate change, because it would lock everyone out if the variable is missing.
+- **Token secret.** `NEXTAUTH_SECRET` falls back to a constant written in the source (`middleware.ts`, `lib/auth-options.ts`, `app/api/customers/[id]/route.ts`). **If production doesn't set `NEXTAUTH_SECRET`, anyone can forge an admin token, and no role check helps.** Production must be confirmed to have it set. Removing the fallback is a separate change, because it would lock everyone out if the variable is missing. **Update:** confirmed set; the fallback now only works outside production (`lib/auth-secret.ts`, FOLLOW-UPS item 1).
 
 ## 3. Design
 
@@ -120,7 +120,7 @@ Net effect for the live logins:
 ## 5a. Status: built, awaiting review
 
 - **Code:**
-  - `lib/api-access.ts`: the matrix, enforced in `middleware.ts`.
+  - `lib/api-access.ts`: the matrix, enforced in `middleware.ts` (renamed `proxy.ts` in FOLLOW-UPS item 3).
   - `lib/api-auth.ts`: handler helpers.
   - Handler checks in `app/api/cash-drawer`, `sales`, `sales/[id]`, `returns` and `returns/lookup`.
   - 53 lines changed across 5 route files and the middleware. No business logic changed, and there are no schema changes.

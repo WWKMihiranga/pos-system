@@ -122,10 +122,16 @@ Accessibility: 0 axe issues across 26 pages at phone and desktop sizes. Keyboard
 These were found in the first project review. They are **not** UI work and need their own plan, testing and release:
 
 1. **Server-side role checks on API routes.** Built: see `docs/security/ROLE-CHECKS.md`.
-2. **Data integrity:** cash tray updates as atomic increments, stock transfers inside one transaction, and safe document numbers (invoice, return and transfer numbers can collide).
-3. **Server-side price validation**, and recording the cashier on each sale (`Sale.userId`).
-4. **Cash log retention:** stop deleting history beyond 500 rows.
-5. **Cost price averaging** when purchase orders are received.
-6. Rename `middleware.ts` to `proxy.ts` (Next 16 deprecation). Remove the cron secret from the URL.
-7. **Faster till start:** pass the server session to `SessionProvider` so tills render without the client-side session wait.
+2. **Data integrity.** Built: see `docs/security/DATA-INTEGRITY.md`.
+3. **Server-side price validation**, and recording the cashier on each sale (`Sale.userId`). Built: see `docs/security/FOLLOW-UPS.md` (items 9, 10).
+4. **Cash log retention:** stop deleting history beyond 500 rows. Built (item 4).
+5. **Cost price averaging** when purchase orders are received. Built (item 11).
+6. Rename `middleware.ts` to `proxy.ts` (Next 16 deprecation). Built (item 3). The cron secret in the URL still works but logs a warning (item 2).
+7. **Faster till start:** pass the server session to `SessionProvider`. Built (item 13).
 8. Client decision still open: the **F2 = Pay** keyboard shortcut on the tills.
+
+### When releasing the follow-ups
+
+- **Refresh every open till tab after deploying.** Old tabs keep working, but an old wholesale tab can no longer read Main Cash, so it would refuse change it can't cover. Retail tabs opened before a price change must reload, which the error message says.
+- **Backup scheduler:** if it calls `/api/cron/backup?secret=…`, switch it to the header `Authorization: Bearer <BACKUP_CRON_SECRET>`. Check the server log for the deprecation warning.
+- **Check production env:** `NEXTAUTH_SECRET` must be set (the app now refuses to start without it), and so must all six login variables (see the README).

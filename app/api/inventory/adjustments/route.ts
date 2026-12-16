@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { getApiUser } from '@/lib/session-user';
 import { StockAdjustmentType, StockLocation } from '@/types';
 
 const VALID_LOCATIONS: StockLocation[] = ['CENTRAL', 'RETAIL', 'WHOLESALE'];
@@ -35,6 +36,8 @@ function buildPoolUpdate(location: StockLocation, signedQty: number) {
   };
 }
 
+class InsufficientStockError extends Error {}
+
 export async function GET() {
   try {
     const adjustments = await db.stockAdjustment.findMany({
@@ -62,7 +65,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { variantId, location, type, quantity, reason, userId } = body;
+    const { variantId, location, type, quantity, reason } = body;
 
     if (!variantId || !location || !type || quantity == null || !reason?.trim()) {
       return NextResponse.json(
@@ -119,19 +122,31 @@ export async function POST(request: Request) {
       );
     }
 
-    const [adjustment] = await db.$transaction([
-      db.productVariant.update({
-        where: { id: variantId },
+    // Who made it comes from the session, not the request body.
+    const user = await getApiUser(request);
+    const poolField =
+      location === 'CENTRAL' ? 'centralStock' : location === 'RETAIL' ? 'retailStock' : 'wholesaleStock';
+
+    const adjustment = await db.$transaction(async (tx) => {
+      // A removal only applies if the pool still has enough (a sale may have used it meanwhile).
+      const moved = await tx.productVariant.updateMany({
+        where: signedQty < 0 ? { id: variantId, [poolField]: { gte: Math.abs(signedQty) } } : { id: variantId },
         data: buildPoolUpdate(location as StockLocation, signedQty),
-      }),
-      db.stockAdjustment.create({
+      });
+      if (moved.count !== 1) {
+        const fresh = await tx.productVariant.findUnique({ where: { id: variantId } });
+        throw new InsufficientStockError(
+          `Insufficient stock in ${location} inventory. Available: ${fresh ? getPoolStock(fresh, location as StockLocation) : 0}, requested: ${Math.abs(signedQty)}`
+        );
+      }
+      return tx.stockAdjustment.create({
         data: {
           variantId,
           location,
           type,
           quantity: signedQty,
           reason: reason.trim(),
-          userId: userId || null,
+          userId: user?.id ?? null,
         },
         include: {
           variant: {
@@ -141,8 +156,8 @@ export async function POST(request: Request) {
           },
           user: true,
         },
-      }),
-    ]);
+      });
+    });
 
     const updatedVariant = await db.productVariant.findUnique({
       where: { id: variantId },
@@ -154,6 +169,9 @@ export async function POST(request: Request) {
       updatedVariant,
     });
   } catch (error: any) {
+    if (error instanceof InsufficientStockError) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 400 });
+    }
     return NextResponse.json(
       { success: false, error: error.message || 'Failed to save stock adjustment' },
       { status: 500 }

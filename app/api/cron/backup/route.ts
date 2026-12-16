@@ -13,11 +13,19 @@ function authorizeCron(request: Request): boolean {
   const auth = request.headers.get('authorization');
   if (auth === `Bearer ${secret}`) return true;
 
+  // Deprecated: a secret in the URL ends up in access logs. Still accepted so an existing
+  // scheduler keeps backing up; switch it to the Authorization header (FOLLOW-UPS.md item 2).
   const url = new URL(request.url);
-  return url.searchParams.get('secret') === secret;
+  if (url.searchParams.get('secret') === secret) {
+    console.warn(
+      '[cron/backup] Secret passed in the URL is deprecated. Send "Authorization: Bearer <secret>" instead.'
+    );
+    return true;
+  }
+  return false;
 }
 
-/** Trigger database backup (call from external scheduler, cron, or curl with ?secret=...). */
+/** Trigger database backup (scheduler sends `Authorization: Bearer <secret>`; `?secret=` is deprecated). */
 export async function GET(request: Request) {
   if (!authorizeCron(request)) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });

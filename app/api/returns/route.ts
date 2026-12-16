@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { deductPosTrayCashInTx } from '@/lib/cash-drawer-server';
 import { db } from '@/lib/db';
+import { getApiUser } from '@/lib/session-user';
+import { nextSequenceNumber, withUniqueRetry, yearPrefix } from '@/lib/doc-numbers';
 import { channelMismatchMessage, forbidden, getApiRole, scopedChannel } from '@/lib/api-auth';
 import type { PosTrayType } from '@/lib/cash-drawer-types';
 import { netSaleUnitPrice } from '@/lib/sale-line-value';
@@ -74,6 +76,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+    const user = await getApiUser(request);
     const { invoiceNumber, reason, items, refundMethod: rawRefundMethod } = body;
     const refundMethod =
       typeof rawRefundMethod === 'string' && rawRefundMethod.trim()
@@ -99,7 +102,11 @@ export async function POST(request: Request) {
       }
     }
 
-    const saleReturn = await db.$transaction(async (tx) => {
+    const saleReturn = await withUniqueRetry('returnNumber', () => db.$transaction(async (tx) => {
+      // Lock the invoice so two returns on it run one after the other and can't
+      // return more than was sold.
+      await tx.$queryRaw`SELECT "id" FROM "Sale" WHERE "invoiceNumber" = ${invoice} FOR UPDATE`;
+
       const sale = await tx.sale.findUnique({
         where: { invoiceNumber: invoice },
         include: {
@@ -173,13 +180,18 @@ export async function POST(request: Request) {
         );
       }
 
-      const returnCount = await tx.saleReturn.count();
-      const returnNumber = `RET-2026-${(returnCount + 1).toString().padStart(4, '0')}`;
+      const prefix = yearPrefix('RET');
+      const existingNumbers = await tx.saleReturn.findMany({
+        where: { returnNumber: { startsWith: prefix } },
+        select: { returnNumber: true },
+      });
+      const returnNumber = nextSequenceNumber(prefix, existingNumbers.map((r) => r.returnNumber), 4);
 
       return tx.saleReturn.create({
         data: {
           returnNumber,
           saleId: sale.id,
+          userId: user?.id ?? null,
           refundAmount: totalRefundAmount,
           refundMethod,
           reason: reason ? reason.trim() : 'Customer return & exchange',
@@ -208,7 +220,7 @@ export async function POST(request: Request) {
           },
         },
       });
-    });
+    }));
 
     return NextResponse.json({ success: true, saleReturn }, { status: 201 });
   } catch (error: unknown) {

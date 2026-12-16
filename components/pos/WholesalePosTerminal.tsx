@@ -32,7 +32,7 @@ import { loadPosCart, reconcilePosCartWithCatalog, savePosCart } from '@/lib/pos
 
 import { AddCustomerModal } from '@/components/pos/AddCustomerModal';
 import { CustomerSearchCombobox } from '@/components/pos/CustomerSearchCombobox';
-import { fundPosChangeFromMainIfNeeded, recordCashSale } from '@/lib/cash-drawer';
+import { recordCashSale, refreshCashDrawerCache } from '@/lib/cash-drawer';
 
 function wholesaleCashPaymentTotals(
   paymentData: {
@@ -334,21 +334,14 @@ export function WholesalePosTerminal({
       return;
     }
 
-    const invoiceNumber = `INV-WHS-${Date.now().toString().slice(-6)}`;
+    const proposedInvoiceNumber = `INV-WHS-${Date.now().toString().slice(-6)}`;
+    // The server may save a different number if this one is taken; print what it saved.
+    let invoiceNumber = proposedInvoiceNumber;
+    let cashRecorded = false;
     let savedCreatedAt = new Date();
 
     const { cashDueOnBill, changeDue } = wholesaleCashPaymentTotals(paymentData, grandTotal);
-    if (changeDue > 0) {
-      const fund = await fundPosChangeFromMainIfNeeded(
-        'WHOLESALE',
-        changeDue,
-        `Change for wholesale invoice #${invoiceNumber}`
-      );
-      if (!fund.success) {
-        toast.blocking(fund.error ?? 'Could not fund change from Main Cash.');
-        return;
-      }
-    }
+    // Change is topped up from Main Cash on the server, inside the same save as the sale.
 
     const saleNotes = [
       paymentData.notes?.trim(),
@@ -364,8 +357,10 @@ export function WholesalePosTerminal({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          invoiceNumber,
+          invoiceNumber: proposedInvoiceNumber,
           saleType: 'WHOLESALE',
+          cashToTray: cashDueOnBill > 0 ? cashDueOnBill : 0,
+          changeDue: changeDue > 0 ? changeDue : 0,
           customerId: activeCustomer.id,
           subtotal,
           discountAmount: cartDiscount,
@@ -397,6 +392,8 @@ export function WholesalePosTerminal({
       if (data.sale?.createdAt) {
         savedCreatedAt = new Date(data.sale.createdAt);
       }
+      if (data.sale?.invoiceNumber) invoiceNumber = data.sale.invoiceNumber;
+      cashRecorded = data.cashRecorded === true;
     } catch (err: any) {
       toast.blocking(err.message || 'Could not save sale to the ledger. Please try again.');
       return;
@@ -444,7 +441,10 @@ export function WholesalePosTerminal({
         : undefined,
     };
 
-    if (cashDueOnBill > 0) {
+    if (cashRecorded) {
+      // Cash was credited to the wholesale tray together with the sale; just refresh the display.
+      refreshCashDrawerCache().catch(() => undefined);
+    } else if (cashDueOnBill > 0) {
       try {
         await recordCashSale(
           cashDueOnBill,

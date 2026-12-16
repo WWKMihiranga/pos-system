@@ -210,7 +210,7 @@ Each phase goes to the Vercel preview first. Production deploys happen outside s
 | 2 | Palette and fonts | **Approved**: "Workshop Chrome" (§3) | 2026-12-16 |
 | 3 | Dark mode | Open. Tokens are built so a dark theme can be added later without rework. | — |
 | 4 | three.js login helmet | **Skipped.** The login screen uses brand photography instead (§5.3 no longer applies). | 2026-12-16 |
-| 5 | New POS shortcuts | Open. To be decided in Phase 3. | — |
+| 5 | New POS shortcuts | Open — awaiting client. Phase 3 only made F1 focus search (as the checklist already documents). Proposed: F2 = Checkout/Pay, Esc = close dialog (already works). | — |
 
 ## 10. Phase 2 detailed plan: app shell and client feedback
 
@@ -278,10 +278,43 @@ Client feedback on Phase 1 (2026-12-16): (a) clickable elements should be larger
 - POS till internals (Phase 3).
 - No routes, permissions, API or business logic change.
 
+## 12. Phase 3 detailed plan: POS tills
+
+Written 2026-12-16 after reading every POS component end to end. Nothing in this section changes what a sale saves.
+
+### 12.1 What the research found
+- **Both tills share one shape:** catalog (search, scan, category chips, product grid) + cart column + four modals (variant picker, payment, sale complete, cash drawer). All state and money maths live in `RetailPosTerminal.tsx` / `WholesalePosTerminal.tsx`; the modals only collect input and call back.
+- **Phones:** the cart sits *under* the whole product grid (`flex-col`), so the cashier scrolls past every product to reach Checkout. Product grid is 1 column on phones. Quantity buttons are 24 px; the cart's delete icon is ~22 px.
+- **Modals** are hand-built `fixed inset-0` overlays with no phone layout; the payment modal's quick-cash chips are 30 px tall.
+- **F1 does not focus the search box today** — the handler only calls `preventDefault()`. The checklist (B.1) says it should; Phase 3 makes F1 do what the checklist documents.
+- **Printing** uses the `visibility` trick in `globals.css`: the printable (`#printable-thermal-receipt` / `#printable-a4-invoice`) is `position:absolute; top:0; left:0` relative to its nearest positioned ancestor. Moving it inside a transformed dialog (Radix/vaul) would shift or clip the print. **So the sale-complete screen keeps its own fixed overlay and DOM position for the printables; only its visible parts are restyled.** The payment modal's Print button prints the printable rendered in the till root, which does not move.
+- 6 `alert()` calls in the tills carry checkout errors (tray shortfall, save failure, drawer not updated, no dealer).
+
+### 12.2 Decisions
+1. **Layout by size** (same components, same state):
+   - **≥1024 px:** products left, cart column right (380 px retail / 400 px wholesale), as today.
+   - **<1024 px:** products use the full width; a **sticky cart bar** sits at the bottom ("3 items · Rs 12,450 · View cart"). It opens the cart as a **bottom sheet on phones** and a **right slide-over on tablets**. The Checkout / Process invoice button is inside the sheet and also on the bar once the cart has items.
+   - The cart markup is rendered once (one place in the DOM at a time), so inputs never duplicate.
+2. **Product grid:** 2 columns on phones, 3 on tablets, 3–4 on desktop. Bigger tiles (≥ 56 px tap height) with thumbnail, two-line name, price and a stock dot (text + colour, never colour alone). Category chips 40 px (44 px on touch), horizontally scrollable, sticky with the search box.
+3. **Cart lines:** 44 px quantity steppers and delete; wholesale unit-price field 40 px. Totals, tier badges and dealer discount unchanged in meaning.
+4. **Variant picker →** `ResponsiveDialog` (bottom sheet on phones). Larger colour/size chips, 48 px stepper; "Add to cart" in the thumb-reach footer. Same selection, stock and quantity rules (code untouched).
+5. **Payment →** `ResponsiveDialog`, cannot be dismissed while saving. Big amount display; quick-cash chips become 48 px buttons (same presets); change/balance figures large. Wholesale split lines, cheque fields and validation unchanged.
+6. **Sale complete:** keeps its overlay (print safety, see 12.1); full-screen on phones; a short **CSS/SVG check-mark draw** (~700 ms, no library, off with reduced motion) replaces Lottie — zero download cost on low-end phones.
+7. **Cash drawer modal →** `ResponsiveDialog` shell; its tabs, amounts, reasons and API calls unchanged. Its inner reset confirmation keeps its text.
+8. **Feedback:** the till `alert()`s become toasts with the **same text** (error toasts stay until dismissed). The tray-shortfall flow still opens the Add-cash dialog exactly as now.
+9. **Keyboard:** F1 focuses search (fix, per checklist). **No new shortcuts** (F2 = Pay etc.) until the client says yes — decision 5 stays open.
+10. **Print verification:** before any change, capture the receipt/invoice in print media from the current code; after the change, capture again and compare. Sales in tests are **mocked at the network layer** (no writes to the database or cash trays).
+
+### 12.3 Out of scope for Phase 3
+- The dealer form (`DealerAccountModal`) — Phase 4 with customers.
+- `/pos/cash-drawer` log page layout — Phase 4 (it is a table screen).
+- Any change to prices, tiers, discounts, promo validation, stock limits, invoice numbers or the API payloads.
+
 ## 11. Phase status
 
 | Phase | Status | Notes |
 |-------|--------|-------|
 | 0 — Safety net | ✅ Done | Branch `redesign/phase-0-safety-net`. Playwright baseline harness (`npm run baseline`, 114 screenshots across 3 roles × 3 viewports). Workflow checklist in `WORKFLOW-CHECKLIST.md`. **Vercel preview per branch must be confirmed by the team.** |
 | 1 — Design system | ✅ Approved and merged (client feedback folded into Phase 2) | Branch `redesign/phase-1-design-system`. Tokens with legacy aliases (the whole app is re-skinned with no markup changes); self-hosted fonts; shadcn (new-york, in `components/shadcn`); rebuilt Button/Badge/Card/Input with unchanged APIs; ResponsiveDialog, useConfirm, toast, ChannelTag, motion helpers. Client reviews the `/design-system` page. Guide: `DESIGN-SYSTEM.md`. Production build passes. |
-| 2 — App shell | ✅ Built, awaiting review (not committed — the team commits manually) | Section 10. Sidebar → rail/collapsible; phone tab bar + menu sheet; Ctrl+K search; new header; channel-edged cash pills; thin loader; skeletons; view transitions. Client feedback done: bigger buttons/fields (44 px default, 48 px on touch) and the new dropdown on every dropdown in the app (the 6 hand-built ones converted too). Nav parity with the old sidebar verified entry by entry. 117 screenshots (`SHOT_LABEL=phase-2`, phone/tablet as touch devices); interactive checks of dropdown, search, collapse, menu and tabs; tsc, lint on changed files, production build all pass. |
+| 2 — App shell | ✅ Merged | Section 10. Sidebar → rail/collapsible; phone tab bar + menu sheet; Ctrl+K search; new header; channel-edged cash pills; thin loader; skeletons; view transitions. Client feedback done: bigger buttons/fields (44 px default, 48 px on touch) and the new dropdown on every dropdown in the app (the 6 hand-built ones converted too). Nav parity with the old sidebar verified entry by entry. 117 screenshots (`SHOT_LABEL=phase-2`, phone/tablet as touch devices); interactive checks of dropdown, search, collapse, menu and tabs; tsc, lint on changed files, production build all pass. |
+| 3 — POS | ✅ Built, awaiting review (not committed — the team commits manually) | Section 12. Phone: 2-column grid, sticky cart bar, cart bottom sheet; tablet: cart slide-over; desktop: cart column. Variant picker, payment and cash drawer on `ResponsiveDialog`; sale-complete keeps its overlay for print safety, with a CSS tick animation. Till `alert()`s → persistent toasts (same text). F1 now focuses search. **Print parity verified:** receipt and A4 invoice captured in print media before and after — pixel-identical apart from the clock-based invoice digits. Flows checked with mocked sales (no DB writes): phone add → cart → pay → done; tablet slide-over; desktop F1 + scan; wholesale cash invoice; change-shortfall → Add cash; cash drawer tabs. tsc and production build pass. |

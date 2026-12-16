@@ -55,6 +55,12 @@ An icon must **never** share a colour family with the background it sits on.
 - **POS screens** keep the sidebar hidden at every size; the header's menu button opens the sheet.
 - Page changes use a short React View Transition (fade out, rise in); the loader is a thin brand-red bar at the top.
 
+## POS tills (Phase 3)
+
+- Shared pieces live in `components/pos/PosParts.tsx`: `PosSearchField`, `CategoryChips`, `ProductTile`, `ProductGrid`, `QtyStepper`, `CartSurface` (column ≥1024 px; bottom sheet on phones; slide-over on tablets) and `CartBar`. They hold no sale state.
+- **Never move `ThermalReceipt` / `A4Invoice` inside a Radix/vaul dialog** — print uses absolute positioning and a transformed parent shifts it. The sale-complete screen keeps its own fixed overlay for this reason.
+- Till errors use `toast.blocking()` (stays until closed), with the original message text.
+
 ## Motion
 
 - CSS transitions of 150–220 ms on `transform` and `opacity` only. `animate-fadeIn` and `animate-pop` are available.

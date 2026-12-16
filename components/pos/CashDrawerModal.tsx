@@ -3,13 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
-  X,
-  Wallet,
   ArrowDownRight,
   ArrowUpRight,
   PlusCircle,
   DollarSign,
-  Check,
   CheckCircle,
   RotateCcw,
   History,
@@ -34,6 +31,15 @@ import {
 } from '@/lib/cash-drawer';
 import { getTrayContextLine, getTrayFullLabel, getTrayLogsHref } from '@/lib/cash-drawer-labels';
 import { Button } from '@/components/ui/Button';
+import { ResponsiveDialog } from '@/components/ui/ResponsiveDialog';
+import { ChannelTag } from '@/components/ui/ChannelTag';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from '@/components/shadcn/alert-dialog';
+import { cn } from '@/lib/utils';
 
 interface CashDrawerModalProps {
   onClose: () => void;
@@ -211,99 +217,87 @@ export function CashDrawerModal({
     setTimeout(() => setSuccessMessage(null), 5000);
   };
 
-  return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-      <div className="bg-surface border border-border rounded-lg w-full max-w-md overflow-hidden shadow-float">
-        {/* Header */}
-        <div className="p-4 border-b border-border flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Wallet className="w-5 h-5 text-accent" />
-            <h2 className="text-base font-semibold text-text-primary tracking-wide">
-              {getTrayFullLabel(tray)}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 rounded-sm hover:bg-surface-hover text-text-tertiary hover:text-text-primary flex items-center justify-center transition-colors shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+  const tabs: Array<{ id: typeof activeTab; label: string }> = [
+    { id: 'OVERVIEW', label: 'Overview' },
+    { id: 'ADD', label: '+ Add' },
+    { id: 'DROP', label: 'Cash Drop' },
+    { id: 'RESET', label: 'Reset' },
+  ];
+  const fieldCls =
+    'w-full rounded-md border border-border-strong bg-surface px-3 text-text-primary outline-none focus:border-ink focus:ring-3 focus:ring-ink/10';
 
-        {/* Content */}
-        <div className="p-5 space-y-4">
+  return (
+    <>
+    <ResponsiveDialog
+      open
+      onOpenChange={(next) => !next && onClose()}
+      size="md"
+      title={getTrayFullLabel(tray)}
+      leading={<ChannelTag channel={tray} className="mt-0.5" />}
+      footer={
+        <>
+          <Link
+            href={getTrayLogsHref(tray)}
+            onClick={onClose}
+            className="mr-auto flex h-11 items-center gap-2 rounded-md px-2 text-sm font-semibold text-ink hover:bg-chrome-100 max-md:justify-center max-md:border max-md:border-border"
+          >
+            <History aria-hidden className="size-4 text-chrome-500" /> View detailed logs
+          </Link>
+          <Button variant="secondary" onClick={onClose} className="max-md:hidden">
+            Close
+          </Button>
+        </>
+      }
+    >
+        <div className="space-y-4">
           {successMessage && (
-            <div className="bg-success-soft border border-success-soft-border text-success text-xs font-semibold p-2.5 rounded-sm flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 shrink-0 text-success" />
+            <div role="status" className="flex items-center gap-2 rounded-md border border-ok-border bg-surface p-3 text-sm font-medium text-text-primary">
+              <CheckCircle aria-hidden className="size-4.5 shrink-0 text-ok" />
               <span>{successMessage}</span>
             </div>
           )}
           {errorMessage && (
-            <div className="bg-danger-soft border border-danger-soft-border text-danger text-xs font-semibold p-2.5 rounded-sm">
+            <div role="alert" className="rounded-md border border-danger-soft-border bg-danger-soft p-3 text-sm font-medium text-danger">
               {errorMessage}
             </div>
           )}
 
           {/* Main Total Display Card */}
-          <div className="bg-accent-soft p-4 rounded-md border border-accent-soft-border text-center space-y-1">
-            <span className="text-xs font-medium text-text-secondary block">
+          <div className="space-y-1 rounded-lg bg-ink p-4 text-center text-white">
+            <span className="block text-xs font-medium text-chrome-300">
               {tray === 'MAIN' ? 'Main Cash balance' : `Actual cash in ${getTrayFullLabel(tray)}`}
             </span>
-            <span className="text-3xl font-bold text-accent tabular-nums block">
+            <span className="block font-display text-4xl font-bold tracking-wide tabular-nums">
               {formatCurrency(cashInTray)}
             </span>
-            <span className="text-3xs text-text-tertiary block">{getTrayContextLine(tray)}</span>
+            <span className="block text-2xs text-chrome-400">{getTrayContextLine(tray)}</span>
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex border-b border-border text-xs font-medium overflow-x-auto">
-            <button
-              onClick={() => setActiveTab('OVERVIEW')}
-              className={`flex-1 min-w-[75px] py-2 text-center border-b-2 transition-colors whitespace-nowrap ${
-                activeTab === 'OVERVIEW'
-                  ? 'border-accent text-accent font-semibold'
-                  : 'border-transparent text-text-secondary hover:text-text-primary'
-              }`}
-            >
-              Overview
-            </button>
-            <button
-              onClick={() => setActiveTab('ADD')}
-              className={`flex-1 min-w-[75px] py-2 text-center border-b-2 transition-colors whitespace-nowrap ${
-                activeTab === 'ADD'
-                  ? 'border-accent text-accent font-semibold'
-                  : 'border-transparent text-text-secondary hover:text-text-primary'
-              }`}
-            >
-              + Add
-            </button>
-            <button
-              onClick={() => setActiveTab('DROP')}
-              className={`flex-1 min-w-[75px] py-2 text-center border-b-2 transition-colors whitespace-nowrap ${
-                activeTab === 'DROP'
-                  ? 'border-accent text-accent font-semibold'
-                  : 'border-transparent text-text-secondary hover:text-text-primary'
-              }`}
-            >
-              Cash Drop
-            </button>
-            <button
-              onClick={() => setActiveTab('RESET')}
-              className={`flex-1 min-w-[85px] py-2 text-center border-b-2 transition-colors whitespace-nowrap ${
-                activeTab === 'RESET'
-                  ? 'border-accent text-accent font-semibold'
-                  : 'border-transparent text-text-secondary hover:text-text-primary'
-              }`}
-            >
-              Reset
-            </button>
+          <div role="tablist" aria-label="Cash actions" className="grid grid-cols-4 gap-1 rounded-lg bg-chrome-100 p-1">
+            {tabs.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === t.id}
+                onClick={() => setActiveTab(t.id)}
+                className={cn(
+                  'h-10 rounded-md px-1 text-sm font-medium whitespace-nowrap transition-colors pointer-coarse:h-11',
+                  activeTab === t.id
+                    ? 'bg-surface font-semibold text-ink shadow-xs'
+                    : 'text-text-secondary hover:text-text-primary'
+                )}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
 
           {/* Tab Content */}
           {activeTab === 'OVERVIEW' && (
-            <div className="space-y-2 text-xs pt-1">
-              <div className="flex justify-between items-center p-2 rounded-sm bg-canvas border border-border">
+            <div className="space-y-2 text-sm">
+              <div className="flex min-h-12 items-center justify-between rounded-md border border-border bg-surface px-3">
                 <span className="text-text-secondary flex items-center gap-2">
                   <DollarSign className="w-4 h-4 text-text-tertiary" /> Opening Cash Float
                 </span>
@@ -312,7 +306,7 @@ export function CashDrawerModal({
                 </span>
               </div>
 
-              <div className="flex justify-between items-center p-2 rounded-sm bg-canvas border border-border">
+              <div className="flex min-h-12 items-center justify-between rounded-md border border-border bg-surface px-3">
                 <span className="text-text-secondary flex items-center gap-2">
                   <ArrowDownRight className="w-4 h-4 text-success" /> Cash Sales Collected
                 </span>
@@ -321,16 +315,16 @@ export function CashDrawerModal({
                 </span>
               </div>
 
-              <div className="flex justify-between items-center p-2 rounded-sm bg-canvas border border-border">
+              <div className="flex min-h-12 items-center justify-between rounded-md border border-border bg-surface px-3">
                 <span className="text-text-secondary flex items-center gap-2">
-                  <PlusCircle className="w-4 h-4 text-accent" /> Manual Cash Additions
+                  <PlusCircle className="w-4 h-4 text-central" /> Manual Cash Additions
                 </span>
-                <span className="font-semibold text-accent tabular-nums">
+                <span className="font-semibold text-text-primary tabular-nums">
                   +{formatCurrency(drawerData.manualAdds || 0)}
                 </span>
               </div>
 
-              <div className="flex justify-between items-center p-2 rounded-sm bg-canvas border border-border">
+              <div className="flex min-h-12 items-center justify-between rounded-md border border-border bg-surface px-3">
                 <span className="text-text-secondary flex items-center gap-2">
                   <ArrowUpRight className="w-4 h-4 text-danger" /> Safe Cash Drops
                 </span>
@@ -342,7 +336,7 @@ export function CashDrawerModal({
           )}
 
           {activeTab === 'ADD' && (
-            <form onSubmit={handleRecordAdd} className="space-y-3 pt-1 text-xs">
+            <form onSubmit={handleRecordAdd} className="space-y-3.5 text-sm">
               {tray === 'MAIN' && (
                 <p className="text-text-secondary leading-relaxed">
                   Adds physical cash to the Main Cash register.
@@ -357,7 +351,7 @@ export function CashDrawerModal({
                 </p>
               )}
               <div>
-                <label className="text-text-secondary block mb-1 font-medium">
+                <label className="mb-1.5 block text-sm font-medium text-text-secondary">
                   {tray === 'MAIN' ? 'Cash to add (Rs.)' : 'Amount to add to cash tray (Rs.)'}
                 </label>
                 <input
@@ -365,12 +359,13 @@ export function CashDrawerModal({
                   value={cashAddInput}
                   onChange={(e) => setCashAddInput(e.target.value)}
                   placeholder="e.g. 5000"
-                  className="w-full bg-canvas border border-border text-base font-semibold text-text-primary px-3 py-2 rounded-sm outline-none focus:border-accent tabular-nums"
+                  inputMode="decimal"
+                  className={cn(fieldCls, 'h-12 text-lg font-semibold tabular-nums')}
                   required
                 />
               </div>
               <div>
-                <label className="text-text-secondary block mb-1 font-medium">
+                <label className="mb-1.5 block text-sm font-medium text-text-secondary">
                   Reason *
                 </label>
                 <textarea
@@ -378,11 +373,11 @@ export function CashDrawerModal({
                   onChange={(e) => setCashAddReason(e.target.value)}
                   placeholder="e.g. Change float top-up, petty cash reimbursement"
                   rows={2}
-                  className="w-full bg-canvas border border-border text-sm text-text-primary px-3 py-2 rounded-sm outline-none focus:border-accent resize-none"
+                  className={cn(fieldCls, 'resize-none py-2.5 text-sm')}
                   required
                 />
               </div>
-              <Button type="submit" className="w-full font-semibold" disabled={isSubmitting || !cashAddReason.trim() || !cashAddInput}>
+              <Button type="submit" size="lg" className="w-full font-semibold" disabled={isSubmitting || !cashAddReason.trim() || !cashAddInput}>
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -390,7 +385,7 @@ export function CashDrawerModal({
                   </>
                 ) : (
                   <>
-                    <PlusCircle className="w-4 h-4" />{' '}
+                    <PlusCircle className="w-4 h-4 text-chrome-300" />{' '}
                     <span>{tray === 'MAIN' ? 'Add to Main Cash' : 'Add to tray (from Main Cash)'}</span>
                   </>
                 )}
@@ -399,7 +394,7 @@ export function CashDrawerModal({
           )}
 
           {activeTab === 'DROP' && (
-            <form onSubmit={handleRecordDrop} className="space-y-3 pt-1 text-xs">
+            <form onSubmit={handleRecordDrop} className="space-y-3.5 text-sm">
               {tray === 'MAIN' && (
                 <p className="text-text-secondary leading-relaxed">
                   Withdraws physical cash (available{' '}
@@ -410,13 +405,13 @@ export function CashDrawerModal({
                 <div>
                   <span className="text-text-secondary block mb-1.5 font-medium">Send removed cash to</span>
                   <div className="flex flex-col gap-2">
-                    <label className="flex items-start gap-2 p-2 rounded-sm border border-border bg-canvas cursor-pointer">
+                    <label className="flex min-h-12 cursor-pointer items-start gap-3 rounded-md border border-border bg-surface p-3 has-checked:border-ink has-checked:ring-1 has-checked:ring-ink">
                       <input
                         type="radio"
                         name="cashDropDestination"
                         checked={cashDropDestination === 'MAIN'}
                         onChange={() => setCashDropDestination('MAIN')}
-                        className="mt-0.5"
+                        className="mt-1 size-4 accent-ink"
                       />
                       <span>
                         <span className="font-medium text-text-primary block">Main Cash</span>
@@ -425,13 +420,13 @@ export function CashDrawerModal({
                         </span>
                       </span>
                     </label>
-                    <label className="flex items-start gap-2 p-2 rounded-sm border border-border bg-canvas cursor-pointer">
+                    <label className="flex min-h-12 cursor-pointer items-start gap-3 rounded-md border border-border bg-surface p-3 has-checked:border-ink has-checked:ring-1 has-checked:ring-ink">
                       <input
                         type="radio"
                         name="cashDropDestination"
                         checked={cashDropDestination === 'OTHER'}
                         onChange={() => setCashDropDestination('OTHER')}
-                        className="mt-0.5"
+                        className="mt-1 size-4 accent-ink"
                       />
                       <span>
                         <span className="font-medium text-text-primary block">Other</span>
@@ -444,7 +439,7 @@ export function CashDrawerModal({
                 </div>
               )}
               <div>
-                <label className="text-text-secondary block mb-1 font-medium">
+                <label className="mb-1.5 block text-sm font-medium text-text-secondary">
                   {isPosTray ? 'Amount to remove from tray (Rs.)' : 'Cash to withdraw (Rs.)'}
                 </label>
                 <input
@@ -452,12 +447,13 @@ export function CashDrawerModal({
                   value={cashDropInput}
                   onChange={(e) => setCashDropInput(e.target.value)}
                   placeholder="e.g. 10000"
-                  className="w-full bg-canvas border border-border text-base font-semibold text-text-primary px-3 py-2 rounded-sm outline-none focus:border-accent tabular-nums"
+                  inputMode="decimal"
+                  className={cn(fieldCls, 'h-12 text-lg font-semibold tabular-nums')}
                   required
                 />
               </div>
               <div>
-                <label className="text-text-secondary block mb-1 font-medium">
+                <label className="mb-1.5 block text-sm font-medium text-text-secondary">
                   Reason *
                 </label>
                 <textarea
@@ -465,11 +461,11 @@ export function CashDrawerModal({
                   onChange={(e) => setCashDropReason(e.target.value)}
                   placeholder="e.g. End-of-day safe deposit, excess cash to vault"
                   rows={2}
-                  className="w-full bg-canvas border border-border text-sm text-text-primary px-3 py-2 rounded-sm outline-none focus:border-accent resize-none"
+                  className={cn(fieldCls, 'resize-none py-2.5 text-sm')}
                   required
                 />
               </div>
-              <Button type="submit" className="w-full font-semibold" disabled={isSubmitting || !cashDropReason.trim() || !cashDropInput}>
+              <Button type="submit" size="lg" className="w-full font-semibold" disabled={isSubmitting || !cashDropReason.trim() || !cashDropInput}>
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -477,7 +473,7 @@ export function CashDrawerModal({
                   </>
                 ) : (
                   <>
-                    <ArrowUpRight className="w-4 h-4" />
+                    <ArrowUpRight className="w-4 h-4 text-chrome-300" />
                     <span>Record Cash Drop</span>
                   </>
                 )}
@@ -486,9 +482,9 @@ export function CashDrawerModal({
           )}
 
           {activeTab === 'RESET' && (
-            <form onSubmit={handleResetDrawer} className="space-y-3 pt-1 text-xs">
+            <form onSubmit={handleResetDrawer} className="space-y-3.5 text-sm">
               {tray === 'MAIN' && (
-                <div className="bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 p-2.5 rounded-sm text-xs leading-relaxed space-y-2">
+                <div className="space-y-2 rounded-md border border-warn-border bg-warn-soft p-3 text-sm leading-relaxed text-text-primary">
                   <p>
                     <strong>Reset Main Cash</strong> sets physical cash to the amount below and clears
                     session cash counters. Retail and wholesale trays are not changed.
@@ -503,7 +499,7 @@ export function CashDrawerModal({
                 </div>
               )}
               {isPosTray && (
-                <div className="bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 p-2.5 rounded-sm text-xs leading-relaxed space-y-2">
+                <div className="space-y-2 rounded-md border border-warn-border bg-warn-soft p-3 text-sm leading-relaxed text-text-primary">
                   <p>
                     <strong>Start New Day / Reset Drawer:</strong> Clears sales, manual adds, and drops
                     for a fresh session. Opening float is set to the amount below.
@@ -534,7 +530,7 @@ export function CashDrawerModal({
                 </div>
               )}
               <div>
-                <label className="text-text-secondary block mb-1 font-medium">
+                <label className="mb-1.5 block text-sm font-medium text-text-secondary">
                   {tray === 'MAIN' ? 'Physical cash after reset (Rs.)' : 'Opening float after reset (Rs.)'}
                 </label>
                 <input
@@ -542,11 +538,12 @@ export function CashDrawerModal({
                   value={resetFloatInput}
                   onChange={(e) => setResetFloatInput(e.target.value)}
                   placeholder="e.g. 25000"
-                  className="w-full bg-canvas border border-border text-base font-semibold text-text-primary px-3 py-2 rounded-sm outline-none focus:border-accent tabular-nums"
+                  inputMode="decimal"
+                  className={cn(fieldCls, 'h-12 text-lg font-semibold tabular-nums')}
                   required
                 />
               </div>
-              <Button type="submit" variant="primary" className="w-full font-semibold" disabled={isSubmitting || !resetFloatInput}>
+              <Button type="submit" variant="primary" size="lg" className="w-full font-semibold" disabled={isSubmitting || !resetFloatInput}>
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -554,7 +551,7 @@ export function CashDrawerModal({
                   </>
                 ) : (
                   <>
-                    <RotateCcw className="w-4 h-4" />{' '}
+                    <RotateCcw className="w-4 h-4 text-chrome-300" />{' '}
                     <span>{tray === 'MAIN' ? 'Reset Main Cash' : 'Reset Drawer for New Day'}</span>
                   </>
                 )}
@@ -563,81 +560,51 @@ export function CashDrawerModal({
           )}
         </div>
 
-        {/* Footer */}
-        <div className="p-4 border-t border-border flex items-center justify-between">
-          <Link
-            href={getTrayLogsHref(tray)}
-            onClick={onClose}
-            className="text-xs font-semibold text-accent hover:underline flex items-center gap-1.5"
-          >
-            <History className="w-3.5 h-3.5" /> View detailed logs
-          </Link>
-          <Button variant="ghost" onClick={onClose}>
-            Close
-          </Button>
-        </div>
-      </div>
+    </ResponsiveDialog>
 
-      {showMainResetWarning && (
-        <div className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4">
-          <div
-            className="bg-surface border border-border rounded-lg w-full max-w-sm overflow-hidden shadow-float"
-            role="alertdialog"
-            aria-labelledby="main-reset-title"
-            aria-describedby="main-reset-desc"
-          >
-            <div className="p-4 border-b border-border flex items-start gap-3">
-              <div className="p-2 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">
-                <AlertTriangle className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <h3 id="main-reset-title" className="text-sm font-semibold text-text-primary">
-                  Reset Main Cash?
-                </h3>
-                <p id="main-reset-desc" className="text-xs text-text-secondary mt-1 leading-relaxed">
-                  This will set physical Main Cash to{' '}
-                  <strong className="text-text-primary tabular-nums">
-                    {formatCurrency(resetFloatPreview)}
-                  </strong>{' '}
-                  (cash now{' '}
-                  <strong className="text-text-primary tabular-nums">
-                    {formatCurrency(cashInTray)}
-                  </strong>
-                  ). Session cash counters reset; audit logs remain. This cannot be undone from this screen.
-                </p>
-              </div>
+      <AlertDialog open={showMainResetWarning} onOpenChange={setShowMainResetWarning}>
+        <AlertDialogContent className="gap-0 p-0 sm:max-w-sm">
+          <div className="flex items-start gap-3 border-b border-border p-5">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-warn-border bg-surface">
+              <AlertTriangle aria-hidden className="size-5 text-warn" />
             </div>
-            <div className="p-4 flex gap-2 justify-end">
-              <Button type="button" variant="ghost" onClick={() => setShowMainResetWarning(false)}>
-                Cancel
-              </Button>
-              <Button
-                type="button"
-                variant="primary"
-                disabled={isSubmitting}
-                onClick={executeResetDrawer}
-                className="bg-amber-600 hover:bg-amber-700 border-amber-600 font-semibold"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Resetting Main Cash...</span>
-                  </>
-                ) : (
-                  <>
-                    <RotateCcw className="w-4 h-4" />
-                    <span>Yes, reset Main Cash</span>
-                  </>
-                )}
-              </Button>
+            <div className="min-w-0">
+              <AlertDialogTitle className="text-base font-semibold text-text-primary">
+                Reset Main Cash?
+              </AlertDialogTitle>
+              <AlertDialogDescription className="mt-1 text-sm leading-relaxed text-text-secondary">
+                This will set physical Main Cash to{' '}
+                <strong className="text-text-primary tabular-nums">
+                  {formatCurrency(resetFloatPreview)}
+                </strong>{' '}
+                (cash now{' '}
+                <strong className="text-text-primary tabular-nums">
+                  {formatCurrency(cashInTray)}
+                </strong>
+                ). Session cash counters reset; audit logs remain. This cannot be undone from this screen.
+              </AlertDialogDescription>
             </div>
           </div>
-        </div>
-      )}
-    </div>
+          <div className="grid grid-cols-2 gap-2 p-4 sm:flex sm:justify-end">
+            <Button type="button" variant="secondary" onClick={() => setShowMainResetWarning(false)} autoFocus>
+              Cancel
+            </Button>
+            <Button type="button" variant="danger" disabled={isSubmitting} onClick={executeResetDrawer}>
+              {isSubmitting ? (
+                <>
+                  <Loader2 aria-hidden className="size-4 animate-spin" />
+                  <span>Resetting Main Cash...</span>
+                </>
+              ) : (
+                <>
+                  <RotateCcw aria-hidden className="size-4" />
+                  <span>Yes, reset Main Cash</span>
+                </>
+              )}
+            </Button>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
-
-
-
-

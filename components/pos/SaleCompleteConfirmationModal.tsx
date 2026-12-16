@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { CheckCircle, Printer, X } from 'lucide-react';
+import { Printer, X } from 'lucide-react';
 import { formatCurrency } from '@/lib/pricing-engine';
 import { Button } from '@/components/ui/Button';
 import { ReceiptPreview, ReceiptPreviewSale } from '@/components/pos/ReceiptPreview';
@@ -35,39 +35,53 @@ export function SaleCompleteConfirmationModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4 print:p-0">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="sale-complete-title"
+      className="fixed inset-0 z-[60] flex items-stretch justify-center bg-ink/55 sm:items-center sm:p-4 print:p-0"
+    >
       <div
         className={cn(
-          'bg-surface border border-border rounded-lg w-full overflow-hidden shadow-float flex flex-col max-h-[90vh] print:max-h-none print:border-0 print:shadow-none print:bg-transparent',
-          mode === 'WHOLESALE' ? 'max-w-4xl' : 'max-w-md'
+          'flex w-full flex-col overflow-hidden bg-surface shadow-float sm:max-h-[90vh] sm:rounded-lg sm:border sm:border-border print:max-h-none print:border-0 print:shadow-none print:bg-transparent',
+          mode === 'WHOLESALE' ? 'sm:max-w-4xl' : 'sm:max-w-md'
         )}
       >
-        <div className="p-4 border-b border-border flex items-start justify-between gap-3 shrink-0 print:hidden">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="p-2 rounded-full bg-success-soft text-success shrink-0">
-              <CheckCircle className="w-5 h-5" />
-            </div>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4 sm:px-5 print:hidden">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <svg
+              aria-hidden
+              viewBox="0 0 52 52"
+              className="success-tick size-12 shrink-0"
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="26" cy="26" r="24" stroke="var(--color-ok)" strokeWidth="2.5" />
+              <path d="M15 27 l7.5 7.5 L37 19" stroke="var(--color-ok)" strokeWidth="4" />
+            </svg>
             <div className="min-w-0">
-              <h2 className="text-base font-semibold text-text-primary">
+              <h2 id="sale-complete-title" className="font-display text-xl font-semibold tracking-wide text-ink">
                 {mode === 'WHOLESALE' ? 'Wholesale invoice generated' : 'Sale completed'}
               </h2>
-              <p className="text-xs text-text-secondary mt-0.5">
-                {sale.invoiceNumber} · {formatCurrency(sale.grandTotal)}
+              <p className="mt-0.5 truncate text-sm text-text-secondary">
+                <span className="font-mono">{sale.invoiceNumber}</span> ·{' '}
+                <span className="font-semibold tabular-nums text-text-primary">{formatCurrency(sale.grandTotal)}</span>
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-sm hover:bg-surface-hover text-text-tertiary hover:text-text-primary flex items-center justify-center shrink-0"
+            className="flex size-10 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-chrome-100 hover:text-text-primary"
             aria-label="Close"
           >
-            <X className="w-4 h-4" />
+            <X aria-hidden className="size-5" />
           </button>
         </div>
 
-        <div className="p-4 space-y-3 overflow-y-auto flex-1 min-h-0 print:p-0 print:overflow-visible">
-          <p className="text-xs text-text-secondary leading-relaxed print:hidden">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-canvas p-4 sm:p-5 print:overflow-visible print:bg-transparent print:p-0">
+          <p className="text-sm leading-relaxed text-text-secondary print:hidden">
             {mode === 'WHOLESALE'
               ? 'Wholesale sales invoice preview below. Click "Print invoice" to generate physical printout or save as PDF.'
               : 'Receipt preview below. Click "Print receipt" to produce the physical receipt.'}
@@ -76,7 +90,7 @@ export function SaleCompleteConfirmationModal({
           {mode === 'WHOLESALE' && wholesaleInvoice ? (
             <A4InvoicePreview sale={wholesaleInvoice} />
           ) : (
-            <div className="mx-auto w-full max-w-[280px]">
+            <div className="mx-auto w-full max-w-[280px] shadow-raise">
               <ReceiptPreview sale={sale} mode={mode} />
             </div>
           )}
@@ -89,12 +103,12 @@ export function SaleCompleteConfirmationModal({
           <ThermalReceipt sale={retailReceipt} />
         )}
 
-        <div className="p-4 border-t border-border flex flex-col sm:flex-row gap-2 sm:justify-end shrink-0 print:hidden">
-          <Button type="button" variant="secondary" onClick={handlePrint} className="sm:order-1">
-            <Printer className="w-4 h-4" />{' '}
+        <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-border px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex sm:justify-end sm:px-5 print:hidden">
+          <Button type="button" variant="secondary" size="lg" onClick={handlePrint} className="sm:order-1">
+            <Printer aria-hidden className="size-5 text-chrome-500" />{' '}
             {mode === 'WHOLESALE' ? 'Print invoice' : 'Print receipt'}
           </Button>
-          <Button type="button" onClick={onClose} className="sm:order-2">
+          <Button type="button" size="lg" onClick={onClose} className="sm:order-2" autoFocus>
             Done — new sale
           </Button>
         </div>

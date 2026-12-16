@@ -277,6 +277,31 @@ summary:focus-visible,
   text-overflow: ellipsis;
 }
 
+/* Sale-complete tick: ring then check draw in (~700 ms). Pure SVG/CSS, no library. */
+.success-tick circle {
+  stroke-dasharray: 152;
+  stroke-dashoffset: 152;
+  animation: tick-ring 420ms var(--ease-out-quint) forwards;
+}
+.success-tick path {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: tick-check 300ms 360ms var(--ease-out-quint) forwards;
+}
+@keyframes tick-ring {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes tick-check {
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .success-tick circle,
+  .success-tick path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
 /* Larger click targets on touch screens (client feedback, Phase 2).
    :where() = zero specificity, so a screen can still opt out with `min-h-0`. */
 @media (pointer: coarse) {

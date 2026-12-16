@@ -1,18 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  ShoppingCart,
-  Trash2,
-  Tag,
-  Plus,
-  Minus,
-  CheckCircle,
-  LayoutGrid,
-  Search,
-  BadgePercent,
-  X,
-} from 'lucide-react';
+import { ShoppingCart, Trash2, Tag, CheckCircle, BadgePercent, X } from 'lucide-react';
 import { CartItem, PaymentMethod } from '@/types';
 import { productCatalogImageUrl } from '@/lib/product-catalog-image';
 import { formatCurrency } from '@/lib/pricing-engine';
@@ -21,10 +10,8 @@ import { PaymentModal } from '@/components/pos/PaymentModal';
 import { SaleCompleteConfirmationModal } from '@/components/pos/SaleCompleteConfirmationModal';
 import type { ReceiptPreviewSale } from '@/components/pos/ReceiptPreview';
 import { ThermalReceipt } from '@/components/print/ThermalReceipt';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { ProductThumb } from '@/components/ui/ProductThumb';
 import { CashDrawerModal } from '@/components/pos/CashDrawerModal';
 import {
   getCashDrawerData,
@@ -32,7 +19,18 @@ import {
   recordCashSale,
   refreshCashDrawerCache,
 } from '@/lib/cash-drawer';
-import { cn } from '@/lib/utils';
+import { toast } from '@/lib/toast';
+import {
+  CartBar,
+  CartSurface,
+  CategoryChips,
+  PosFlash,
+  PosSearchField,
+  ProductGrid,
+  ProductTile,
+  QtyStepper,
+  useWideTill,
+} from '@/components/pos/PosParts';
 import type { PosCategoryOption } from '@/lib/pos-catalog';
 import { loadPosCart, reconcilePosCartWithCatalog, savePosCart } from '@/lib/pos-cart-storage';
 
@@ -102,6 +100,9 @@ export function RetailPosTerminal({
   const [completedSalePreview, setCompletedSalePreview] = useState<ReceiptPreviewSale | null>(null);
 
   const [scanMessage, setScanMessage] = useState<string | null>(null);
+  const [cartOpen, setCartOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const isWide = useWideTill();
 
   // Barcode scan or SKU enter submit handler
   const handleBarcodeSubmit = (e?: React.FormEvent) => {
@@ -160,6 +161,8 @@ export function RetailPosTerminal({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'F1') {
         e.preventDefault();
+        searchRef.current?.focus();
+        searchRef.current?.select();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -302,13 +305,13 @@ export function RetailPosTerminal({
         try {
           await refreshCashDrawerCache();
         } catch (err) {
-          alert(err instanceof Error ? err.message : 'Could not check the retail cash tray.');
+          toast.blocking(err instanceof Error ? err.message : 'Could not check the retail cash tray.');
           return;
         }
         const trayTotal = getDrawerTotal(getCashDrawerData('RETAIL'));
         if (changeDue > trayTotal + 0.001) {
           const shortfall = changeDue - trayTotal;
-          alert(
+          toast.blocking(
             `Not enough cash in the Retail tray to give change. Tray has ${formatCurrency(trayTotal)}; change is ${formatCurrency(changeDue)}. Add at least ${formatCurrency(shortfall)} to the Retail tray, then complete the payment.`
           );
           setRetailCashShortfall(shortfall);
@@ -351,7 +354,7 @@ export function RetailPosTerminal({
         savedCreatedAt = new Date(data.sale.createdAt);
       }
     } catch (err: any) {
-      alert(err.message || 'Could not save sale to the ledger. Please try again.');
+      toast.blocking(err.message || 'Could not save sale to the ledger. Please try again.');
       return;
     }
 
@@ -400,7 +403,7 @@ export function RetailPosTerminal({
         );
       } catch (err) {
         console.error('Failed to record cash sale in drawer', err);
-        alert(
+        toast.blocking(
           err instanceof Error
             ? err.message
             : 'Sale saved but cash drawer was not updated. Check Main Cash / retail tray.'
@@ -431,284 +434,259 @@ export function RetailPosTerminal({
     ...posCategories,
   ];
 
-  return (
-    <div className="h-full p-4 flex flex-col lg:flex-row gap-4 select-none">
-      {/* LEFT COLUMN: Catalog & Search */}
-      <div className="flex-1 flex flex-col min-w-0 bg-surface border border-border rounded-md overflow-hidden">
-        {/* Search & Category Filter Header */}
-        <div className="p-3 border-b border-border space-y-3 shrink-0">
-          <form onSubmit={handleBarcodeSubmit} className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Scan barcode or search product / SKU (Press Enter to add)..."
-              className="w-full bg-surface border border-border pl-9 pr-3 py-2.5 rounded-sm text-sm text-text-primary placeholder:text-text-tertiary outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
-            />
-          </form>
+  const itemCount = cart.reduce((a, b) => a + b.quantity, 0);
 
-          {scanMessage && (
-            <div className="bg-success-soft border border-success-soft-border text-success text-xs font-semibold px-3 py-2 rounded-sm flex items-center gap-2 animate-fadeIn">
-              <CheckCircle className="w-4 h-4 shrink-0" />
-              <span>{scanMessage}</span>
-            </div>
-          )}
+  const openPayment = () => {
+    setCartOpen(false);
+    setShowPaymentModal(true);
+  };
 
-          {/* Category Chips */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            {categoryChips.map((cat) => {
-              const isSelected = selectedCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={cn(
-                    'px-3 py-1.5 rounded-sm text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors border',
-                    isSelected
-                      ? 'bg-accent text-white border-accent'
-                      : 'bg-surface text-text-secondary border-border hover:border-text-tertiary hover:text-text-primary'
-                  )}
-                >
-                  {cat.id === 'ALL' ? (
-                    <LayoutGrid className="w-3.5 h-3.5" />
-                  ) : (
-                    <Tag className="w-3.5 h-3.5" />
-                  )}
-                  {cat.name}
-                </button>
-              );
-            })}
-          </div>
+  const cartPanel = (
+    <>
+      {/* Cart header */}
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <ShoppingCart aria-hidden className="size-5 text-chrome-500" />
+          <h2 className="font-display text-lg font-semibold tracking-wide text-ink">Cart</h2>
+          <span className="rounded-full bg-chrome-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-text-secondary">
+            {itemCount} items
+          </span>
         </div>
-
-        {/* Product Cards Grid */}
-        <div className="flex-1 overflow-y-auto p-3 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 content-start">
-          {filteredProducts.map((product) => {
-            const totalStock = product.variants.reduce((acc, v) => acc + v.stockQuantity, 0);
-            const isLowStock = totalStock > 0 && totalStock <= 5;
-            const minPrice = Math.min(...product.variants.map((v) => v.retailPrice));
-
-            return (
-              <button
-                key={product.id}
-                onClick={() => setActiveModalProduct(product)}
-                className="text-left border border-border rounded-md p-2.5 flex flex-col justify-between hover:border-accent transition-colors bg-surface h-fit"
-              >
-                <div>
-                  {/* Top Badges */}
-                  <div className="flex items-center justify-between mb-2 gap-1">
-                    <Badge variant="neutral" className="truncate">
-                      {product.brand.name} • {product.category.name}
-                    </Badge>
-                    <Badge variant={totalStock === 0 ? 'danger' : isLowStock ? 'warning' : 'success'}>
-                      {totalStock === 0 ? 'Out' : `${totalStock} left`}
-                    </Badge>
-                  </div>
-
-                  <div className="flex items-center gap-2.5">
-                    <ProductThumb
-                      categoryName={product.category.name}
-                      imageUrl={productCatalogImageUrl(product)}
-                      alt={product.name}
-                      className="w-10 h-10 rounded-sm shrink-0"
-                      iconClassName="w-5 h-5"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-medium text-xs text-text-primary line-clamp-1 leading-snug">
-                        {product.name}
-                      </h3>
-                      <p className="text-2xs text-text-secondary mt-0.5">
-                        {product.variants.length} variant{product.variants.length > 1 ? 's' : ''}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-2.5 pt-2 border-t border-border flex items-center justify-between text-xs">
-                  <span className="text-xs font-semibold text-text-primary tabular-nums">
-                    {formatCurrency(minPrice)}
-                  </span>
-                  <span className="flex items-center gap-1 text-accent font-medium text-2xs">
-                    <Plus className="w-3.5 h-3.5" /> Add
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* RIGHT COLUMN: POS Cart & Checkout */}
-      <div className="w-full lg:w-80 bg-surface border border-border rounded-md flex flex-col select-none shrink-0 overflow-hidden">
-        {/* Cart Header */}
-        <div className="p-3 border-b border-border flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2">
-            <ShoppingCart className="w-4 h-4 text-text-secondary" />
-            <h2 className="font-semibold text-sm text-text-primary">Cart</h2>
-            <Badge variant="neutral">{cart.reduce((a, b) => a + b.quantity, 0)} items</Badge>
-          </div>
+        <div className="flex items-center gap-1">
           {cart.length > 0 && (
             <button
+              type="button"
               onClick={() => setCart([])}
-              className="text-xs text-danger hover:underline flex items-center gap-1 font-medium"
+              className="flex h-10 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-text-secondary transition-colors hover:bg-chrome-100 hover:text-text-primary"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 aria-hidden className="size-4 text-danger" />
               Clear
             </button>
           )}
+          {!isWide && (
+            <button
+              type="button"
+              onClick={() => setCartOpen(false)}
+              aria-label="Close cart"
+              className="flex size-10 items-center justify-center rounded-md text-text-secondary hover:bg-chrome-100"
+            >
+              <X aria-hidden className="size-5" />
+            </button>
+          )}
         </div>
+      </div>
 
-        {/* Cart Items List */}
-        <div className="flex-1 overflow-y-auto p-2.5 space-y-2">
-          {cart.length === 0 ? (
-            <EmptyState
-              icon={ShoppingCart}
-              title="Cart is empty"
-              description="Search or select a product to begin a sale."
-            />
-          ) : (
-            cart.map((item) => (
-              <div
+      {/* Cart lines */}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
+        {cart.length === 0 ? (
+          <EmptyState
+            icon={ShoppingCart}
+            title="Cart is empty"
+            description="Search or select a product to begin a sale."
+          />
+        ) : (
+          <ul className="space-y-2">
+            {cart.map((item) => (
+              <li
                 key={item.variantId}
-                className="border border-border rounded-sm p-2.5 flex items-center justify-between gap-2"
+                className="flex items-center gap-3 rounded-lg border border-border bg-surface p-3"
               >
-                <div className="flex-1 min-w-0">
-                  <h4 className="font-medium text-xs text-text-primary truncate">
-                    {item.productName}
-                  </h4>
-                  <div className="flex items-center gap-1.5 text-2xs text-text-secondary mt-0.5">
-                    <span>{item.color} / {item.size}</span>
-                    <span className="text-text-tertiary">•</span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-text-primary">{item.productName}</p>
+                  <p className="mt-0.5 truncate text-xs text-text-secondary">
+                    {item.color} / {item.size}
+                    <span className="text-text-tertiary"> · </span>
                     <span className="font-mono text-text-tertiary">{item.sku}</span>
-                  </div>
-                  <div className="text-xs font-semibold text-text-primary mt-1 tabular-nums">
+                  </p>
+                  <p className="mt-1 text-sm font-bold tabular-nums text-ink">
                     {formatCurrency(item.effectiveUnitPrice)}
-                  </div>
+                  </p>
                 </div>
-
-                {/* Quantity Controls */}
-                <div className="flex items-center gap-1 bg-surface-hover p-0.5 rounded-sm border border-border shrink-0">
-                  <button
-                    onClick={() => updateQuantity(item.variantId, -1)}
-                    className="w-6 h-6 rounded-sm hover:bg-surface flex items-center justify-center text-text-secondary"
-                  >
-                    <Minus className="w-3 h-3" />
-                  </button>
-                  <span className="w-6 text-center text-xs font-medium text-text-primary tabular-nums">
-                    {item.quantity}
-                  </span>
-                  <button
-                    onClick={() => updateQuantity(item.variantId, 1)}
-                    className="w-6 h-6 rounded-sm hover:bg-surface flex items-center justify-center text-text-secondary"
-                  >
-                    <Plus className="w-3 h-3" />
-                  </button>
-                </div>
-
+                <QtyStepper
+                  value={item.quantity}
+                  label={item.productName}
+                  onDecrement={() => updateQuantity(item.variantId, -1)}
+                  onIncrement={() => updateQuantity(item.variantId, 1)}
+                  canIncrement={item.quantity < item.stockQuantity}
+                />
                 <button
+                  type="button"
                   onClick={() => removeItem(item.variantId)}
-                  className="text-text-tertiary hover:text-danger p-1 transition-colors shrink-0"
+                  aria-label={`Remove ${item.productName}`}
+                  className="-mr-1 flex size-10 shrink-0 items-center justify-center rounded-md text-chrome-500 transition-colors hover:bg-chrome-100 hover:text-danger pointer-coarse:size-11"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 aria-hidden className="size-4.5" />
                 </button>
-              </div>
-            ))
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {/* Totals & checkout */}
+      <div className="shrink-0 space-y-3 border-t border-border bg-chrome-50/60 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="space-y-1.5">
+          {appliedPromo ? (
+            <div className="flex items-center justify-between gap-2 rounded-md border border-ok-border bg-surface py-1 pr-1 pl-3">
+              <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-text-primary">
+                <BadgePercent aria-hidden className="size-4 shrink-0 text-ok" />
+                <span className="truncate">
+                  {appliedPromo.code} · {appliedPromo.label}
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={removePromo}
+                aria-label="Remove promo code"
+                className="flex size-9 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-chrome-100"
+              >
+                <X aria-hidden className="size-4" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={promoCodeInput}
+                onChange={(e) => {
+                  setPromoCodeInput(e.target.value);
+                  if (promoError) setPromoError(null);
+                }}
+                onKeyDown={(e) => e.key === 'Enter' && handleApplyPromo()}
+                placeholder="Promo code"
+                aria-label="Promo code"
+                aria-invalid={promoError ? true : undefined}
+                className="h-10 min-w-0 flex-1 rounded-md border border-border-strong bg-surface px-3 text-sm font-medium tracking-wide text-text-primary uppercase outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-text-tertiary focus:border-ink focus:ring-3 focus:ring-ink/10 aria-invalid:border-danger pointer-coarse:h-11"
+              />
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleApplyPromo}
+                disabled={!promoCodeInput.trim() || isApplyingPromo}
+                className="h-10 pointer-coarse:h-11"
+              >
+                {isApplyingPromo ? 'Checking…' : 'Apply'}
+              </Button>
+            </div>
+          )}
+          {promoError && (
+            <p role="alert" className="text-xs font-medium text-danger">
+              {promoError}
+            </p>
           )}
         </div>
 
-        {/* Cart Totals & Checkout Button */}
-        <div className="p-3 border-t border-border space-y-2.5 shrink-0">
-          {/* Promo Code */}
-          <div className="space-y-1.5">
-            {appliedPromo ? (
-              <div className="flex items-center justify-between gap-2 bg-success-soft border border-success-soft-border rounded-sm px-2.5 py-1.5">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-success">
-                  <BadgePercent className="w-3.5 h-3.5" />
-                  {appliedPromo.code} · {appliedPromo.label}
-                </span>
-                <button
-                  onClick={removePromo}
-                  className="text-success hover:opacity-70 transition-opacity"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5">
-                <input
-                  type="text"
-                  value={promoCodeInput}
-                  onChange={(e) => {
-                    setPromoCodeInput(e.target.value);
-                    if (promoError) setPromoError(null);
-                  }}
-                  onKeyDown={(e) => e.key === 'Enter' && handleApplyPromo()}
-                  placeholder="Promo code"
-                  className="flex-1 min-w-0 bg-surface border border-border text-xs text-text-primary rounded-sm px-2.5 py-1.5 outline-none focus:border-accent placeholder:text-text-tertiary"
-                />
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={handleApplyPromo}
-                  disabled={!promoCodeInput.trim() || isApplyingPromo}
-                >
-                  {isApplyingPromo ? 'Checking…' : 'Apply'}
-                </Button>
-              </div>
-            )}
-            {promoError && <p className="text-2xs text-danger">{promoError}</p>}
+        <dl className="space-y-1.5 text-sm">
+          <div className="flex justify-between text-text-secondary">
+            <dt>Subtotal</dt>
+            <dd className="tabular-nums text-text-primary">{formatCurrency(subtotal)}</dd>
           </div>
-
-          <div className="space-y-1.5 text-xs">
-            <div className="flex justify-between text-text-secondary">
-              <span>Subtotal</span>
-              <span className="text-text-primary tabular-nums">{formatCurrency(subtotal)}</span>
-            </div>
-
-            {/* Discount Row */}
-            <div className="flex justify-between items-center text-text-secondary">
-              <span className="flex items-center gap-1">
-                <Tag className="w-3 h-3" /> Discount
-              </span>
+          <div className="flex items-center justify-between text-text-secondary">
+            <dt>
+              <label htmlFor="retail-cart-discount" className="flex items-center gap-1.5">
+                <Tag aria-hidden className="size-3.5" /> Discount
+              </label>
+            </dt>
+            <dd>
               <input
+                id="retail-cart-discount"
                 type="number"
+                inputMode="decimal"
                 value={cartDiscount}
                 onChange={(e) => setCartDiscount(parseFloat(e.target.value) || 0)}
                 placeholder="Rs. 0"
-                className="w-24 text-right bg-surface border border-border text-xs text-text-primary rounded-sm px-2 py-1 outline-none focus:border-accent tabular-nums"
+                className="h-9 w-28 rounded-md border border-border-strong bg-surface px-2.5 text-right text-sm tabular-nums text-text-primary outline-none focus:border-ink focus:ring-3 focus:ring-ink/10 pointer-coarse:h-10"
               />
-            </div>
-
-            {promoDiscount > 0 && (
-              <div className="flex justify-between text-success">
-                <span className="flex items-center gap-1">
-                  <BadgePercent className="w-3 h-3" /> Promo ({appliedPromo?.code})
-                </span>
-                <span className="tabular-nums">-{formatCurrency(promoDiscount)}</span>
-              </div>
-            )}
-
-            <div className="flex justify-between items-baseline text-sm font-semibold text-text-primary pt-2 border-t border-border">
-              <span>Total</span>
-              <span className="text-accent text-lg tabular-nums">
-                {formatCurrency(grandTotal)}
-              </span>
-            </div>
+            </dd>
           </div>
+          {promoDiscount > 0 && (
+            <div className="flex justify-between text-text-secondary">
+              <dt className="flex items-center gap-1.5">
+                <BadgePercent aria-hidden className="size-3.5 text-ok" /> Promo ({appliedPromo?.code})
+              </dt>
+              <dd className="font-medium tabular-nums text-ok">-{formatCurrency(promoDiscount)}</dd>
+            </div>
+          )}
+          <div className="flex items-baseline justify-between border-t border-border pt-2.5">
+            <dt className="text-base font-semibold text-text-primary">Total</dt>
+            <dd className="font-display text-2xl font-bold tracking-wide tabular-nums text-ink">
+              {formatCurrency(grandTotal)}
+            </dd>
+          </div>
+        </dl>
 
-          <Button
-            onClick={() => setShowPaymentModal(true)}
-            disabled={cart.length === 0}
-            size="lg"
-            className="w-full"
-          >
-            <CheckCircle className="w-4 h-4" />
-            Checkout
-          </Button>
-        </div>
+        <Button onClick={openPayment} disabled={cart.length === 0} size="xl" className="w-full">
+          <CheckCircle aria-hidden className="size-5 text-chrome-300" />
+          Checkout
+        </Button>
       </div>
+    </>
+  );
+
+  return (
+    <div className="flex h-full min-h-0 select-none flex-col lg:flex-row lg:gap-4 lg:p-4">
+      {/* Catalog */}
+      <section
+        aria-label="Products"
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface lg:rounded-lg lg:border lg:border-border"
+      >
+        <div className="shrink-0 space-y-2.5 border-b border-border p-3 sm:p-4">
+          <PosSearchField
+            ref={searchRef}
+            value={searchQuery}
+            onChange={setSearchQuery}
+            onSubmit={handleBarcodeSubmit}
+            placeholder="Scan barcode or search product / SKU (Press Enter to add)..."
+            showF1Hint
+          />
+          <PosFlash message={scanMessage} />
+          <CategoryChips chips={categoryChips} selected={selectedCategory} onSelect={setSelectedCategory} />
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-canvas p-3 sm:p-4">
+          <ProductGrid empty={filteredProducts.length === 0}>
+            {filteredProducts.map((product) => {
+              const totalStock = product.variants.reduce((acc, v) => acc + v.stockQuantity, 0);
+              const isLowStock = totalStock > 0 && totalStock <= 5;
+              const minPrice = Math.min(...product.variants.map((v) => v.retailPrice));
+              return (
+                <ProductTile
+                  key={product.id}
+                  name={product.name}
+                  meta={`${product.brand.name} • ${product.category.name}`}
+                  categoryName={product.category.name}
+                  imageUrl={productCatalogImageUrl(product)}
+                  priceLabel={formatCurrency(minPrice)}
+                  stockLabel={totalStock === 0 ? 'Out' : `${totalStock} left`}
+                  stockTone={totalStock === 0 ? 'out' : isLowStock ? 'low' : 'ok'}
+                  actionLabel="Add"
+                  onClick={() => setActiveModalProduct(product)}
+                />
+              );
+            })}
+          </ProductGrid>
+        </div>
+      </section>
+
+      <CartSurface
+        isWide={isWide}
+        open={cartOpen}
+        onOpenChange={setCartOpen}
+        title="Cart"
+        widthClass="w-[22rem] xl:w-[24rem]"
+        bar={
+          <CartBar
+            count={itemCount}
+            countLabel={itemCount === 1 ? 'item' : 'items'}
+            total={grandTotal}
+            onOpen={() => setCartOpen(true)}
+            onCheckout={openPayment}
+            checkoutLabel="Checkout"
+          />
+        }
+      >
+        {cartPanel}
+      </CartSurface>
 
       {/* Variant Selector Modal */}
       {activeModalProduct && (

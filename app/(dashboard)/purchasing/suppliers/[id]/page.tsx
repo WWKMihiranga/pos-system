@@ -431,7 +431,7 @@ export default function SupplierLedgerPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Reference (optional)</label>
-                  <Input
+                  <Input aria-label="Reference (optional)"
                     value={payReference}
                     onChange={(e) => setPayReference(e.target.value)}
                     placeholder="Transfer ref, receipt #…"
@@ -439,7 +439,7 @@ export default function SupplierLedgerPage() {
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Notes (optional)</label>
-                  <Input
+                  <Input aria-label="Notes (optional)"
                     value={payNotes}
                     onChange={(e) => setPayNotes(e.target.value)}
                     placeholder="Internal note"
@@ -498,7 +498,7 @@ export default function SupplierLedgerPage() {
                         className="border border-border rounded-sm p-3 space-y-2 bg-canvas/40"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <Select
+                          <Select aria-label="Payment method"
                             value={payment.method}
                             onChange={(e) =>
                               setPaymentLines((prev) =>
@@ -535,7 +535,7 @@ export default function SupplierLedgerPage() {
                             <label className="text-3xs text-text-tertiary block mb-1">
                               Amount (Rs.)
                             </label>
-                            <Input
+                            <Input aria-label="Amount (Rs.)"
                               type="number"
                               min={0}
                               step="0.01"
@@ -559,7 +559,7 @@ export default function SupplierLedgerPage() {
                                 No cheques in hand in the register.
                               </p>
                             ) : (
-                              <Select
+                              <Select aria-label="Customer cheque"
                                 value={payment.incomingChequeId}
                                 onChange={(e) => {
                                   const selected = registerCheques.find(

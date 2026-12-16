@@ -9,7 +9,8 @@
     "lint": "eslint",
     "unslop": "unslop-ui",
     "db:push": "prisma db push",
-    "baseline": "playwright test"
+    "baseline": "playwright test baseline",
+    "a11y": "playwright test a11y"
   },
   "dependencies": {
     "@prisma/client": "5.22.0",

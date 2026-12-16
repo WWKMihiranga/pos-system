@@ -397,7 +397,7 @@ export function TransferClientPage({
             <form onSubmit={handleTransferSubmit} className="p-5 space-y-4">
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Select Product Variant *</label>
-                <Select
+                <Select aria-label="Select Product Variant"
                   value={selectedVariantId}
                   onChange={(e) => {
                     const id = e.target.value;
@@ -446,7 +446,7 @@ export function TransferClientPage({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Source Inventory Pool</label>
-                  <Select
+                  <Select aria-label="Source Inventory Pool"
                     value={sourceLoc}
                     onChange={(e) => {
                       const loc = e.target.value as StockLocation;
@@ -464,7 +464,7 @@ export function TransferClientPage({
 
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Destination Inventory Pool</label>
-                  <Select
+                  <Select aria-label="Destination Inventory Pool"
                     value={destLoc}
                     onChange={(e) => setDestLoc(e.target.value as StockLocation)}
                   >
@@ -479,7 +479,7 @@ export function TransferClientPage({
                 <label className="text-2xs text-text-secondary block mb-1">
                   Quantity to Transfer (Max available in {sourceLoc}: {availableSourceStock}) *
                 </label>
-                <Input
+                <Input aria-label="Quantity to transfer"
                   type="number"
                   value={quantity}
                   onChange={(e) => {
@@ -503,7 +503,7 @@ export function TransferClientPage({
 
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Notes / Reason</label>
-                <Input
+                <Input aria-label="Notes / Reason"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="e.g. Transferring stock for weekend promotion"

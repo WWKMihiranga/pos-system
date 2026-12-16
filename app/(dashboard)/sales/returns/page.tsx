@@ -465,7 +465,7 @@ export default function ReturnsPage() {
           </div>
 
           <form onSubmit={handleInvoiceSearch} className="flex gap-2">
-            <Input
+            <Input aria-label="Invoice number"
               type="text"
               value={invoiceQuery}
               onChange={(e) => setInvoiceQuery(e.target.value)}
@@ -512,7 +512,7 @@ export default function ReturnsPage() {
                       </div>
                       <div className="w-20">
                         <span className="text-3xs text-text-tertiary block mb-0.5">Return Qty</span>
-                        <Input
+                        <Input aria-label="Return quantity"
                           type="number"
                           min={1}
                           max={item.quantitySold}
@@ -541,7 +541,7 @@ export default function ReturnsPage() {
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Return Reason *</label>
-                  <Input
+                  <Input aria-label="Return Reason"
                     value={returnReason}
                     onChange={(e) => setReturnReason(e.target.value)}
                     placeholder="e.g. Size exchange / Damaged shield in shipping"

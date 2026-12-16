@@ -161,7 +161,7 @@ export function DealerAccountModal({
               <label className="text-xs font-medium text-text-secondary block mb-1">
                 Business / Company Name <span className="text-danger">*</span>
               </label>
-              <input
+              <input aria-label="Business / Company Name"
                 type="text"
                 required
                 value={businessName}
@@ -176,7 +176,7 @@ export function DealerAccountModal({
                 <label className="text-xs font-medium text-text-secondary block mb-1">
                   Contact Person
                 </label>
-                <input
+                <input aria-label="Contact Person"
                   type="text"
                   value={contactPerson}
                   onChange={(e) => setContactPerson(e.target.value)}
@@ -185,7 +185,7 @@ export function DealerAccountModal({
               </div>
               <div>
                 <label className="text-xs font-medium text-text-secondary block mb-1">Phone</label>
-                <input
+                <input aria-label="Phone"
                   type="text"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
@@ -197,7 +197,7 @@ export function DealerAccountModal({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-medium text-text-secondary block mb-1">Email</label>
-                <input
+                <input aria-label="Email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -206,7 +206,7 @@ export function DealerAccountModal({
               </div>
               <div>
                 <label className="text-xs font-medium text-text-secondary block mb-1">Tax / VAT ID</label>
-                <input
+                <input aria-label="Tax / VAT ID"
                   type="text"
                   value={taxId}
                   onChange={(e) => setTaxId(e.target.value)}
@@ -217,7 +217,7 @@ export function DealerAccountModal({
 
             <div>
               <label className="text-xs font-medium text-text-secondary block mb-1">Address</label>
-              <input
+              <input aria-label="Address"
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
@@ -231,7 +231,7 @@ export function DealerAccountModal({
                   <label className="text-xs font-medium text-text-secondary block mb-1">
                     Credit limit (Rs.)
                   </label>
-                  <input
+                  <input aria-label="Credit limit (Rs.)"
                     type="number"
                     min={0}
                     value={creditLimit}
@@ -244,7 +244,7 @@ export function DealerAccountModal({
                     <label className="text-xs font-medium text-text-secondary block mb-1">
                       Wholesale discount (%)
                     </label>
-                    <input
+                    <input aria-label="Wholesale discount (%)"
                       type="number"
                       min={0}
                       max={100}
@@ -260,7 +260,7 @@ export function DealerAccountModal({
 
             <div>
               <label className="text-xs font-medium text-text-secondary block mb-1">Notes</label>
-              <input
+              <input aria-label="Notes"
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}

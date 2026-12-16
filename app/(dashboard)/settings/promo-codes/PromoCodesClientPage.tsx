@@ -377,7 +377,7 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
                   <label className="text-xs font-medium text-text-secondary block mb-1">
                     Code <span className="text-danger">*</span>
                   </label>
-                  <Input
+                  <Input aria-label="Code"
                     value={form.code}
                     onChange={(e) => setForm((prev) => ({ ...prev, code: e.target.value.toUpperCase() }))}
                     placeholder="e.g. WELCOME10"
@@ -388,7 +388,7 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
 
                 <div className="col-span-2">
                   <label className="text-xs font-medium text-text-secondary block mb-1">Description</label>
-                  <Input
+                  <Input aria-label="Description"
                     value={form.description}
                     onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
                     placeholder="Optional note for admins"
@@ -397,7 +397,7 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
 
                 <div>
                   <label className="text-xs font-medium text-text-secondary block mb-1">Discount type</label>
-                  <Select
+                  <Select aria-label="Discount type"
                     value={form.discountType}
                     onChange={(e) => setForm((prev) => ({ ...prev, discountType: e.target.value }))}
                   >
@@ -423,7 +423,7 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
 
                 <div>
                   <label className="text-xs font-medium text-text-secondary block mb-1">Valid from</label>
-                  <Input
+                  <Input aria-label="Valid from"
                     type="date"
                     value={form.validFrom}
                     onChange={(e) => setForm((prev) => ({ ...prev, validFrom: e.target.value }))}
@@ -432,7 +432,7 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
 
                 <div>
                   <label className="text-xs font-medium text-text-secondary block mb-1">Valid until</label>
-                  <Input
+                  <Input aria-label="Valid until"
                     type="date"
                     value={form.validUntil}
                     onChange={(e) => setForm((prev) => ({ ...prev, validUntil: e.target.value }))}
@@ -441,7 +441,7 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
 
                 <div>
                   <label className="text-xs font-medium text-text-secondary block mb-1">Max uses</label>
-                  <Input
+                  <Input aria-label="Max uses"
                     type="number"
                     min={1}
                     value={form.maxUses}
@@ -452,7 +452,7 @@ export function PromoCodesClientPage({ initialPromoCodes }: PromoCodesClientPage
 
                 <div>
                   <label className="text-xs font-medium text-text-secondary block mb-1">Min order (Rs.)</label>
-                  <Input
+                  <Input aria-label="Min order (Rs.)"
                     type="number"
                     min={0}
                     step={1}

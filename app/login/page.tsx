@@ -73,6 +73,7 @@ export default function LoginPage() {
             fill
             priority
             placeholder="blur"
+            quality={50}
             sizes="(min-width: 1280px) 58vw, (min-width: 1024px) 50vw, 26rem"
             className="object-cover object-center"
           />

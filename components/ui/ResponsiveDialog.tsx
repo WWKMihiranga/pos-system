@@ -66,6 +66,22 @@ export function ResponsiveDialog({
 }: ResponsiveDialogProps) {
   const isDesktop = useIsDesktopDialog();
 
+  // Many callers unmount the dialog the moment it closes, which skips Radix's own
+  // focus return. Put keyboard focus back where it was, but only if nothing else
+  // has claimed it (e.g. the till re-focusing its scan box).
+  React.useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    return () => {
+      requestAnimationFrame(() => {
+        const current = document.activeElement;
+        if (previous?.isConnected && (!current || current === document.body)) {
+          previous.focus({ preventScroll: true });
+        }
+      });
+    };
+  }, [open]);
+
   const handleOpenChange = (next: boolean) => {
     if (!next && !dismissible) return;
     onOpenChange(next);

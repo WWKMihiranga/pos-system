@@ -1080,7 +1080,7 @@ export function PurchaseOrdersClientPage({
                             <label className="text-3xs text-text-tertiary block mb-1">
                               Receive qty ({unit})
                             </label>
-                            <Input
+                            <Input aria-label="Receive qty"
                               type="number"
                               min={0}
                               max={remaining}
@@ -1102,7 +1102,7 @@ export function PurchaseOrdersClientPage({
                             <label className="text-3xs text-text-tertiary block mb-1">
                               Unit cost (Rs.)
                             </label>
-                            <Input
+                            <Input aria-label="Unit cost (Rs.)"
                               type="number"
                               min={0}
                               step="0.01"
@@ -1155,7 +1155,7 @@ export function PurchaseOrdersClientPage({
                         <label className="text-3xs text-text-tertiary block mb-1">
                           Product variant
                         </label>
-                        <Select
+                        <Select aria-label="Product variant"
                           value={line.variantId}
                           onChange={(e) => {
                             const nextVariant = variants.find((v) => v.id === e.target.value);
@@ -1184,7 +1184,7 @@ export function PurchaseOrdersClientPage({
                           <label className="text-3xs text-text-tertiary block mb-1">
                             Receive qty (pcs)
                           </label>
-                          <Input
+                          <Input aria-label="Receive qty (pcs)"
                             type="number"
                             min={0}
                             step={1}
@@ -1205,7 +1205,7 @@ export function PurchaseOrdersClientPage({
                           <label className="text-3xs text-text-tertiary block mb-1">
                             Unit cost (Rs.)
                           </label>
-                          <Input
+                          <Input aria-label="Unit cost (Rs.)"
                             type="number"
                             min={0}
                             step="0.01"
@@ -1307,7 +1307,7 @@ export function PurchaseOrdersClientPage({
                           className="border border-border rounded-sm p-3 space-y-2 bg-canvas/40"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <Select
+                            <Select aria-label="Payment method"
                               value={payment.method}
                               onChange={(e) =>
                                 setReceivePayments((prev) =>
@@ -1342,7 +1342,7 @@ export function PurchaseOrdersClientPage({
                           {payment.method === 'CASH' ? (
                             <div>
                               <label className="text-3xs text-text-tertiary block mb-1">Amount (Rs.)</label>
-                              <Input
+                              <Input aria-label="Amount (Rs.)"
                                 type="number"
                                 min={0}
                                 step="0.01"
@@ -1367,7 +1367,7 @@ export function PurchaseOrdersClientPage({
                                   No cheques in hand in the register.
                                 </p>
                               ) : (
-                                <Select
+                                <Select aria-label="Customer cheque"
                                   value={payment.incomingChequeId}
                                   onChange={(e) => {
                                     const selected = registerChequeList.find((c) => c.id === e.target.value);
@@ -1491,7 +1491,7 @@ export function PurchaseOrdersClientPage({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Supplier *</label>
-                  <Select value={supplierId} onChange={(e) => setSupplierId(e.target.value)} required>
+                  <Select aria-label="Supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} required>
                     {suppliers.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.name}
@@ -1501,13 +1501,13 @@ export function PurchaseOrdersClientPage({
                 </div>
                 <div>
                   <label className="text-2xs text-text-secondary block mb-1">Expected delivery date</label>
-                  <Input type="date" value={expectedDate} onChange={(e) => setExpectedDate(e.target.value)} />
+                  <Input aria-label="Expected delivery date" type="date" value={expectedDate} onChange={(e) => setExpectedDate(e.target.value)} />
                 </div>
               </div>
 
               <div>
                 <label className="text-2xs text-text-secondary block mb-1">Notes</label>
-                <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional shipment notes" />
+                <Input aria-label="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional shipment notes" />
               </div>
 
               <div className="space-y-2">
@@ -1532,7 +1532,7 @@ export function PurchaseOrdersClientPage({
                   <div key={index} className="grid grid-cols-12 gap-2 items-end border border-border rounded-sm p-3">
                     <div className="col-span-6 md:col-span-2">
                       <label className="text-3xs text-text-tertiary block mb-1">Type</label>
-                      <Select
+                      <Select aria-label="Type"
                         value={line.itemType}
                         onChange={(e) => handleLineTypeChange(index, e.target.value as PoItemType)}
                       >
@@ -1543,7 +1543,7 @@ export function PurchaseOrdersClientPage({
                     {line.itemType === 'MATERIAL' ? (
                       <div className="col-span-12 md:col-span-5 min-w-0">
                         <label className="text-3xs text-text-tertiary block mb-1">Material type</label>
-                        <Select
+                        <Select aria-label="Material type"
                           value={line.itemId}
                           onChange={(e) => handleLineMaterialTypeChange(index, e.target.value)}
                           required
@@ -1562,7 +1562,7 @@ export function PurchaseOrdersClientPage({
                     ) : (
                       <div className="col-span-12 md:col-span-4 min-w-0">
                         <label className="text-3xs text-text-tertiary block mb-1">Product variant</label>
-                        <Select
+                        <Select aria-label="Product variant"
                           value={line.itemId}
                           onChange={(e) => handleLineItemChange(index, e.target.value)}
                           required
@@ -1577,7 +1577,7 @@ export function PurchaseOrdersClientPage({
                     )}
                     <div className="col-span-4 md:col-span-2">
                       <label className="text-3xs text-text-tertiary block mb-1">Qty</label>
-                      <Input
+                      <Input aria-label="Qty"
                         type="number"
                         min={1}
                         step={1}
@@ -1601,7 +1601,7 @@ export function PurchaseOrdersClientPage({
                       }`}
                     >
                       <label className="text-3xs text-text-tertiary block mb-1">Unit cost</label>
-                      <Input
+                      <Input aria-label="Unit cost"
                         type="number"
                         min={0}
                         step="0.01"

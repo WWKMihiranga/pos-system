@@ -368,7 +368,7 @@ export function CashDrawerModal({
                 <label className="mb-1.5 block text-sm font-medium text-text-secondary">
                   Reason *
                 </label>
-                <textarea
+                <textarea aria-label="Reason"
                   value={cashAddReason}
                   onChange={(e) => setCashAddReason(e.target.value)}
                   placeholder="e.g. Change float top-up, petty cash reimbursement"
@@ -456,7 +456,7 @@ export function CashDrawerModal({
                 <label className="mb-1.5 block text-sm font-medium text-text-secondary">
                   Reason *
                 </label>
-                <textarea
+                <textarea aria-label="Reason"
                   value={cashDropReason}
                   onChange={(e) => setCashDropReason(e.target.value)}
                   placeholder="e.g. End-of-day safe deposit, excess cash to vault"

@@ -28,7 +28,7 @@ export function ChequeBankNameFields({
     <>
       <div>
         <label className="text-2xs text-text-secondary block mb-1">Bank name *</label>
-        <Select value={bankSelect} onChange={(e) => onBankSelectChange(e.target.value)} required>
+        <Select aria-label="Bank name" value={bankSelect} onChange={(e) => onBankSelectChange(e.target.value)} required>
           <option value="">Select bank</option>
           {CHEQUE_BANK_OPTIONS.map((bank) => (
             <option key={bank} value={bank}>
@@ -41,7 +41,7 @@ export function ChequeBankNameFields({
       {bankSelect === CHEQUE_BANK_OTHER && (
         <div>
           <label className="text-2xs text-text-secondary block mb-1">Bank name *</label>
-          <Input
+          <Input aria-label="Bank name"
             value={customBankName}
             onChange={(e) => onCustomBankNameChange(e.target.value)}
             required
@@ -51,7 +51,7 @@ export function ChequeBankNameFields({
       )}
       <div>
         <label className="text-2xs text-text-secondary block mb-1">Branch (optional)</label>
-        <Input
+        <Input aria-label="Branch (optional)"
           value={branchName}
           onChange={(e) => onBranchNameChange(e.target.value)}
           placeholder="Branch name"

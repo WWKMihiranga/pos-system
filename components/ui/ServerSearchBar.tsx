@@ -61,7 +61,7 @@ export function ServerSearchBar({
         </div>
 
         {/* Search input field */}
-        <input
+        <input aria-label={placeholder}
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}

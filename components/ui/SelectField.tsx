@@ -153,6 +153,8 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function 
         aria-hidden
         className="sr-only"
         {...nativeProps}
+        // The id belongs to the visible trigger so <label htmlFor> names and focuses it.
+        id={undefined}
         onFocus={() => triggerRef.current?.focus()}
         onChange={(e) => {
           if (nativeProps.value === undefined) setUncontrolledValue(e.target.value);
@@ -165,6 +167,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function 
         <PopoverTrigger asChild>
           <button
             ref={triggerRef}
+            id={nativeProps.id}
             type="button"
             role="combobox"
             aria-expanded={open}

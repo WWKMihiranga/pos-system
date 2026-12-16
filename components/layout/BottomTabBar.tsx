@@ -39,7 +39,7 @@ export function BottomTabBar({ role }: { role: UserRole }) {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'relative flex flex-col items-center justify-center gap-1 text-[0.6875rem] leading-none transition-colors active:bg-chrome-100',
-                  active ? 'font-semibold text-ink' : 'font-medium text-chrome-500'
+                  active ? 'font-semibold text-ink' : 'font-medium text-text-tertiary'
                 )}
               >
                 <span
@@ -67,7 +67,7 @@ export function BottomTabBar({ role }: { role: UserRole }) {
             aria-haspopup="dialog"
             className={cn(
               'relative flex flex-col items-center justify-center gap-1 text-[0.6875rem] leading-none transition-colors active:bg-chrome-100',
-              !tabIsActive && activeHref ? 'font-semibold text-ink' : 'font-medium text-chrome-500'
+              !tabIsActive && activeHref ? 'font-semibold text-ink' : 'font-medium text-text-tertiary'
             )}
           >
             <span

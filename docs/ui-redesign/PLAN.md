@@ -434,6 +434,79 @@ Written 2026-12-16 after surveying every operations screen (inventory, purchasin
 - The manifest is served to a logged-out browser.
 - tsc, lint, production build.
 
+## 16. Phase 7 detailed plan: hardening and release
+
+### 16.1 What the research found
+- **`alert()` / `confirm()` / `prompt()` are already at zero** in app code. The remaining hits are the design-system demo (which uses `useConfirm`) and code comments.
+- **Raw palette colours** remain only in `components/pos/ReceiptPreview.tsx`, the on-screen copy of the paper receipt. They stay on purpose, like the print components.
+- **Hand-built overlays** remain only where printing needs them (sale complete, invoice view, unused barcode modal) plus `ModalFrame` itself.
+- **`axe-core` 4.13** is already installed (through `eslint-plugin-jsx-a11y`). It can be injected into Playwright pages with no new dependency.
+- No performance numbers exist yet. Dev-server timings are meaningless, so we measure a **production build** (`next start` on a second port, backup upload disabled) under a throttled mid-tier phone profile.
+
+### 16.2 Work
+1. **Accessibility audit:**
+   - Run axe (WCAG 2.1 A/AA rules) on every route at phone and desktop sizes: admin for the back office, cashier and wholesale staff for their tills, plus logged-out login.
+   - Fix what's in the UI: names on icon-only buttons, form labels, contrast, landmark and list structure.
+   - Print layouts and third-party chart internals are out of scope and recorded as known exceptions.
+2. **Keyboard:**
+   - Tab through login, the retail till, and a dialog on desktop.
+   - Focus must always be visible and Esc must close dialogs.
+3. **Performance:**
+   - Login LCP and CLS, POS JavaScript transferred and route switch time, under 4× CPU slowdown with a fast-3G-like network.
+   - Compare against the §7 budget (LCP < 2.5 s, CLS < 0.05). Fix anything over budget if it's presentation-side.
+4. **Lint hygiene:** remove imports that became unused in the files the redesign touched (left over from converting modals and colours). No behaviour change.
+5. **Release pack** (`docs/ui-redesign/RELEASE.md`):
+   - pre-release checklist
+   - production deploy steps (outside shop hours)
+   - smoke test per role
+   - rollback plan (re-promote the previous Vercel deployment, or revert the merge; no database migrations in any phase)
+   - the manual device QA matrix the team must run (low-end Android, iPhone, iPad, 1366×768 Windows, barcode scanner, thermal printer)
+   - known exceptions and the separate security workstream.
+
+### 16.4 Results
+
+**Accessibility (axe-core 4.13, WCAG 2.1 A/AA, 78 page scans):** login logged out, 23 admin routes, both tills, at 360 px touch and 1440 px.
+- First run: 757 issues (718 contrast, 21 unlabelled fields, 12 unnamed dropdowns, 3 links told apart by colour only, 3 invalid ARIA).
+- Final run: **0 violations.**
+- Fixes:
+  - `--color-text-tertiary` darkened from chrome-500 `#737c8a` (3.6 to 4.2:1) to `#646c78` (4.6:1 or better on white, canvas and chrome-100).
+  - `--wholesale` darkened from `#a2650f` to `#965c0c`, so wholesale text passes 4.5:1 on grey surfaces. It looks almost identical.
+  - The phone tab bar's inactive labels now use the tertiary token.
+  - 132 form fields carry an `aria-label` copied from their visible label.
+  - 24 more fields, dropdowns and search boxes were named by hand.
+  - `SelectField` moves the `id` onto its visible trigger, so `<label htmlFor>` names it.
+  - Inline text links are underlined.
+
+**Keyboard (desktop, cashier):**
+- Login tab order: username, password, show/hide, Sign In. Enter signs in.
+- Till tab order: menu, back, cash pill, Ctrl+K, low stock, account, scan box, categories, product cards.
+- Every focused element shows a ring.
+- Product dialog: Enter opens it with focus inside, and Esc closes it.
+- Ctrl+K palette: Esc closes it.
+- **Fixed:** focus used to fall to the page after a dialog closed, because callers unmount the dialog. `ResponsiveDialog` now returns focus to the element that opened it, unless the page has already moved focus (the till's scan box keeps priority).
+
+**Performance (production build, 4× CPU slowdown, 150 ms RTT, ~1.6 Mbps down, cold cache):**
+
+| Measure | Phone 360 | Desktop 1366 | Budget |
+|---|---|---|---|
+| Login LCP | 1.2 s | 1.8 s (was 3.3 s) | < 2.5 s ✅ |
+| Login CLS | 0 | 0 | < 0.05 ✅ |
+| Login JS transferred | 216 KB | 216 KB | — |
+| Login repeat visit LCP | 0.24 s | 0.26 s (0 KB re-downloaded) | — |
+| Till CLS | 0.001 | 0.002 | < 0.05 ✅ |
+| Till JS transferred | ~275–290 KB | ~275–290 KB | — |
+| Retail till slowest tap (INP proxy) | 112 ms | 64 ms | < 200 ms ✅ |
+
+- **Fixed:** the login hero was the desktop LCP. It now uses AVIF at quality 50: 26 KB on desktop and 11 KB on phones, down from 160 KB and 96 KB. `next.config.ts` has `images.formats` and `images.qualities: [50, 75]`. Only the login hero uses `next/image`.
+- **Pre-existing, not changed:** a till shows "Loading Paradent POS..." until the JS is in and `/api/auth/session` answers (about 2.7 s on this profile; first paint is at 1.2 s). The dashboard layout has gated on the client session since the first commit. Removing the gate means passing the server session into `SessionProvider`, which touches auth on every route. It is recorded as a follow-up in `RELEASE.md`, not done in a UI pass.
+- The wholesale till's tap timing was not measured separately (test selector). It uses the same card, dialog and cart components as retail.
+
+**Lint hygiene:** the unused-variable warnings in redesigned files were checked against the first commit. All 19 were already there, in business code, so nothing was removed.
+
+### 16.3 Unchanged
+- No API, database, calculation or print changes.
+- The security and data-integrity findings from the first review remain a separate, prioritised workstream (§4.5).
+
 ## 11. Phase status
 
 | Phase | Status | Notes |
@@ -444,4 +517,5 @@ Written 2026-12-16 after surveying every operations screen (inventory, purchasin
 | 3 — POS | ✅ Merged | Section 12. Phone: 2-column grid, sticky cart bar, cart bottom sheet; tablet: cart slide-over; desktop: cart column. Variant picker, payment and cash drawer on `ResponsiveDialog`; sale-complete keeps its overlay for print safety, with a CSS tick animation. Till `alert()`s → persistent toasts (same text). F1 now focuses search. **Print parity verified:** receipt and A4 invoice captured in print media before and after — pixel-identical apart from the clock-based invoice digits. Flows checked with mocked sales (no DB writes): phone add → cart → pay → done; tablet slide-over; desktop F1 + scan; wholesale cash invoice; change-shortfall → Add cash; cash drawer tabs. tsc and production build pass. |
 | 4 — Operations screens | ✅ Merged | Section 13. Every list table in customers, sales, inventory, purchasing and settings becomes a card per row on phones (`table.data-table` + `data-label`). 22 hand-built modals → `ModalFrame` (bottom sheet on phones, centred on desktop, sticky header, 40 px close). `alert()` → toast (same text) and `confirm()` → `useConfirm` (same wording; destructive ones red) across these screens. Stock pools use the channel colours everywhere (Central indigo, Retail teal, Wholesale amber) as neutral chips with a coloured edge; success banners are neutral with a green edge. Small icon buttons are 36 px. Print untouched: the invoice-view and barcode overlays only restyled; receipt verified at 0,0 in print media. Screens checked at 360/768/1440 with every write blocked; sheets, confirm and toast clicked through on a phone. tsc, lint (no file worse than before) and production build pass. |
 | 5 — Insight | ✅ Merged | Section 14. Dashboard and reports restyled on the channel colours; valuations stay ink and low stock shows as a dot status line. Recharts moved to `components/reports/ReportCharts.tsx` and loaded with `next/dynamic` behind fixed-height shimmer frames (no layout shift); chart colours come from the design tokens, heights are responsive, and chart animation is off for reduced motion and lite devices. KPI and report cards rise in with a CSS stagger (no count-up: it would flash on a server-rendered page). A pre-paint script sets `html[data-lite]` on low-end or Save-Data devices. Reports tabs are a 40 px segmented bar; period pickers go full width on phones; tables are cards on phones. **App-wide fix:** the original unlayered `* { border-color }` rule overrode every border-colour utility, so channel edges, `focus:border-ink` and danger borders never showed. It now sits in `@layer base`. Reports data logic verified byte-identical; dashboard queries untouched. Screens checked at 360/768/1440, plus every report tab and All time; tsc, lint (no file worse), production build pass. |
-| 6 — Login and delight | 🟡 Built, awaiting review | Section 15. Login rebuilt: ink brand panel on desktop, brand band with an overlapping form card on phones and tablets; the hero is the client's dark logo art through `next/image` (AVIF/WebP, blur placeholder, sized per breakpoint). Labelled 44 px fields with autocomplete, show/hide password, Caps Lock hint, alert-role error, spinner. Sign-in logic, texts and placeholders unchanged. CSS-only intro (no GSAP or Lottie, 0 KB added). PWA: `app/manifest.ts` + 192/512/maskable/Apple icons; `middleware.ts` now lets `.webmanifest` through like other static files. Unsplash downloads are blocked to automation; the hero slot is one import if the client wants a photo. Checked at 360/768/1366/1440, wrong-password error, real retail and wholesale sign-in (writes blocked), manifest and icons served logged out; tsc, lint, build pass. |
+| 6 — Login and delight | ✅ Merged | Section 15. Login rebuilt: ink brand panel on desktop, brand band with an overlapping form card on phones and tablets; the hero is the client's dark logo art through `next/image` (AVIF/WebP, blur placeholder, sized per breakpoint). Labelled 44 px fields with autocomplete, show/hide password, Caps Lock hint, alert-role error, spinner. Sign-in logic, texts and placeholders unchanged. CSS-only intro (no GSAP or Lottie, 0 KB added). PWA: `app/manifest.ts` + 192/512/maskable/Apple icons; `middleware.ts` now lets `.webmanifest` through like other static files. Unsplash downloads are blocked to automation; the hero slot is one import if the client wants a photo. Checked at 360/768/1366/1440, wrong-password error, real retail and wholesale sign-in (writes blocked), manifest and icons served logged out; tsc, lint, build pass. |
+| 7 — Hardening | 🟡 Built, awaiting review | Section 16. axe audit 757 → 0 issues across 78 page scans (tertiary text and wholesale tokens darkened for AA, 156 fields named, SelectField label link, underlined inline links). Keyboard pass with focus return after dialogs. Production performance measured under throttle: login LCP 1.2 s phone / 1.8 s desktop (hero to AVIF), CLS ≈ 0, slowest till tap 112 ms. Release pack in `RELEASE.md`. tsc, lint (no file worse) and production build pass. |

@@ -1,0 +1,211 @@
+# Paradent POS — UI/UX Redesign Plan
+
+Status: **Draft for approval** · Prepared 2026-12-16 · No code has been changed yet.
+
+## 1. Goal and hard rules
+
+Give Paradent POS a new look and faster everyday UX **without changing any business behaviour**. The system is live and its workflows were agreed with the client.
+
+| # | Rule | How we enforce it |
+|---|------|-------------------|
+| R1 | Every workflow, field, calculation and API call stays the same | UI-only diff: `app/api/**`, `prisma/**`, business logic in `lib/**` and print layouts are out of bounds. A reviewer checks every PR for this. |
+| R2 | Responsive on mobile, tablet and desktop. Mobile comes first, because most staff log in on phones. | Each screen is signed off at 360, 768, 1024 and 1440 px before merge. |
+| R3 | Consistent while live | We change the shared tokens and components first, so old and new screens look the same at every stage. Work ships in phases to a preview URL, then to production. |
+| R4 | No "AI-generated" look | Brand-led palette and type, the icon/background colour rule (§3.4), and an `npm run unslop` gate. |
+| R5 | Smooth on low-end devices | Motion budget (§5), lazy-loading heavy libraries, honouring `prefers-reduced-motion`, and a performance budget (§7). |
+
+## 2. What the research found
+
+**Current UI**
+- The design tokens are in one place (`app/globals.css`, `@theme`), and screens mostly use them (`bg-accent`, `text-text-secondary`, …). **This is the main lever:** changing the tokens re-skins about 80% of the app in one consistent step.
+- There are 5 shared primitives (`Button`, `Card`, `Badge`, `Input`/`Select`). They are used about 450 times, but there are also **115 hand-written `<button>`s** and **106 raw Tailwind palette colours** that skip the tokens.
+- There are **29 hand-built modals**; only 2 use `ModalPortal`. None of the important POS modals (`PaymentModal`, `VariantSelectorModal`, `CashDrawerModal`, `DealerAccountModal`, `CustomerSearchCombobox`) has any responsive rule.
+- The app uses **110 `alert()`s and 17 `confirm()`s** for feedback. On a phone these are blocking browser pop-ups, which is the single worst part of the current UX.
+- The sidebar is always on screen and can only be resized with a mouse. There is **no mobile navigation**.
+- On a phone, the POS cart stacks *under* the product grid. The cashier has to scroll past every product to reach the cart.
+- The brand doesn't come through. The UI is Vercel-default Geist plus generic blue, but the Paradent logo is **graphite black, chrome silver and deep red**, with a sporty italic wordmark.
+- Two animation classes are used but never defined (`animate-fadeIn`, `animate-in`), so those animations silently do nothing.
+- The only keyboard shortcut is F1 (focus search on the retail POS). It must be kept.
+
+**Toolkit check**
+- **shadcn/ui**: the v4 CLI supports Tailwind v4, React 19 and Next 16 natively. ⚠️ Its files (`button.tsx`) would collide with ours (`Button.tsx`) on macOS's case-insensitive disk, so shadcn files go in `components/shadcn/`.
+- **GSAP**: 100% free including all plugins since April 2025. `@gsap/react` gives us `useGSAP()` with automatic cleanup.
+- **React `<ViewTransition>`**: built into Next 16 with no config, using the browser's View Transitions API. It costs almost no JavaScript, so route transitions use this instead of GSAP. Browsers without support simply don't animate.
+- **Animated Lucide icons** (lucide-animated): copy-paste, MIT licensed, but they depend on the `motion` library. Shipping GSAP *and* motion would duplicate effort, so we recreate the few animated icons we need with CSS keyframes and keep `lucide-react`.
+- **LottieFiles**: use `@lottiefiles/dotlottie-react`. It loads a WASM runtime, so it must be lazy-loaded and used only at a few moments.
+- **three.js**: about 150 KB+ gzipped plus a 3D model. That's not appropriate for a daily POS screen on low-end phones. It's optional, login screen only, desktop only (§5.3).
+- **Next 16** ships guides for view transitions, instant navigation, PWA manifest and offline support, all usable without new dependencies.
+
+## 3. Design direction — "Workshop Chrome"
+
+A professional tool for a riding-gear manufacturer: calm graphite surfaces, chrome-silver neutrals, and Paradent red as a **signature accent, not a paint bucket**. Colour carries meaning (sales channel, status), not decoration.
+
+### 3.1 Colour
+
+| Role | Token | Value (draft) | Used for |
+|------|-------|---------------|----------|
+| Ink | `--ink` | `#16171A` | Primary buttons, nav rail, totals, headings |
+| Chrome neutrals | `--chrome-50…900` | cool greys tinted slightly blue-steel | Surfaces, borders, secondary text |
+| Brand red | `--brand` | `#B0121B` (from the printed logo) | Logo, active nav marker, focus ring, key highlights. **Never for "delete" and never for plain primary buttons.** |
+| Retail channel | `--retail` | deep teal `#0E7C74` | Everything about the Retail till, tray and stock pool |
+| Wholesale channel | `--wholesale` | ochre `#B7791F` | Everything about the Wholesale till, tray and dealers |
+| Main cash / central stock | `--central` | slate indigo `#3F4A8A` | Main cash, central stock |
+| Success | `--ok` | `#1E7F45` | Paid, completed, in stock |
+| Warning | `--warn` | amber `#C27803` | Low stock, partial payment, cheque due |
+| Danger | `--danger` | vermilion `#D2391F` (orange-red, clearly not the brand red) | Delete, bounced, out of stock, errors |
+
+**Why channel colours:** "clear identification" was a client request. A cashier should know at a glance whether they're in Retail or Wholesale. The channel colour appears on the till header, cart, tray pill, stock badges and sale-history rows.
+
+All text and background pairs must meet WCAG AA (4.5:1 for body text, 3:1 for large text and UI). Final values are tuned with a contrast checker in Phase 1.
+
+### 3.2 Typography (self-hosted with `next/font`, no external requests)
+
+- **Display and figures:** *Saira Semi Condensed*. It echoes the logo's sporty, condensed lettering and is used for page titles, totals, KPI numbers and the "Charge" amount.
+- **UI text:** *IBM Plex Sans*. It's industrial, very legible at small sizes and has tabular figures for prices.
+- **Codes:** *IBM Plex Mono*, for SKUs, barcodes, invoice and cheque numbers.
+- Minimum UI text is 13 px on desktop and 14 px on mobile. The 10–11 px "micro" sizes used today are retired from interactive elements.
+
+### 3.3 Shape, spacing, depth
+
+- 4-pt spacing scale. Mobile pages use 16 px side gutters, tablet 24 px, desktop 32 px.
+- Radii: 6 px for inputs and chips, 10 px for cards, 16 px for sheets and dialogs. Pills only for status.
+- Depth comes from **surface contrast, not drop-shadows**. There's one floating shadow, used only for overlays.
+- Touch targets are at least 44×44 px on touch devices. POS product tiles and keypad buttons are at least 56 px.
+
+### 3.4 Anti-"AI look" rules (team checklist)
+
+1. **Never give an icon the same colour family as its button background.** No red icon on pale-red, no teal on pale-teal. A tinted button gets an ink icon and the colour sits in a small marker (dot, bar or edge) instead. The current active-nav and `Badge` styles break this rule and will be fixed.
+2. No purple or blue gradients, no glassmorphism, no emoji in the UI, no "✨" icons.
+3. Not every block is a card. Use dividers and whitespace for grouping, and cards only for things you can act on.
+4. Real photography from Unsplash, self-hosted, with credit, plus the client's own logo and products. No generic 3D blobs.
+5. Content leads. Totals, stock counts and the customer's name are the biggest things on their screens.
+6. One icon size per context: 16 px inline, 20 px in buttons and nav, 24 px for touch-first POS actions.
+
+## 4. UX upgrades (same workflows, fewer taps)
+
+### 4.1 App shell and navigation
+| Device | Navigation |
+|--------|------------|
+| Phone (< 768) | **Bottom tab bar** with 4–5 role-based destinations (e.g. Cashier: Till · Sales · Returns · Cash · More). "More" opens a full-height sheet with the rest of the menu. |
+| Tablet (768–1279) | Collapsible **icon rail** (72 px) that expands on tap. The POS uses the full width. |
+| Desktop (≥ 1280) | Sidebar with the same groups as today. It collapses to the rail with a single toggle (state remembered), replacing the mouse-drag resize. |
+
+- **Command palette (⌘K / Ctrl+K, plus a search icon on mobile)** to jump to any page, product, customer or invoice. It only links to existing pages, so no new workflow.
+- The top bar is simplified: page title, cash-tray pill, low-stock bell and user menu. The seconds-ticking clock (one re-render per second on every page) becomes a minute-level clock.
+- Every route permission and role landing page stays exactly as in `lib/route-access.ts`.
+
+### 4.2 POS terminals (highest daily use)
+- **Phone:** 2-column product grid, sticky search and category chips, and a **sticky bottom cart bar** ("3 items · Rs 12,450 · Review"). The bar opens the cart as a bottom sheet with the Pay button inside.
+- **Tablet landscape and desktop:** products on the left, cart on the right, as today but cleaner. **Tablet portrait:** the cart is a slide-over panel.
+- Bigger, faster tap targets. Variant picking (`VariantSelectorModal`) becomes a bottom sheet with large colour and size chips, so it can be done with one thumb.
+- **Payment:** a responsive dialog (desktop) or full-height sheet (phone) with a big numeric amount, quick-cash chips (exact amount, next round notes), and clear change-due figures. Steps, validation and API calls are unchanged.
+- Sale complete: a short success animation (Lottie or GSAP, under 1.2 s), then the existing print and new-sale actions.
+- Keyboard: F1 is kept. New shortcuts that only trigger existing actions, such as F2 for Pay and Esc for close, will be listed in a "?" help overlay. These need the client's OK first.
+
+### 4.3 Feedback and confirmations
+- Replace the 110 `alert()`s with **toasts** (shadcn Sonner): success, error and info, with the same message text. Errors that block checkout stay **inline** next to the field or total, so the cashier can't miss them.
+- Replace the 17 `confirm()`s with an **async confirmation dialog** (`await confirm({...})`). It reads like the old code, so the logic order doesn't change.
+- Skeleton loaders that match each page's layout replace the generic overlay. Route changes use a subtle `<ViewTransition>` cross-fade.
+
+### 4.4 Data screens (inventory, purchasing, customers, sales, cheques)
+- One shared **responsive data table**: a real table on desktop, and on phones **stacked row cards** showing the 3–4 key fields with a tap to expand. Sorting, filters, search and pagination behave as today.
+- Filters move to a "Filters" sheet on mobile. Primary page actions become a floating action button on mobile and stay in the page header on desktop.
+- Status is always shown as **colour + icon + text**, never colour alone (accessibility and the anti-AI rule).
+
+### 4.5 Out of scope (unchanged)
+- Printed documents: `ThermalReceipt`, `A4Invoice`, `WholesalePaymentReceipt`, barcode tags, and the `@media print` CSS. Their layout is a business record. Only the *preview modals* around them get restyled.
+- All API routes, the database schema and calculations.
+- The security and data-integrity issues found in the codebase review (API role checks, cash-drawer atomicity, etc.). These need a **separate, prioritised workstream** and should not be mixed into UI pull requests.
+
+## 5. Motion and media budget
+
+### 5.1 Motion rules
+- **CSS first.** Hover and press states, toasts, sheets and dialogs use CSS transitions (150–220 ms, ease-out). They only animate `transform` and `opacity`, which the GPU handles.
+- **`<ViewTransition>`** for route changes and Suspense reveals. No JavaScript cost.
+- **GSAP** (lazy-loaded, only where CSS can't do it):
+  - dashboard KPI count-up
+  - stagger of report cards on first view
+  - the sale-complete timeline
+  - the login intro
+- **`prefers-reduced-motion`:** all non-essential motion turns off and Lottie shows a static first frame. Devices reporting `navigator.deviceMemory ≤ 2` or Save-Data get the same "lite" mode.
+- Nothing animates while a cashier is typing or scanning. A barcode scan gives instant feedback only: a row highlight and an optional short beep.
+
+### 5.2 Lottie
+- At most 4 animations: sale complete, empty states (no results / empty cart), offline, backup done.
+- Files are self-hosted `.lottie` in `/public/lottie`, under 30 KB each, loaded on demand with `dynamic(..., { ssr: false })`.
+- Each animation must have a commercial licence, which we check per file on LottieFiles.
+
+### 5.3 three.js (optional, Phase 6)
+- At most one moment: a slowly rotating riding helmet on the **desktop login screen**. It's loaded only after the form is interactive, on desktop, without reduced motion and when the device isn't low-end.
+- Phones and tablets get a static brand photo instead.
+- It needs a licensed `.glb` model (Draco-compressed, under 1 MB). **Client decision:** we can skip this without losing anything.
+
+### 5.4 Images
+- Login and empty-state photography from Unsplash (motorbike, workshop and riding themes). Images are downloaded, self-hosted and served through `next/image` as AVIF or WebP with sizes for each breakpoint. The photographer is credited in an "About" sheet, as the Unsplash licence asks.
+- Product thumbnails keep coming from UploadThing. We add `sizes` and lazy loading so phones don't download desktop-sized images.
+
+## 6. Technical approach
+
+1. **Token layer.** Rewrite `@theme` in `globals.css` with the new palette, fonts, radii and spacing. **Alias the old token names** (`--color-accent`, `--color-text-secondary`, …) to the new values, so every untouched screen picks up the new look on day one with no broken styles. Add shadcn's CSS variables on top of the same values.
+2. **shadcn install.** Run `shadcn@latest init` with `components.json` aliasing ui to `@/components/shadcn`. Add Dialog, Drawer (vaul), Sheet, Sonner, AlertDialog, DropdownMenu, Command, Tooltip, Tabs, Popover, Select, Skeleton and Table.
+3. **Keep our component APIs.** Rebuild `components/ui/Button|Card|Badge|Input|Select` internally on shadcn + `class-variance-authority`, **keeping the same props and variant names** (`primary|secondary|ghost|danger`, `sm|md|lg`). All 450 call sites keep working unchanged.
+4. **New shared pieces:**
+   - `ResponsiveDialog` (a Dialog on desktop, a bottom sheet on mobile)
+   - `useConfirm()`
+   - `toast`
+   - `DataTable` with mobile cards
+   - `PageShell`
+   - `MobileTabBar`
+   - `CommandPalette`
+   - `StatusBadge` (colour + icon + text)
+   - `ChannelTag` (Retail / Wholesale / Central)
+5. **Migrate screen by screen.** Replace hand-built modals, raw `<button>`s and raw palette colours. Each PR covers one screen or feature area, and a PR may not touch business logic.
+6. **Performance and cache:**
+   - Fonts and images self-hosted, with long-lived cache headers.
+   - Recharts, GSAP, Lottie and three.js are loaded with `dynamic()` only on the routes that use them.
+   - Add `app/manifest.ts` and icons so phones can "Add to Home Screen" and run full-screen. There's no offline caching of business data; only static assets are cached.
+7. **Guardrails:** `tsc` and ESLint must stay clean for touched files. `npm run unslop` (already installed) runs in CI, with its rules raised from warn to error for new files.
+
+## 7. Quality gates
+
+- **Workflow parity checklist:** before Phase 2 we write an inventory of every screen × role × action (e.g. "Retail POS · Cashier · scan → variant → cash pay → change → print"). QA ticks it on the preview URL for every phase.
+- **Visual baseline:** Playwright screenshots of every route for each role at 360, 768 and 1440 px, captured **before** any change. They serve as the reference for parity, not pixel-matching.
+- **Devices:**
+  - a low-end Android phone (about 2 GB RAM, Chrome)
+  - an iPhone (Safari)
+  - an iPad (Safari)
+  - a Windows desktop with a 1366×768 screen (common in shops), Chrome and Edge
+  - plus a USB barcode scanner and the thermal printer
+- **Performance budget, mobile (throttled mid-tier Android):**
+  - login LCP under 2.5 s
+  - POS INP under 200 ms
+  - added client JavaScript per route under 60 KB gzipped, excluding the lazy chunks
+  - CLS under 0.05
+- **Accessibility:**
+  - AA contrast
+  - visible focus rings
+  - full keyboard use on desktop POS
+  - screen-reader labels on icon-only buttons
+
+## 8. Phases
+
+| Phase | Scope | Output | Client checkpoint |
+|-------|-------|--------|-------------------|
+| **0 — Safety net** | `git init` and push to a private remote, branch strategy, Vercel preview env, baseline screenshots, workflow parity checklist | Nothing visible changes | — |
+| **1 — Design system** | Tokens, fonts, shadcn install, rebuilt primitives, ResponsiveDialog, toast, confirm, motion utilities, style tile and component sheet | Whole app re-skinned through the token aliases | ✅ Approve palette, type and components |
+| **2 — App shell** | Bottom tabs, rail and sidebar, top bar, command palette, route transitions, skeletons | Navigation works on every device | ✅ Try on phone and tablet |
+| **3 — POS** | Retail and wholesale tills, cart sheet, variant sheet, payment, cash drawer, receipt preview, success moment | Fast mobile and tablet checkout | ✅ Cashier trial on a real device |
+| **4 — Operations** | Inventory (products, materials, production, transfers, adjustments), purchasing (suppliers, orders, ledger, cheques), customers, sales history and returns, settings | Responsive tables and forms | ✅ Manager walkthrough |
+| **5 — Insight** | Dashboard and reports restyle, lazy charts, KPI motion | — | ✅ |
+| **6 — Login and delight** | Login redesign, Unsplash imagery, Lottie moments, optional 3D helmet, PWA install | — | ✅ |
+| **7 — Hardening** | Device QA, performance and a11y audit, `alert()` and `confirm()` sweep to zero, production release with rollback plan | Release | ✅ Final sign-off |
+
+Each phase goes to the Vercel preview first. Production deploys happen outside shop hours, and rollback means re-promoting the previous Vercel deployment.
+
+## 9. Decisions needed before starting
+
+1. **Version control.** The project folder isn't a git repository. Phase 0 starts with `git init` and a private remote. Is there a repository on GitHub or GitLab we should connect to instead?
+2. **Palette and fonts.** Approve the "Workshop Chrome" direction (§3). In Phase 1 we'll produce a visual style tile for the client.
+3. **Dark mode.** The brand suits dark well. Should we offer a dark theme for the POS tills now (cheap once tokens exist), or later?
+4. **three.js login helmet.** Include it (needs a licensed model), or skip?
+5. **New POS shortcuts** (e.g. F2 = Pay). OK to add, as long as they only trigger existing actions?

@@ -1,0 +1,544 @@
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+  // provider = "sqlite"
+  // url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model StoreSettings {
+  id                              String    @id @default("default")
+  storeName                       String?   @default("Paradent Enterprises")
+  storePhone                      String?   @default("0912292464")
+  storeAddress                    String?   @default("No03,Industrial Complex,Isuru Uyana,Indurupathwila,Baddegama")
+  storeTaxId                      String?
+  defaultWholesaleDiscountPercent Float     @default(20)
+  backupInterval                  String    @default("1D")
+  dailyBackupTime                 String    @default("02:00")
+  lastBackupAt                    DateTime?
+  lastBackupFile                  String?
+  updatedAt                       DateTime  @updatedAt
+}
+
+model BackupArchive {
+  id        String   @id @default(uuid())
+  fileKey   String   @unique
+  fileName  String
+  fileUrl   String
+  sizeBytes Int
+  createdAt DateTime @default(now())
+}
+
+model CashDrawerTray {
+  tray         String   @id
+  openingFloat Float    @default(0)
+  cashSales    Float    @default(0)
+  manualAdds   Float    @default(0)
+  cashDrops    Float    @default(0)
+  updatedAt    DateTime @updatedAt
+}
+
+model CashDrawerLog {
+  id           String   @id @default(uuid())
+  logCode      String   @unique
+  timestamp    DateTime @default(now())
+  type         String
+  amount       Float
+  balanceAfter Float
+  note         String?
+  terminal     String
+
+  @@index([terminal, timestamp(sort: Desc)])
+}
+
+model PromoCode {
+  id             String    @id @default(uuid())
+  code           String    @unique
+  description    String?
+  discountType   String
+  discountValue  Float
+  isActive       Boolean   @default(true)
+  validFrom      DateTime?
+  validUntil     DateTime?
+  maxUses        Int?
+  usedCount      Int       @default(0)
+  minOrderAmount Float     @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("CASHIER")
+  phone        String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sales             Sale[]
+  stockAdjustments  StockAdjustment[]
+  saleReturns       SaleReturn[]
+  wholesalePayments WholesalePayment[]
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  icon        String?
+  createdAt   DateTime  @default(now())
+  products    Product[]
+}
+
+model Brand {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  logo        String?
+  description String?
+  createdAt   DateTime  @default(now())
+  products    Product[]
+}
+
+model Product {
+  id                 String           @id @default(uuid())
+  name               String
+  slug               String           @unique
+  description        String?
+  categoryId         String
+  category           Category         @relation(fields: [categoryId], references: [id])
+  brandId            String
+  brand              Brand            @relation(fields: [brandId], references: [id])
+  basePrice          Float            @default(0)
+  wholesaleBasePrice Float            @default(0)
+  imageUrl           String?
+  sourceType         String           @default("MANUFACTURED")
+  isActive           Boolean          @default(true)
+  defaultVariantId   String?          @unique
+  defaultVariant     ProductVariant?  @relation("ProductDefaultVariant", fields: [defaultVariantId], references: [id], onDelete: SetNull)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  variants           ProductVariant[]
+}
+
+model ProductVariant {
+  id             String   @id @default(uuid())
+  productId      String
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku            String   @unique
+  barcode        String   @unique
+  color          String
+  size           String
+  stockQuantity  Int      @default(0)
+  centralStock   Int      @default(0)
+  retailStock    Int      @default(0)
+  wholesaleStock Int      @default(0)
+  reorderPoint   Int      @default(5)
+  retailPrice    Float
+  wholesalePrice Float
+  costPrice      Float
+  imageUrl       String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  pricingTiers          PricingTier[]
+  stockAdjustments      StockAdjustment[]
+  saleItems             SaleItem[]
+  purchaseOrderItems    PurchaseOrderItem[]
+  productionLines       ProductionLine[]
+  productionLineOutputs ProductionLineOutput[]
+  stockTransfers        StockTransfer[]
+  productDefaultFor     Product?               @relation("ProductDefaultVariant")
+}
+
+model PricingTier {
+  id          String         @id @default(uuid())
+  variantId   String
+  variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  minQuantity Int
+  maxQuantity Int?
+  tierPrice   Float
+  createdAt   DateTime       @default(now())
+}
+
+model StockAdjustment {
+  id        String         @id @default(uuid())
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  location  String         @default("CENTRAL")
+  type      String
+  quantity  Int
+  reason    String
+  createdAt DateTime       @default(now())
+}
+
+model Supplier {
+  id               String            @id @default(uuid())
+  name             String
+  contactPerson    String?
+  email            String?
+  phone            String?
+  address          String?
+  taxId            String?
+  notes            String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  purchaseOrders   PurchaseOrder[]
+  cheques          Cheque[]
+  purchasePayments PurchasePayment[]
+}
+
+model PurchaseOrder {
+  id           String              @id @default(uuid())
+  poNumber     String              @unique
+  supplierId   String
+  supplier     Supplier            @relation(fields: [supplierId], references: [id])
+  status       String              @default("DRAFT")
+  totalAmount  Float               @default(0)
+  notes        String?
+  expectedDate DateTime?
+  receivedDate DateTime?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  items        PurchaseOrderItem[]
+  payments     PurchasePayment[]
+}
+
+model PurchasePayment {
+  id              String         @id @default(uuid())
+  purchaseOrderId String?
+  purchaseOrder   PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  supplierId      String
+  supplier        Supplier       @relation(fields: [supplierId], references: [id])
+  amount          Float
+  paymentMethod   String
+  chequeNumber    String?
+  bankAccountId   String?
+  bankAccount     BankAccount?   @relation(fields: [bankAccountId], references: [id], onDelete: SetNull)
+  chequeDate      DateTime?
+  notes           String?
+  createdAt       DateTime       @default(now())
+}
+
+model PurchaseOrderItem {
+  id              String          @id @default(uuid())
+  purchaseOrderId String
+  purchaseOrder   PurchaseOrder   @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  itemType        String          @default("PRODUCT")
+  variantId       String?
+  variant         ProductVariant? @relation(fields: [variantId], references: [id])
+  materialId      String?
+  material        Material?       @relation(fields: [materialId], references: [id])
+  materialTypeId  String?
+  materialType    MaterialType?   @relation(fields: [materialTypeId], references: [id])
+  orderedQty      Float
+  receivedQty     Float           @default(0)
+  unitCost        Float
+  totalCost       Float
+}
+
+model Customer {
+  id                       String   @id @default(uuid())
+  customerType             String   @default("RETAIL")
+  name                     String
+  businessName             String?
+  contactPerson            String?
+  email                    String?
+  phone                    String?
+  address                  String?
+  taxId                    String?
+  creditLimit              Float    @default(0)
+  currentBalance           Float    @default(0)
+  wholesaleDiscountPercent Float    @default(0)
+  notes                    String?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  sales             Sale[]
+  wholesalePayments WholesalePayment[]
+  cheques           Cheque[]
+}
+
+model Sale {
+  id             String    @id @default(uuid())
+  invoiceNumber  String    @unique
+  saleType       String    @default("RETAIL")
+  customerId     String?
+  customer       Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  userId         String?
+  user           User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status         String    @default("COMPLETED")
+  subtotal       Float
+  discountAmount Float     @default(0)
+  taxAmount      Float     @default(0)
+  grandTotal     Float
+  paidAmount     Float
+  balanceDue     Float     @default(0)
+  paymentMethod  String    @default("CASH")
+  dueDate        DateTime?
+  notes          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  items             SaleItem[]
+  saleReturns       SaleReturn[]
+  wholesalePayments WholesalePayment[]
+}
+
+model SaleItem {
+  id         String         @id @default(uuid())
+  saleId     String
+  sale       Sale           @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  variantId  String
+  variant    ProductVariant @relation(fields: [variantId], references: [id])
+  quantity   Int
+  unitPrice  Float
+  costPrice  Float
+  discount   Float          @default(0)
+  totalPrice Float
+
+  returnItems SaleReturnItem[]
+}
+
+model SaleReturn {
+  id           String           @id @default(uuid())
+  returnNumber String           @unique
+  saleId       String
+  sale         Sale             @relation(fields: [saleId], references: [id])
+  userId       String?
+  user         User?            @relation(fields: [userId], references: [id])
+  refundAmount Float
+  refundMethod String           @default("CASH")
+  reason       String
+  createdAt    DateTime         @default(now())
+  items        SaleReturnItem[]
+}
+
+model SaleReturnItem {
+  id           String     @id @default(uuid())
+  saleReturnId String
+  saleReturn   SaleReturn @relation(fields: [saleReturnId], references: [id], onDelete: Cascade)
+  saleItemId   String
+  saleItem     SaleItem   @relation(fields: [saleItemId], references: [id])
+  quantity     Int
+  refundPrice  Float
+}
+
+model BankAccount {
+  id               String            @id @default(uuid())
+  label            String
+  bankName         String
+  accountNumber    String?
+  branchName       String?
+  isActive         Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  cheques          Cheque[]
+  purchasePayments PurchasePayment[]
+}
+
+model Cheque {
+  id             String       @id @default(uuid())
+  chequeNumber   String
+  bankAccountId  String?
+  bankAccount    BankAccount? @relation(fields: [bankAccountId], references: [id], onDelete: SetNull)
+  bankName       String?
+  branchName     String?
+  amount         Float
+  chequeDate     DateTime
+  direction      String
+  status         String       @default("IN_HAND")
+  customerId     String?
+  customer       Customer?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  supplierId     String?
+  supplier       Supplier?    @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  sourceChequeId String?
+  sourceCheque   Cheque?      @relation("PartyChequeLink", fields: [sourceChequeId], references: [id], onDelete: SetNull)
+  partyCheques   Cheque[]     @relation("PartyChequeLink")
+  notes          String?
+  clearedDate    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model WholesalePayment {
+  id            String   @id @default(uuid())
+  saleId        String?
+  sale          Sale?    @relation(fields: [saleId], references: [id], onDelete: SetNull)
+  customerId    String
+  customer      Customer @relation(fields: [customerId], references: [id])
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id])
+  amount        Float
+  paymentMethod String   @default("BANK_TRANSFER")
+  referenceNo   String?
+  notes         String?
+  paymentDate   DateTime @default(now())
+  createdAt     DateTime @default(now())
+}
+
+model MaterialType {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  description String?
+  defaultUnit String   @default("PCS")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  purchaseOrderItems PurchaseOrderItem[]
+}
+
+model Material {
+  id            String   @id @default(uuid())
+  code          String   @unique
+  name          String
+  category      String   @default("RAW_MATERIAL")
+  unit          String   @default("PCS")
+  stockQuantity Float    @default(0)
+  reorderPoint  Float    @default(10)
+  unitCost      Float    @default(0)
+  supplierName  String?
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  productionLineItems ProductionLineItem[]
+  purchaseOrderItems  PurchaseOrderItem[]
+  recipeItems         MaterialRecipeItem[]
+  recipeOutputs       MaterialRecipe[]
+}
+
+model MaterialRecipe {
+  id               String    @id @default(uuid())
+  code             String    @unique
+  name             String
+  notes            String?
+  labourCost       Float     @default(0)
+  outputCode       String
+  outputName       String
+  outputCategory   String
+  outputUnit       String    @default("PCS")
+  outputQuantity   Float
+  outputMaterialId String?
+  outputMaterial   Material? @relation(fields: [outputMaterialId], references: [id], onDelete: SetNull)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  items MaterialRecipeItem[]
+  runs  MaterialRecipeRun[]
+}
+
+model MaterialRecipeItem {
+  id         String         @id @default(uuid())
+  recipeId   String
+  recipe     MaterialRecipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  materialId String
+  material   Material       @relation(fields: [materialId], references: [id], onDelete: Restrict)
+  quantity   Float
+
+  @@unique([recipeId, materialId])
+}
+
+model MaterialRecipeRun {
+  id               String         @id @default(uuid())
+  recipeId         String
+  recipe           MaterialRecipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  batches          Float
+  outputQuantity   Float
+  materialCost     Float
+  labourCost       Float
+  totalCost        Float
+  unitCost         Float
+  outputMaterialId String
+  outputCode       String
+  outputName       String
+  createdAt        DateTime       @default(now())
+
+  lines MaterialRecipeRunLine[]
+}
+
+model MaterialRecipeRunLine {
+  id           String            @id @default(uuid())
+  runId        String
+  run          MaterialRecipeRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  materialId   String
+  materialCode String
+  materialName String
+  unit         String
+  quantity     Float
+  unitCost     Float
+  totalCost    Float
+}
+
+model ProductionLine {
+  id                      String          @id @default(uuid())
+  lineCode                String          @unique
+  name                    String
+  targetProductId         String?
+  targetVariantId         String?
+  targetVariant           ProductVariant? @relation(fields: [targetVariantId], references: [id], onDelete: SetNull)
+  plannedQuantity         Int
+  completedQuantity       Int             @default(0)
+  status                  String          @default("PLANNED")
+  laborOverheadCost       Float           @default(0)
+  totalMaterialCost       Float           @default(0)
+  totalProductionCost     Float           @default(0)
+  unitMaterialCost        Float           @default(0)
+  unitProductionCost      Float           @default(0)
+  suggestedRetailPrice    Float           @default(0)
+  suggestedWholesalePrice Float           @default(0)
+  notes                   String?
+  startedAt               DateTime?
+  completedAt             DateTime?
+  createdAt               DateTime        @default(now())
+  updatedAt               DateTime        @updatedAt
+
+  items   ProductionLineItem[]
+  outputs ProductionLineOutput[]
+}
+
+model ProductionLineItem {
+  id               String         @id @default(uuid())
+  productionLineId String
+  productionLine   ProductionLine @relation(fields: [productionLineId], references: [id], onDelete: Cascade)
+  materialId       String
+  material         Material       @relation(fields: [materialId], references: [id], onDelete: Restrict)
+  quantityRequired Float
+  unitCost         Float
+  totalCost        Float
+}
+
+model ProductionLineOutput {
+  id                      String         @id @default(uuid())
+  productionLineId        String
+  productionLine          ProductionLine @relation(fields: [productionLineId], references: [id], onDelete: Cascade)
+  variantId               String
+  variant                 ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  plannedQuantity         Int            @default(0)
+  completedQuantity       Int            @default(0)
+  suggestedRetailPrice    Float?
+  suggestedWholesalePrice Float?
+}
+
+model StockTransfer {
+  id                  String         @id @default(uuid())
+  transferNumber      String         @unique
+  variantId           String
+  variant             ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  sourceLocation      String
+  destinationLocation String
+  quantity            Int
+  transferredBy       String?
+  notes               String?
+  createdAt           DateTime       @default(now())
+}

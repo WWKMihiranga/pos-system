@@ -71,6 +71,13 @@ An icon must **never** share a colour family with the background it sits on.
 - **Feedback:** `toast.error()` / `toast.success()` instead of `alert()`; `await confirmAction({ title, tone: 'danger', confirmLabel })` from `useConfirm()` instead of `confirm()`. Keep the original wording.
 - **Channels:** Central / Retail / Wholesale use `ChannelTag`, `StatCard tone="central|retail|wholesale"` or `INVENTORY_LAYERS[...]` classes. Never `success`/`accent` for a channel.
 
+## Dashboard and reports (Phase 5)
+
+- **Charts** live in `components/reports/ReportCharts.tsx` and are loaded with `next/dynamic({ ssr: false })` inside a fixed-height `ChartFrame`. Use the `CHART` colours (CSS variables), never hex. Retail, wholesale and central always use their channel colours. Revenue is ink, COGS danger and profit ok.
+- **Card stagger:** add `stagger-rise` to a grid or stack and its children rise in on first paint. It is CSS only and off for reduced motion, print and `html[data-lite]`.
+- **Lite mode:** `html[data-lite]` is set before first paint on low-RAM, 2-core, 2G or Save-Data devices. Gate any new non-essential motion on it in CSS, or on `shouldUseRichMotion()` in JS.
+- **Border colours:** the default border colour lives in `@layer base`, so any `border-*` colour utility now works. Before Phase 5 an unlayered rule silently overrode all of them.
+
 ## Motion
 
 - CSS transitions of 150–220 ms on `transform` and `opacity` only. `animate-fadeIn` and `animate-pop` are available.

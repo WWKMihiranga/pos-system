@@ -22,6 +22,7 @@ import {
   Boxes,
   Warehouse,
   ArrowRightLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { StatCard } from '@/components/ui/StatCard';
@@ -118,46 +119,49 @@ export default async function ExecutiveDashboardPage() {
       />
 
       {/* KPI Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="stagger-rise grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
         <StatCard
           label={`Net sales · ${monthLabel}`}
           value={formatCurrency(totalRevenue)}
           subValue={`${retail.orders + wholesale.orders} invoices · ${formatCurrency(totalReturns)} returned`}
           icon={TrendingUp}
-          tone="success"
         />
         <StatCard
           label="Wholesale dealer credit"
           value={formatCurrency(totalWholesaleCreditBalance)}
           subValue={`Outstanding across ${wholesaleCredit._count._all} dealers`}
           icon={Building2}
-          tone="accent"
+          tone="wholesale"
         />
         <StatCard
           label="Finished goods valuation"
           value={formatCurrency(totalProductInventoryCost)}
           subValue={
-            lowStockPoolCount > 0
-              ? `${lowStockPoolCount} selling pool line${lowStockPoolCount === 1 ? '' : 's'} low or out of stock`
-              : 'All selling pools above reorder point'
+            <StatusLine tone={lowStockPoolCount > 0 ? 'danger' : 'ok'}>
+              {lowStockPoolCount > 0
+                ? `${lowStockPoolCount} selling pool line${lowStockPoolCount === 1 ? '' : 's'} low or out of stock`
+                : 'All selling pools above reorder point'}
+            </StatusLine>
           }
           icon={Package}
-          tone={lowStockPoolCount > 0 ? 'danger' : 'neutral'}
         />
         <StatCard
           label="Raw material valuation"
           value={formatCurrency(totalMaterialCostValuation)}
-          subValue={`${materials.length} SKUs tracked · ${lowMaterialCount} at or below reorder`}
+          subValue={
+            <StatusLine tone={lowMaterialCount > 0 ? 'danger' : 'ok'}>
+              {`${materials.length} SKUs tracked · ${lowMaterialCount} at or below reorder`}
+            </StatusLine>
+          }
           icon={Boxes}
-          tone={lowMaterialCount > 0 ? 'danger' : 'neutral'}
         />
       </div>
 
       {/* Retail vs Wholesale Performance & Multi-Inventory Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <Card className="lg:col-span-2 p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
+      <div className="stagger-rise grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
+        <Card className="lg:col-span-2 p-4 md:p-5 space-y-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
               <h2 className="font-semibold text-sm text-text-primary">
                 Retail vs. Wholesale Channel Analytics
               </h2>
@@ -165,15 +169,18 @@ export default async function ExecutiveDashboardPage() {
                 {monthLabel} · net sales after returns, gross margin and orders per channel
               </p>
             </div>
-            <Link href="/reports" className="text-xs text-accent hover:underline font-medium">
-              Detailed Reports →
+            <Link
+              href="/reports"
+              className="-my-1.5 inline-flex h-9 shrink-0 items-center gap-1 rounded-md px-2.5 text-xs font-semibold text-text-primary hover:bg-surface-hover"
+            >
+              Detailed Reports <ChevronRight className="w-3.5 h-3.5 text-text-tertiary" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-canvas p-4 rounded-md border border-border space-y-1">
-              <span className="text-xs text-text-secondary flex items-center gap-1.5">
-                <ShoppingCart className="w-3.5 h-3.5 text-success" /> Retail Channel
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+            <div className="rounded-md border border-border border-l-[3px] border-l-retail bg-surface p-4 space-y-1">
+              <span className="text-xs font-medium text-text-secondary flex items-center gap-1.5">
+                <ShoppingCart className="w-3.5 h-3.5 text-retail" /> Retail Channel
               </span>
               <p className="text-xl font-semibold text-text-primary tabular-nums">
                 {formatCurrency(retail.revenue)}
@@ -183,9 +190,9 @@ export default async function ExecutiveDashboardPage() {
               </p>
             </div>
 
-            <div className="bg-canvas p-4 rounded-md border border-border space-y-1">
-              <span className="text-xs text-text-secondary flex items-center gap-1.5">
-                <Building2 className="w-3.5 h-3.5 text-accent" /> Wholesale Channel
+            <div className="rounded-md border border-border border-l-[3px] border-l-wholesale bg-surface p-4 space-y-1">
+              <span className="text-xs font-medium text-text-secondary flex items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-wholesale" /> Wholesale Channel
               </span>
               <p className="text-xl font-semibold text-text-primary tabular-nums">
                 {formatCurrency(wholesale.revenue)}
@@ -197,43 +204,41 @@ export default async function ExecutiveDashboardPage() {
           </div>
 
           {monthSales.zeroCostLineCount > 0 && (
-            <p className="text-2xs text-warning flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+            <p className="rounded-md border border-border border-l-[3px] border-l-warn-dot bg-surface px-3 py-2 text-2xs text-text-primary flex items-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-warn" />
               {monthSales.zeroCostLineCount} sold line{monthSales.zeroCostLineCount === 1 ? ' has' : 's have'} no
               cost price, so margins above are overstated.
             </p>
           )}
 
-          {/* Multi-Inventory Pools Breakdown Bar */}
-          <div className="pt-2 space-y-2">
+          {/* Multi-Inventory Pools Breakdown */}
+          <div className="space-y-2.5">
             <h3 className="text-xs font-semibold text-text-primary flex items-center gap-1.5">
-              <Warehouse className="w-4 h-4 text-accent" /> Multi-Inventory Stock Distribution
+              <Warehouse className="w-4 h-4 text-text-tertiary" /> Multi-Inventory Stock Distribution
             </h3>
 
-            <div className="grid grid-cols-3 gap-3 text-xs">
-              <div className="p-3 bg-surface border border-border rounded-sm">
-                <span className="text-2xs text-text-tertiary block">Central Factory Pool</span>
-                <span className="text-base font-semibold text-accent tabular-nums">
-                  {totalCentralUnits.toLocaleString()} units
-                </span>
-                <span className="text-3xs text-text-secondary block mt-0.5">Finished goods deposit</span>
-              </div>
-
-              <div className="p-3 bg-surface border border-border rounded-sm">
-                <span className="text-2xs text-text-tertiary block">Retail POS Pool</span>
-                <span className="text-base font-semibold text-success tabular-nums">
-                  {totalRetailUnits.toLocaleString()} units
-                </span>
-                <span className="text-3xs text-text-secondary block mt-0.5">Store counter stock</span>
-              </div>
-
-              <div className="p-3 bg-surface border border-border rounded-sm">
-                <span className="text-2xs text-text-tertiary block">Wholesale Pool</span>
-                <span className="text-base font-semibold text-text-primary tabular-nums">
-                  {totalWholesaleUnits.toLocaleString()} units
-                </span>
-                <span className="text-3xs text-text-secondary block mt-0.5">Dealer warehouse stock</span>
-              </div>
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 md:gap-3 text-xs">
+              {(
+                [
+                  { label: 'Central Factory Pool', units: totalCentralUnits, note: 'Finished goods deposit', edge: 'border-t-central', dot: 'bg-central' },
+                  { label: 'Retail POS Pool', units: totalRetailUnits, note: 'Store counter stock', edge: 'border-t-retail', dot: 'bg-retail' },
+                  { label: 'Wholesale Pool', units: totalWholesaleUnits, note: 'Dealer warehouse stock', edge: 'border-t-wholesale', dot: 'bg-wholesale' },
+                ] as const
+              ).map((pool) => (
+                <div
+                  key={pool.label}
+                  className={`flex items-center justify-between gap-2 rounded-md border border-border border-t-[3px] bg-surface p-3 min-[420px]:block ${pool.edge}`}
+                >
+                  <span className="text-2xs text-text-tertiary flex items-center gap-1.5 min-[420px]:mb-0.5">
+                    <span className={`size-1.5 rounded-full ${pool.dot}`} aria-hidden />
+                    {pool.label}
+                  </span>
+                  <span className="text-base font-semibold text-text-primary tabular-nums min-[420px]:block">
+                    {pool.units.toLocaleString()} units
+                  </span>
+                  <span className="text-3xs text-text-secondary mt-0.5 hidden min-[420px]:block">{pool.note}</span>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -242,52 +247,58 @@ export default async function ExecutiveDashboardPage() {
             <h3 className="text-xs font-semibold text-text-secondary mb-2">
               Top Performing Products · {monthLabel}
             </h3>
-            <div className="space-y-1.5">
+            <div className="divide-y divide-border rounded-md border border-border">
               {topProducts.length === 0 ? (
-                <p className="text-xs text-text-tertiary py-2">No sales recorded this month yet.</p>
+                <p className="text-xs text-text-tertiary p-3">No sales recorded this month yet.</p>
               ) : (
                 topProducts.map((prod, i) => (
-                <div
-                  key={i}
-                  className="p-2.5 rounded-sm border border-border flex items-center justify-between text-xs"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-5 h-5 rounded-sm bg-surface-hover text-text-secondary font-medium flex items-center justify-center text-2xs shrink-0">
-                      {i + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <h4 className="font-medium text-text-primary truncate">{prod.name}</h4>
-                      <p className="text-2xs text-text-tertiary">{prod.category}</p>
+                  <div key={i} className="px-3 py-2.5 flex items-center justify-between gap-3 text-xs">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className={`size-6 rounded-md font-semibold flex items-center justify-center text-2xs shrink-0 tabular-nums ${
+                          i === 0 ? 'bg-ink text-white' : 'border border-border bg-surface text-text-secondary'
+                        }`}
+                      >
+                        {i + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <h4 className="font-medium text-text-primary truncate">{prod.name}</h4>
+                        <p className="text-2xs text-text-tertiary">{prod.category}</p>
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="font-semibold text-text-primary tabular-nums">
+                        {formatCurrency(prod.revenue)}
+                      </span>
+                      <span className="text-2xs text-text-tertiary block">{prod.units} sold</span>
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <span className="font-semibold text-text-primary tabular-nums">
-                      {formatCurrency(prod.revenue)}
-                    </span>
-                    <span className="text-2xs text-text-tertiary block">{prod.units} sold</span>
-                  </div>
-                </div>
-              ))
+                ))
               )}
             </div>
           </div>
         </Card>
 
         {/* Manufacturing & Active Production Widget */}
-        <Card className="p-5 space-y-4 flex flex-col justify-between">
+        <Card className="p-4 md:p-5 space-y-4 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between gap-2 mb-3">
               <h2 className="font-semibold text-sm text-text-primary flex items-center gap-2">
-                <Factory className="w-4 h-4 text-accent" /> Active Production Lines
+                <Factory className="w-4 h-4 text-text-tertiary" /> Active Production Lines
               </h2>
-              <Link href="/inventory/production" className="text-2xs text-accent hover:underline font-medium">
-                Manage Lines →
+              <Link
+                href="/inventory/production"
+                className="-my-1.5 inline-flex h-9 shrink-0 items-center gap-1 rounded-md px-2.5 text-2xs font-semibold text-text-primary hover:bg-surface-hover"
+              >
+                Manage Lines <ChevronRight className="w-3.5 h-3.5 text-text-tertiary" />
               </Link>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {activeLines.length === 0 ? (
-                <p className="text-xs text-text-tertiary">No planned or in-progress production lines.</p>
+                <p className="text-xs text-text-tertiary rounded-md border border-dashed border-border p-3">
+                  No planned or in-progress production lines.
+                </p>
               ) : (
                 activeLines.map((line) => {
                   // Line-level plannedQuantity stays 0 until completion; plans live on the outputs.
@@ -296,15 +307,15 @@ export default async function ExecutiveDashboardPage() {
                     line.items.reduce((acc, i) => acc + i.quantityRequired * i.unitCost, 0) +
                     line.laborOverheadCost;
                   return (
-                    <div key={line.id} className="p-3 rounded-sm border border-border space-y-1 bg-surface">
-                      <div className="flex justify-between items-center text-xs">
+                    <div key={line.id} className="p-3 rounded-md border border-border space-y-1 bg-surface">
+                      <div className="flex justify-between items-center gap-2 text-xs">
                         <span className="font-mono font-semibold text-text-primary">{line.lineCode}</span>
                         <Badge variant={line.status === 'IN_PRODUCTION' ? 'warning' : 'neutral'}>
                           {line.status.replace('_', ' ')}
                         </Badge>
                       </div>
                       <p className="text-2xs font-medium text-text-secondary truncate">{line.name}</p>
-                      <div className="flex justify-between items-center text-3xs text-text-tertiary pt-1">
+                      <div className="flex flex-wrap justify-between items-center gap-x-2 text-3xs text-text-tertiary pt-1">
                         <span>Planned: {plannedUnits} units</span>
                         <span className="font-semibold text-text-primary">
                           Est. {formatCurrency(estimatedCost)} run cost
@@ -322,7 +333,7 @@ export default async function ExecutiveDashboardPage() {
                 {recentCompletedLines.map((line) => (
                   <div
                     key={line.id}
-                    className="flex justify-between items-center text-3xs text-text-tertiary border-b border-border pb-1.5 last:border-0"
+                    className="flex justify-between items-center gap-2 text-3xs text-text-tertiary border-b border-border pb-1.5 last:border-0"
                   >
                     <span className="truncate">
                       <span className="font-mono text-text-primary">{line.lineCode}</span> · {line.completedQuantity} units
@@ -336,9 +347,9 @@ export default async function ExecutiveDashboardPage() {
             )}
           </div>
 
-          <div className="p-3 rounded-sm bg-accent-soft border border-accent-soft-border text-xs text-text-secondary space-y-1">
-            <p className="font-semibold text-accent flex items-center gap-1.5">
-              <ArrowRightLeft className="w-3.5 h-3.5" /> Direct Stock Allocation
+          <div className="p-3 rounded-md bg-canvas border border-border text-xs text-text-secondary space-y-1">
+            <p className="font-semibold text-text-primary flex items-center gap-1.5">
+              <ArrowRightLeft className="w-3.5 h-3.5 text-central" /> Direct Stock Allocation
             </p>
             <p className="text-2xs">
               Finished goods from completed production runs deposit into Central Inventory. Admin can move products into Retail &amp; Wholesale inventories anytime.
@@ -347,5 +358,15 @@ export default async function ExecutiveDashboardPage() {
         </Card>
       </div>
     </div>
+  );
+}
+
+/** Status sub-line for a stat card: colour carried by a dot, text stays readable. */
+function StatusLine({ tone, children }: { tone: 'ok' | 'danger'; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span className={`size-1.5 shrink-0 rounded-full ${tone === 'ok' ? 'bg-ok' : 'bg-danger'}`} aria-hidden />
+      {children}
+    </span>
   );
 }

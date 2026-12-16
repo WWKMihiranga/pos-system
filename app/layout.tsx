@@ -50,6 +50,8 @@ export const viewport: Viewport = {
   themeColor: "#16171a",
 };
 
+const LITE_FLAG_SCRIPT = `try{var n=navigator,c=n.connection||{};if(c.saveData||/(^|-)2g$/.test(c.effectiveType||"")||(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2))document.documentElement.setAttribute("data-lite","")}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: {
@@ -59,7 +61,13 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${plexSans.variable} ${plexMono.variable} ${saira.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Marks low-end / Save-Data devices before first paint so CSS can drop
+            non-essential motion (same rule as lib/motion.ts isLiteDevice). */}
+        <script dangerouslySetInnerHTML={{ __html: LITE_FLAG_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <AuthProvider>
           <UiProviders>{children}</UiProviders>

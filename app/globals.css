@@ -207,8 +207,13 @@
   }
 }
 
-* {
-  border-color: var(--color-border);
+/* Default border colour. In the base layer so border-colour utilities
+   (channel edges, focus:border-ink, danger borders) can override it — an
+   unlayered rule here silently beat every utility (found in Phase 5). */
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
 }
 
 html {
@@ -619,4 +624,25 @@ summary:focus-visible,
     justify-content: space-between;
     padding: 0.75rem 1rem;
   }
+}
+
+/* ------------------------------------------------------------------
+   Card stagger (Phase 5): children of .stagger-rise fade/rise in on first
+   paint. Pure CSS, so it works on server-rendered pages with no JS.
+   Off for reduced motion and for "lite" devices (html[data-lite]).
+------------------------------------------------------------------- */
+.stagger-rise > * {
+  animation: fade-in-up 320ms var(--ease-out-quint) both;
+}
+.stagger-rise > :nth-child(2) { animation-delay: 40ms; }
+.stagger-rise > :nth-child(3) { animation-delay: 80ms; }
+.stagger-rise > :nth-child(4) { animation-delay: 120ms; }
+.stagger-rise > :nth-child(5) { animation-delay: 160ms; }
+.stagger-rise > :nth-child(n + 6) { animation-delay: 200ms; }
+@media (prefers-reduced-motion: reduce) {
+  .stagger-rise > * { animation: none; }
+}
+html[data-lite] .stagger-rise > * { animation: none; }
+@media print {
+  .stagger-rise > * { animation: none; }
 }
